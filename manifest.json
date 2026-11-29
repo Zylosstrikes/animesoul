@@ -1,7 +1,7 @@
 {
   "name": "AnimeSoul",
   "short_name": "AnimeSoul",
-  "description": "Talk to anime characters",
+  "description": "Talk to anime characters — for everyone, everywhere.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

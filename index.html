@@ -4,6 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>AnimeSoul</title>
+<meta name="description" content="Talk to anime characters — for everyone, everywhere." />
+<meta property="og:title" content="AnimeSoul" />
+<meta property="og:description" content="Talk to anime characters — for everyone, everywhere." />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="AnimeSoul" />
+<meta name="twitter:description" content="Talk to anime characters — for everyone, everywhere." />
 <meta name="theme-color" content="#0a0a0f" />
 <meta name="application-name" content="AnimeSoul" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -3543,7 +3549,7 @@ function paintOnline(first){
 window.addEventListener("offline",()=>paintOnline()); window.addEventListener("online",()=>paintOnline());
 
 function shareAnimeSoul(){
-  const data={title:"AnimeSoul",text:"Chat with anime characters on AnimeSoul",url:location.origin+"/"};
+  const data={title:"AnimeSoul",text:"Chat with anime characters on AnimeSoul — for everyone, everywhere.",url:location.origin+"/"};
   if(navigator.share){ navigator.share(data).catch(()=>{}); return; }
   if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(data.url).then(()=>toast("Link copied")).catch(()=>{}); return; }
   toast(data.url);
