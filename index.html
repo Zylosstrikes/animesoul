@@ -509,6 +509,133 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
 /* reduced motion */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}.hero-slide>img{transform:none!important}}
 
+/* as-pay-css */
+.pay-actions{display:flex;gap:.45rem;margin-top:.75rem;flex-wrap:wrap}
+.pay-actions .cta{flex:1;min-width:8.5rem;text-align:center;padding:.5rem .7rem;font-size:.8rem}
+.pay-prem-status{margin-top:.55rem;font-size:.72rem;color:var(--muted)}
+.pay-prem-status.on{color:#ffd36a}
+.lang-select{width:100%;margin:.25rem 0 .2rem;border:1px solid var(--line);background:var(--card);color:#fff;border-radius:.85rem;padding:.55rem .7rem;font-size:.85rem}
+.lang-hint{margin:0 0 .5rem;font-size:.7rem;color:var(--muted);line-height:1.35}
+.pay-banner{border:1px solid rgba(255,211,106,.35);background:rgba(255,211,106,.1);color:#ffd36a;border-radius:1rem;padding:.7rem .8rem;font-size:.78rem;line-height:1.4;margin:0 0 .8rem}
+.pay-banner strong{display:block;margin-bottom:.15rem}
+.pay-note{font-size:.72rem;color:var(--muted);line-height:1.4;margin:.15rem 0 .8rem}
+.pay-email{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;border-radius:.85rem;padding:.6rem .75rem;font-size:.85rem;margin:0 0 .8rem}
+.pay-pack{display:flex;align-items:center;justify-content:space-between;gap:.7rem;border:1px solid var(--line);background:var(--card);border-radius:1.1rem;padding:.85rem .9rem;margin:0 0 .5rem;width:100%;color:#fff;text-align:left;cursor:pointer;font:inherit}
+.pay-pack:disabled{opacity:.55;cursor:not-allowed}
+.pay-pack b{display:block;font-size:.92rem}
+.pay-pack .who{font-size:.72rem;color:var(--muted);margin-top:.15rem}
+.pay-pack .price{text-align:right;flex:0 0 auto}
+.pay-pack .price em{display:block;font-style:normal;font-weight:800;font-size:.95rem;color:#ffd36a}
+.pay-pack .price small{display:block;font-size:.65rem;color:var(--muted);margin-top:.15rem}
+.pay-hero{text-align:center;margin:0 0 1rem}
+.pay-hero .mark{width:64px;height:64px;border-radius:18px;margin:0 auto .55rem;display:grid;place-items:center;font-size:1.7rem;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 45%,transparent)}
+.pay-hero p{margin:.2rem 0 0;font-size:.8rem;color:var(--muted)}
+.gem-pill{cursor:pointer}
+#premium-sheet .panel,#shop-sheet .panel{max-height:86%}
+/* as-pay-css-end */
+
+/* ===== as-wide: PC + TV layout ===== */
+@media (min-width:1024px){
+  html{--side:200px;--list:320px}
+  body{align-items:stretch!important;justify-content:stretch}
+  .app{width:100%;max-width:none;height:100%!important;border-radius:0!important;box-shadow:none;display:grid;grid-template-columns:var(--side) 1fr;grid-template-rows:auto 1fr;grid-template-areas:"offline offline" "nav main"}
+  #offline-bar{grid-area:offline;z-index:16}
+  #nav{grid-area:nav;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;display:flex!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:.25rem;width:auto;height:100%;margin:0;border-radius:0;border:0;border-right:1px solid var(--line);background:rgba(10,10,18,.92);box-shadow:none;padding:1rem .7rem calc(1rem + env(safe-area-inset-bottom));overflow:auto;z-index:18}
+  #nav::before{content:"AnimeSoul";display:block;font-weight:800;font-size:1.05rem;letter-spacing:-.03em;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding:.35rem .7rem 1rem}
+  .nav button{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:.7rem;width:100%;padding:.85rem .8rem;font-size:.9rem;font-weight:650;border-radius:1rem;text-align:left}
+  .nav button .i{height:22px}
+  .nav button.on{color:var(--accent);background:var(--acc-soft)}
+  .nav-ind{top:auto;bottom:auto;left:.7rem;right:.7rem;width:auto;height:0;transform:none;display:none}
+  .nav .badge{position:static;margin-left:.35rem;top:auto;left:auto}
+  .view{grid-area:main;min-width:0;min-height:0;width:100%;height:100%}
+  .scroll{padding-bottom:1.6rem}
+  .view[data-tab="create"] .scroll,.view[data-tab="me"] .scroll{max-width:880px;margin:0 auto;width:100%}
+  /* Discover hero + grid */
+  .hero-slide{height:clamp(300px,38vh,460px);flex-basis:100%}
+  .hero-info h2{font-size:2.1rem}
+  .hero-info p{font-size:.95rem;-webkit-line-clamp:3}
+  .browse-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem .9rem;overflow:visible!important;padding:.15rem 0 1rem!important;margin:0}
+  .browse-grid .tile{flex:none;width:auto;min-width:0}
+  .browse-grid .tile .pic{width:100%}
+  .card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* two-pane chats */
+  .app.chat-open{grid-template-columns:var(--side) var(--list) 1fr;grid-template-areas:"offline offline offline" "nav list main"}
+  .app.chat-open .view{display:none!important}
+  .app.chat-open .view[data-tab="chats"]{display:flex!important;grid-area:list;border-right:1px solid var(--line);background:var(--bg);z-index:12}
+  .app.chat-open #chat.on{grid-area:main;position:relative;inset:auto;display:flex;width:100%;height:100%;min-width:0;z-index:13;background:#000}
+  .chat-item.on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:var(--acc-soft);box-shadow:inset 3px 0 0 var(--accent)}
+  .msgs{padding-left:1.25rem;padding-right:1.25rem}
+  .bubble{max-width:min(560px,72%)}
+  /* overlays sit in the content columns, not over the sidebar */
+  #profile,#search,.sheet,#call{grid-column:2/-1;grid-row:2;position:absolute;inset:0;left:auto;top:auto;right:auto;bottom:auto;width:100%;height:100%}
+  #toast,#undo-bar{left:calc(var(--side) + (100% - var(--side))/2)}
+  .app.chat-open #toast,.app.chat-open #undo-bar{left:calc(var(--side) + var(--list) + (100% - var(--side) - var(--list))/2)}
+  /* profile uses the width */
+  #profile.on{flex-direction:row;background:var(--bg)}
+  #profile .prof-hero{flex:0 0 40%;height:100%;min-height:0;max-height:none}
+  #profile .scroll{flex:1;padding:1.6rem 2rem 2rem}
+  /* sheets become centered dialogs */
+  .sheet{align-items:center;justify-content:center;padding:2vh 2vw}
+  .sheet .panel{width:min(560px,92%);max-height:min(82vh,820px);border-radius:1.25rem;padding:1.25rem 1.3rem 1.2rem;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+  .sheet.on .panel{animation:asWideSheet .28s var(--ease)}
+  /* hover + pointer + scrollbars */
+  button,.tile,.story,.chat-item,.moment-row,.soul-card,.rank-item,.cta,.icon-btn,.nav button,.tabs button,.suggest button,.quick button,.more-grid button,.ci-btn{cursor:pointer}
+  *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.32) transparent}
+  *::-webkit-scrollbar{width:10px;height:10px}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+  *::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.45);background-clip:padding-box}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:10px}
+  .composer input:focus-visible,.form input:focus-visible,.form textarea:focus-visible,#chat-q:focus-visible,#search-q:focus-visible{outline:none}
+}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  .tile:hover .pic{transform:translateY(-3px) scale(1.03);box-shadow:0 14px 28px rgba(0,0,0,.45);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+  .chat-item:hover,.story:hover,.rank-item:hover,.moment-row:hover{background:rgba(255,255,255,.1)}
+  .nav button:hover{background:rgba(255,255,255,.06);color:var(--text)}
+  .cta:hover,.primary:hover{filter:brightness(1.08)}
+  .icon-btn:hover{background:rgba(255,255,255,.14)}
+  .tabs button:hover,.vibes button:hover{border-color:var(--line);color:var(--text)}
+  .hero-slide:hover{box-shadow:0 18px 40px rgba(0,0,0,.5)}
+}
+@media (min-width:1280px){
+  html{--side:220px;--list:340px}
+  .browse-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .hero-slide{height:clamp(340px,42vh,520px)}
+}
+@media (min-width:1600px){
+  .browse-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@keyframes asWideSheet{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){@keyframes asWideSheet{from{opacity:1;transform:none}to{opacity:1;transform:none}}}
+
+/* TV / 10-foot UI (class set by UA, coarse pointer on a large screen, or D-pad use) */
+html.as-tv{font-size:22px}
+html.as-tv body{padding:5vh 5vw;box-sizing:border-box;height:100%;width:100%}
+html.as-tv .app{height:100%!important;width:100%;max-width:none;border-radius:0!important;--side:13.5rem;--list:20rem}
+html.as-tv #nav{display:flex!important}
+html.as-tv .icon-btn,html.as-tv .composer button,html.as-tv .nav button,html.as-tv .cta,html.as-tv .primary,html.as-tv .tabs button,html.as-tv .quick button,html.as-tv .suggest button,html.as-tv .ci-btn{min-width:3rem;min-height:3rem}
+html.as-tv .nav button{padding:1rem .9rem;font-size:1rem;gap:.85rem}
+html.as-tv .composer input{font-size:1.05rem;padding:1rem 1.25rem;min-height:3.1rem}
+html.as-tv .tile .pic{min-height:8rem}
+html.as-tv .chat-item{padding:1rem;min-height:4.6rem}
+html.as-tv .scroll{padding-bottom:1.4rem}
+html.as-tv .hero-slide{height:clamp(360px,46vh,640px)}
+html.as-tv :focus,html.as-tv :focus-visible{
+  outline:none!important;
+  box-shadow:0 0 0 3px #fff,0 0 0 7px var(--accent),0 0 32px color-mix(in srgb,var(--accent) 80%,transparent)!important;
+  border-radius:14px;
+  z-index:5;
+  position:relative
+}
+html.as-tv .composer input:focus,html.as-tv .composer input:focus-visible,
+html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
+  box-shadow:0 0 0 3px #fff,0 0 0 7px var(--accent),0 0 24px color-mix(in srgb,var(--accent) 70%,transparent)!important
+}
+@media (min-width:3000px){
+  html.as-tv{font-size:32px}
+}
+/* ===== as-wide end ===== */
 </style>
 </head>
 <body>
@@ -574,6 +701,11 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
           <div><div style="font-size:.75rem;color:var(--muted)">Gems wallet</div><div class="gem-pill" style="margin-top:.35rem">💎 <span id="gems-me">120</span></div></div>
           <button class="cta" id="checkin-btn" type="button">Daily check-in +20</button>
         </div>
+        <div class="pay-actions">
+          <button class="cta" id="open-shop" type="button">Get gems</button>
+          <button class="cta" id="open-premium" type="button">Go Premium</button>
+        </div>
+        <div id="premium-status" class="pay-prem-status">Free plan</div>
         <div class="me-row" style="margin-top:.7rem;border:0;padding-bottom:0"><span>Auto voice after reply</span><input type="checkbox" id="auto-voice" /></div>
       </div>
       <div style="border:1px solid var(--line);border-radius:1rem;padding:1rem;background:var(--card);margin-bottom:.8rem;text-align:center">
@@ -586,6 +718,9 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
         <div class="v2h">Settings <small>v2</small></div>
         <div class="v2lab">Accent theme</div><div class="theme-row" id="theme-row"></div>
         <div class="v2lab">Chat text size</div><div class="seg" id="fs-row"></div>
+        <div class="v2lab">Reply language</div>
+        <select id="opt-lang" class="lang-select" title="Reply language"></select>
+        <p class="lang-hint">Characters reply in the language you write in. You can lock one language here.</p>
         <div class="me-row"><span>Message sounds</span><input type="checkbox" id="opt-snd" /></div>
         <div class="me-row"><span>Haptics</span><input type="checkbox" id="opt-hap" /></div>
         <div id="install-row"></div>
@@ -710,6 +845,31 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
   <div class="sheet" id="csearch-sheet"><div class="panel"><h3>Search this chat</h3><input id="csearch-q" placeholder="Find a message…" autocomplete="off" /><div id="csearch-res"></div><button class="icon-btn close-x" id="close-csearch" type="button">Close</button></div></div>
   <div class="sheet" id="new-sheet"><div class="panel"><img class="sheet-hero" src="icon-192.png" alt=""><h3>What's new in AnimeSoul</h3><p style="color:var(--muted);font-size:.8rem;margin:0 0 .4rem">20 updates</p><ul class="new-list" id="new-list"></ul><button class="primary" id="close-new" type="button">Got it</button></div></div>
   <div id="undo-bar"><span id="undo-msg"></span><button type="button" id="undo-btn">Undo</button></div>
+
+  <!-- as-pay-sheets -->
+  <div class="sheet" id="premium-sheet"><div class="panel">
+    <div class="pay-hero"><div class="mark">✦</div><h3>AnimeSoul Premium</h3><p>Support the app. Keep a Premium badge for a full year.</p></div>
+    <div class="pay-banner" id="prem-banner"><strong>Payments coming soon</strong>Paystack checkout will open here once the payments service is approved for AnimeSoul. Prices below are final. Nothing is charged yet.</div>
+    <p class="pay-note" id="prem-price-note">₦7,000 for 1 year. Charged in Nigerian naira (NGN). Other currencies are shown for display only.</p>
+    <label class="v2lab" for="prem-email">Email for the receipt</label>
+    <input class="pay-email" id="prem-email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" />
+    <button class="pay-pack" id="prem-buy" type="button" disabled>
+      <div><b>Premium · 1 year</b><div class="who" id="prem-local">Charged as ₦7,000 NGN</div></div>
+      <div class="price"><em id="prem-price">₦7,000</em><small>Pay with Paystack</small></div>
+    </button>
+    <div class="pay-prem-status" id="prem-sheet-status"></div>
+    <button class="icon-btn close-x" id="close-premium" type="button">Close</button>
+  </div></div>
+  <div class="sheet" id="shop-sheet"><div class="panel">
+    <div class="pay-hero"><div class="mark">💎</div><h3>Gem shop</h3><p>Buy gems with Paystack. Your wallet updates only after payment is confirmed.</p></div>
+    <div class="pay-banner" id="shop-banner"><strong>Payments coming soon</strong>Paystack checkout will open here once the payments service is approved for AnimeSoul. Prices below are final. Nothing is charged yet.</div>
+    <p class="pay-note" id="shop-price-note">Every pack is charged in Nigerian naira (NGN). Other currencies are shown for display only.</p>
+    <label class="v2lab" for="shop-email">Email for the receipt</label>
+    <input class="pay-email" id="shop-email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" />
+    <div id="shop-packs"></div>
+    <button class="icon-btn close-x" id="close-shop" type="button">Close</button>
+  </div></div>
+<!-- as-pay-sheets-end -->
 
   <div class="toast" id="toast"></div>
 </div>
@@ -1277,6 +1437,456 @@ let CHARS=[], STORIES=[], current=null, cat="For You", lastBot="";
 let groupMembers=null, groupTurn=0, groupMeta=null;
 
 /* ---- Talkie-parity: gems, moments, TTS, ranking, favs, onboard ---- */
+/* as-pay-lang */
+const AS_PAY_BASE="https://novalinx-ai.onrender.com";
+const AS_PRODUCTS=[
+  {id:"as_premium",name:"AnimeSoul Premium",amountNgn:7000,gems:0,premiumDays:365,blurb:"1 year of Premium"},
+  {id:"as_gems_100",name:"100 gems",amountNgn:500,gems:100,premiumDays:0,blurb:"100 gems"},
+  {id:"as_gems_500",name:"500 gems",amountNgn:1000,gems:500,premiumDays:0,blurb:"500 gems"},
+  {id:"as_gems_25000",name:"25,000 gems",amountNgn:2500,gems:25000,premiumDays:0,blurb:"25,000 gems"}
+];
+const AS_LANGS=[
+  ["auto","Match my messages"],
+  ["en","English"],
+  ["pcm","Nigerian Pidgin"],
+  ["yo","Yoruba"],
+  ["ig","Igbo"],
+  ["ha","Hausa"],
+  ["fr","French"],
+  ["es","Spanish"],
+  ["pt","Portuguese"],
+  ["de","German"],
+  ["it","Italian"],
+  ["ar","Arabic"],
+  ["zh","Chinese"],
+  ["ja","Japanese"],
+  ["ko","Korean"],
+  ["hi","Hindi"],
+  ["sw","Swahili"],
+  ["tr","Turkish"],
+  ["ru","Russian"],
+  ["id","Indonesian"],
+  ["vi","Vietnamese"],
+  ["th","Thai"],
+  ["nl","Dutch"],
+  ["pl","Polish"],
+  ["uk","Ukrainian"],
+  ["bn","Bengali"],
+  ["fil","Filipino"],
+  ["ro","Romanian"]
+];
+const AS_LANG_NAMES=Object.fromEntries(AS_LANGS);
+const AS_CUR_MAP={NG:"NGN",US:"USD",GB:"GBP",GH:"GHS",KE:"KES",IN:"INR",ZA:"ZAR",CA:"CAD",AU:"AUD",NZ:"NZD",JP:"JPY",CN:"CNY",BR:"BRL",MX:"MXN",EG:"EGP",MA:"MAD",UG:"UGX",TZ:"TZS",RW:"RWF",CM:"XAF",SN:"XOF",CI:"XOF",BJ:"XOF",TG:"XOF",ET:"ETB",ZM:"ZMW",AE:"AED",SA:"SAR",CH:"CHF",SE:"SEK",NO:"NOK",DK:"DKK",PL:"PLN",TR:"TRY",PK:"PKR",BD:"BDT",PH:"PHP",ID:"IDR",MY:"MYR",SG:"SGD",KR:"KRW",RU:"RUB",UA:"UAH",AR:"ARS",CL:"CLP",CO:"COP",PE:"PEN",IL:"ILS",QA:"QAR",HK:"HKD",TH:"THB",VN:"VND",CZ:"CZK",HU:"HUF",RO:"RON",LR:"LRD",SL:"SLE",GM:"GMD",MW:"MWK",BW:"BWP",NA:"NAD",ZW:"USD",EC:"USD",SV:"USD",PR:"USD"};
+const AS_EURO=["AT","BE","CY","DE","EE","ES","FI","FR","GR","HR","IE","IT","LT","LU","LV","MT","NL","PT","SI","SK"];
+const AS_TZ_CC={"Africa/Lagos":"NG","Africa/Accra":"GH","Africa/Nairobi":"KE","Africa/Johannesburg":"ZA","Africa/Cairo":"EG","Africa/Casablanca":"MA","Europe/London":"GB","Europe/Paris":"FR","Europe/Berlin":"DE","America/New_York":"US","America/Chicago":"US","America/Los_Angeles":"US","America/Toronto":"CA","Asia/Tokyo":"JP","Asia/Shanghai":"CN","Asia/Kolkata":"IN","Australia/Sydney":"AU"};
+let _asPayReady=false, _asPayProbed=false, _asRates=null, _asRatesAt=0, _asCountry="";
+const _asTxCache={};
+
+function asCurrencyFor(cc){
+  cc=String(cc||"").toUpperCase();
+  if(AS_EURO.indexOf(cc)>=0) return "EUR";
+  return AS_CUR_MAP[cc]||"";
+}
+function asGuessCountry(){
+  try{
+    const loc=String(navigator.language||"").split("-")[1];
+    if(loc&&loc.length===2) return loc.toUpperCase();
+  }catch(_){}
+  try{
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+    if(AS_TZ_CC[tz]) return AS_TZ_CC[tz];
+  }catch(_){}
+  return "";
+}
+async function asRates(){
+  const now=Date.now();
+  if(_asRates && now-_asRatesAt<12*3600e3) return _asRates;
+  try{
+    const r=await fetch("https://open.er-api.com/v6/latest/NGN");
+    const j=await r.json();
+    if(j&&j.result==="success"&&j.rates){ _asRates=j.rates; _asRatesAt=now; }
+  }catch(_){}
+  return _asRates;
+}
+async function asLocalInfo(amountNgn){
+  const cc=_asCountry||asGuessCountry();
+  const cur=asCurrencyFor(cc)||"NGN";
+  const out={country:cc,currency:"NGN",amountNgn:amountNgn,local:null};
+  if(!cur||cur==="NGN") return out;
+  const rates=await asRates();
+  const r=rates&&rates[cur];
+  if(r){ out.currency=cur; out.local=Math.round(amountNgn*Number(r)*100)/100; out.rate=r; }
+  return out;
+}
+function asFormatNgn(n){ return "₦"+Number(n).toLocaleString("en-NG"); }
+function asFormatPrice(amountNgn, info){
+  const ngn=asFormatNgn(amountNgn);
+  if(!info||!info.local||info.currency==="NGN") return {main:ngn, sub:"Charged as "+ngn+" NGN"};
+  let loc;
+  try{ loc=new Intl.NumberFormat(undefined,{style:"currency",currency:info.currency,maximumFractionDigits:2}).format(info.local); }
+  catch(_){ loc=info.currency+" "+info.local; }
+  return {main:loc, sub:"Charged as "+ngn+" NGN"};
+}
+
+function detectLang(text){
+  const s=String(text||"").trim();
+  if(!s) return store.get("lastChatLang","en")||"en";
+  const scripts=[
+    [/[\u0600-\u06FF]/,"ar"],[/[\u0400-\u04FF]/,"ru"],[/[\u3040-\u30FF]/,"ja"],[/[\uAC00-\uD7AF]/,"ko"],
+    [/[\u4E00-\u9FFF]/,"zh"],[/[\u0900-\u097F]/,"hi"],[/[\u0E00-\u0E7F]/,"th"],[/[\u0980-\u09FF]/,"bn"],
+    [/[\u0370-\u03FF]/,"el"],[/[\u0590-\u05FF]/,"he"],[/[\u0B80-\u0BFF]/,"ta"]
+  ];
+  for(const [re,code] of scripts){ if(re.test(s)) return code; }
+  const low=s.toLowerCase().replace(/[^\p{L}\s']/gu," ");
+  const words=low.split(/\s+/).filter(Boolean);
+  if(!words.length) return store.get("lastChatLang","en")||"en";
+  const bags={
+    pcm:["dey","abeg","una","wetin","wahala","oya","naija","how far","no vex","shanap","waka","pikin","yarn"],
+    yo:["bawo","pele","ejo","jowo","seun","nle","abeo","kahlo","elo","nko","mo fe"],
+    ig:["kedu","biko","ndeewo","nnọọ","nnoo","daalu","kedụ","otu","gini","ka o"],
+    ha:["sannu","yaya","nagode","ina kwana","kai","ke nan","ba ni"],
+    sw:["habari","asante","sanasana","karibu","tafadhali","nzuri","jambo"],
+    fr:["bonjour","merci","oui","non","je","tu","vous","avec","pour","pas","une","est"],
+    es:["hola","gracias","que","una","los","por","estoy","como","bueno","si","año"],
+    pt:["olá","ola","obrigado","você","voce","não","nao","para","uma","isto","bem"],
+    de:["und","ich","nicht","das","ein","ist","bitte","danke","hallo","schön"],
+    it:["ciao","grazie","che","non","una","per","sono","come","buongiorno"],
+    tr:["merhaba","tesekkur","teşekkür"," evet","degil","değil","ben","bir"],
+    id:["apa","yang","tidak","terima","kasih","saya","sudah","bisa"],
+    vi:["không","được","bạn","tôi","của","nhé","chào"],
+    nl:["ik","niet","een","dank","hallo","voor","het"],
+    pl:["cześć","dziekuje","dziękuję","jest","nie","proszę","tak"],
+    fil:["salamat","kamusta","po","hindi","ikaw","ito","ang"],
+    ro:["mulțumesc","multumesc","bună","buna","sunt","pentru","nu"],
+    en:["the","and","you","are","is","my","to","this","that","have","what","just"]
+  };
+  const scores={};
+  for(const [code,list] of Object.entries(bags)){
+    let n=0;
+    for(const w of list){ if(low.includes(w)) n+= (w.indexOf(" ")>=0?2:1); }
+    scores[code]=n;
+  }
+  let best="en", bestN=0;
+  for(const [c,n] of Object.entries(scores)){ if(n>bestN){ best=c; bestN=n; } }
+  if(bestN===0){
+    const prev=store.get("lastChatLang","en")||"en";
+    if(/^[a-z]{2,3}$/.test(prev)) return prev;
+    return "en";
+  }
+  if(best!=="en" && scores.en && bestN<=scores.en) return "en";
+  return best;
+}
+function replyLang(userText){
+  const ov=store.get("chatLang","auto")||"auto";
+  if(ov && ov!=="auto") return ov;
+  return detectLang(userText)||"en";
+}
+function modelLanguageInstruction(lang){
+  const name=AS_LANG_NAMES[lang]||lang||"English";
+  if(!lang||lang==="en") return "Reply in English, in character.";
+  return "The user is writing in "+name+". Reply in "+name+" only, naturally, matching their language and tone. Do not switch to English unless they do.";
+}
+function asNormLang(code){
+  code=String(code||"en").toLowerCase();
+  if(code==="zh-cn"||code==="zh-tw") return "zh";
+  if(code==="fil"||code==="tl") return "fil";
+  if(code==="pcm") return "pcm";
+  return code;
+}
+async function translateLine(text, lang){
+  lang=asNormLang(lang);
+  if(!text||!lang||lang==="en") return text;
+  const key=lang+"|"+text;
+  if(_asTxCache[key]) return _asTxCache[key];
+  try{
+    if(typeof translation!=="undefined" && translation.createTranslator){
+      const tr=await translation.createTranslator({sourceLanguage:"en",targetLanguage:lang==="pcm"?"en":lang});
+      const out=await tr.translate(text);
+      if(out){ _asTxCache[key]=out; return out; }
+    }
+  }catch(_){}
+  const tryUrls=[
+    "https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair=en|"+encodeURIComponent(lang),
+    "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl="+encodeURIComponent(lang==="pcm"?"en":lang)+"&dt=t&q="+encodeURIComponent(text)
+  ];
+  for(const url of tryUrls){
+    try{
+      const r=await fetch(url);
+      if(!r.ok) continue;
+      const j=await r.json();
+      let out="";
+      if(j&&j.responseData&&j.responseData.translatedText) out=String(j.responseData.translatedText);
+      else if(Array.isArray(j)&&Array.isArray(j[0])) out=j[0].map(x=>x&&x[0]||"").join("");
+      out=out.trim();
+      if(out && out.toLowerCase()!=="null"){ _asTxCache[key]=out; return out; }
+    }catch(_){}
+  }
+  return text;
+}
+async function localizeReply(line, lang, userText){
+  lang=asNormLang(lang||replyLang(userText));
+  store.set("lastChatLang", lang);
+  try{ window.AS_LANG_INSTRUCTION=modelLanguageInstruction(lang); }catch(_){}
+  if(!lang||lang==="en") return line;
+  return await translateLine(line, lang);
+}
+
+function asValidEmail(e){ return /^[^\s@]{1,64}@[^\s@]{1,190}\.[A-Za-z]{2,24}$/.test(String(e||"").trim()); }
+function asPayEmail(){
+  const u= (typeof authUser==="function" && authUser()) || store.get("user",null);
+  if(u&&u.email&&asValidEmail(u.email)) return String(u.email).trim().toLowerCase();
+  return String(store.get("payEmail","")||"").trim().toLowerCase();
+}
+function asSyncEmailFields(v){
+  v=String(v||asPayEmail()||"");
+  ["prem-email","shop-email"].forEach(id=>{ const el=document.getElementById(id); if(el && !el.value) el.value=v; });
+}
+function isPremium(){
+  const t=Date.parse(store.get("premiumUntil","")||"")||0;
+  return t>Date.now();
+}
+function paintPremium(){
+  const on=isPremium();
+  const until=store.get("premiumUntil","");
+  let label=on?("Premium active until "+new Date(until).toLocaleDateString()):"Free plan";
+  const a=document.getElementById("premium-status");
+  if(a){ a.textContent=label; a.className="pay-prem-status"+(on?" on":""); }
+  const b=document.getElementById("prem-sheet-status");
+  if(b) b.textContent=on?label:"";
+}
+
+async function probePay(){
+  _asPayProbed=true;
+  try{
+    const c=new AbortController();
+    const t=setTimeout(()=>c.abort(), 4000);
+    const r=await fetch(AS_PAY_BASE+"/api/animesoul/catalog",{signal:c.signal});
+    clearTimeout(t);
+    if(r.ok){
+      const d=await r.json();
+      _asPayReady=!!(d&&d.ready);
+      return d;
+    }
+  }catch(_){}
+  _asPayReady=false;
+  return null;
+}
+function asWarmPay(){
+  try{ fetch(AS_PAY_BASE+"/",{mode:"no-cors",cache:"no-store"}).catch(()=>{}); }catch(_){}
+}
+function asSetComingSoon(show){
+  ["prem-banner","shop-banner"].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.hidden=!show;
+  });
+  const buy=document.getElementById("prem-buy");
+  if(buy) buy.disabled=!!show;
+  document.querySelectorAll("#shop-packs .pay-pack").forEach(b=>{ b.disabled=!!show; });
+}
+
+async function paintPayPrices(){
+  asSyncEmailFields();
+  asSetComingSoon(!_asPayReady);
+  const packs=document.getElementById("shop-packs");
+  if(packs && !packs.childElementCount){
+    AS_PRODUCTS.filter(p=>p.gems>0).forEach(p=>{
+      const b=document.createElement("button");
+      b.type="button"; b.className="pay-pack"; b.dataset.product=p.id;
+      b.innerHTML='<div><b></b><div class="who"></div></div><div class="price"><em></em><small>Pay with Paystack</small></div>';
+      b.querySelector("b").textContent=p.name;
+      b.addEventListener("click",()=>startAsCheckout(p.id,"shop-email"));
+      packs.appendChild(b);
+    });
+  }
+  for(const p of AS_PRODUCTS){
+    const info=await asLocalInfo(p.amountNgn);
+    const fmt=asFormatPrice(p.amountNgn,info);
+    if(p.id==="as_premium"){
+      const em=document.getElementById("prem-price");
+      const who=document.getElementById("prem-local");
+      const note=document.getElementById("prem-price-note");
+      if(em) em.textContent=fmt.main;
+      if(who) who.textContent=fmt.sub;
+      if(note) note.textContent=fmt.sub+". Prices are fixed in naira; the amount Paystack charges is always "+asFormatNgn(p.amountNgn)+" NGN for 1 year.";
+    } else {
+      const btn=document.querySelector('#shop-packs .pay-pack[data-product="'+p.id+'"]');
+      if(btn){
+        btn.querySelector(".who").textContent=fmt.sub;
+        btn.querySelector("em").textContent=fmt.main;
+      }
+    }
+  }
+  const shopNote=document.getElementById("shop-price-note");
+  if(shopNote) shopNote.textContent="Every pack is charged in Nigerian naira (NGN). Local amounts are for display only.";
+  asSetComingSoon(!_asPayReady);
+  paintPremium();
+}
+
+async function openPaySheet(which){
+  asWarmPay();
+  asSyncEmailFields();
+  openSheet(which==="premium"?"premium-sheet":"shop-sheet");
+  if(!_asPayProbed) await probePay();
+  else if(!_asPayReady) probePay().then(()=>paintPayPrices());
+  await paintPayPrices();
+}
+
+async function startAsCheckout(productId, emailId){
+  const prod=AS_PRODUCTS.find(p=>p.id===productId);
+  if(!prod) return;
+  if(!_asPayReady){ toast("Payments coming soon"); return; }
+  const el=document.getElementById(emailId);
+  const email=String((el&&el.value)||asPayEmail()||"").trim().toLowerCase();
+  if(!asValidEmail(email)){ toast("Enter a valid email for the receipt"); if(el) el.focus(); return; }
+  store.set("payEmail",email);
+  toast("Starting Paystack…");
+  try{
+    const c=new AbortController();
+    const t=setTimeout(()=>c.abort(), 45000);
+    const r=await fetch(AS_PAY_BASE+"/api/animesoul/checkout",{
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({email,product:productId,returnOrigin:location.origin}),
+      signal:c.signal
+    });
+    clearTimeout(t);
+    if(r.status===404||r.status===405){ _asPayReady=false; asSetComingSoon(true); toast("Payments coming soon"); return; }
+    let d={}; try{ d=await r.json(); }catch(_){ d={}; }
+    if(d&&d.pending){ _asPayReady=false; asSetComingSoon(true); toast(d.error||"Payments coming soon"); return; }
+    const url=d&&d.url;
+    if(r.ok && typeof url==="string" && url.indexOf("https://")===0){
+      if(d.reference) store.set("payPendingRef", d.reference);
+      location.href=url;
+      return;
+    }
+    toast((d&&d.error)||"Couldn't start checkout. Please try again.");
+  }catch(_){
+    toast("Couldn't reach payments. Please try again in a few minutes.");
+  }
+}
+
+async function claimAsPayment(ref, opts){
+  opts=opts||{};
+  ref=String(ref||"").trim();
+  if(!/^AS-[A-Z0-9]{6}$/.test(ref)) return false;
+  const claimed=store.get("payClaimed",[])||[];
+  try{
+    const r=await fetch(AS_PAY_BASE+"/api/animesoul/claim?reference="+encodeURIComponent(ref));
+    let d={}; try{ d=await r.json(); }catch(_){ d={}; }
+    if(!(d&&d.ok&&d.reference)){
+      if(!opts.quiet) toast((d&&d.error)||"Payment not confirmed yet.");
+      return false;
+    }
+    if(claimed.indexOf(d.reference)>=0){
+      if(d.premiumUntil) store.set("premiumUntil", d.premiumUntil);
+      paintPremium();
+      if(!opts.quiet) toast("This payment was already credited.");
+      return true;
+    }
+    if(d.gems) setGems(gems()+Number(d.gems)||0);
+    if(d.premiumUntil) store.set("premiumUntil", d.premiumUntil);
+    claimed.push(d.reference);
+    store.set("payClaimed",claimed);
+    store.set("payPendingRef","");
+    paintPremium(); paintGems();
+    if(d.gems) toast("Payment confirmed · +"+d.gems+" gems 💎");
+    else if(d.premiumUntil) toast("Premium is active. Thank you!");
+    else toast("Payment confirmed");
+    return true;
+  }catch(_){
+    if(!opts.quiet) toast("Couldn't confirm payment yet. We'll try again.");
+    return false;
+  }
+}
+
+async function syncPremiumFromEmail(){
+  const email=asPayEmail();
+  if(!asValidEmail(email)||!_asPayReady) return;
+  try{
+    const r=await fetch(AS_PAY_BASE+"/api/animesoul/status?email="+encodeURIComponent(email));
+    if(!r.ok) return;
+    const d=await r.json();
+    if(d&&d.premiumUntil){ store.set("premiumUntil", d.premiumUntil); paintPremium(); }
+  }catch(_){}
+}
+
+async function handlePayReturn(){
+  let ref="", fromUrl=false;
+  try{
+    const q=new URLSearchParams(location.search);
+    if(q.get("as_pay")||q.get("ref")){
+      ref=String(q.get("ref")||"");
+      fromUrl=true;
+    }
+  }catch(_){}
+  if(!ref) ref=String(store.get("payPendingRef","")||"");
+  if(!ref) return;
+  const ok=await claimAsPayment(ref,{quiet:!fromUrl});
+  if(fromUrl){
+    try{
+      const u=new URL(location.href);
+      u.searchParams.delete("as_pay");
+      u.searchParams.delete("ref");
+      history.replaceState({}, "", u.pathname+u.search+u.hash);
+    }catch(_){}
+  }
+  if(!ok && fromUrl){
+    let n=0;
+    const tick=()=>{
+      n++;
+      claimAsPayment(ref,{quiet:true}).then(done=>{
+        if(!done && n<6) setTimeout(tick, 2500);
+      });
+    };
+    setTimeout(tick, 2500);
+  }
+}
+
+function paintLangSetting(){
+  const sel=document.getElementById("opt-lang");
+  if(!sel) return;
+  if(!sel.options.length){
+    AS_LANGS.forEach(([id,name])=>{
+      const o=document.createElement("option");
+      o.value=id; o.textContent=name; sel.appendChild(o);
+    });
+    sel.onchange=()=>{
+      store.set("chatLang", sel.value||"auto");
+      toast(sel.value==="auto"?"Replies will match the language you write in":("Replies locked to "+(AS_LANG_NAMES[sel.value]||sel.value)));
+    };
+  }
+  sel.value=store.get("chatLang","auto")||"auto";
+}
+
+function bootPaymentsAndLang(){
+  try{
+    _asCountry=asGuessCountry();
+    paintLangSetting();
+    paintPremium();
+    asSyncEmailFields();
+    const g=document.getElementById("gems-top");
+    if(g) g.addEventListener("click",()=>openPaySheet("shop"));
+    const os=document.getElementById("open-shop");
+    if(os) os.addEventListener("click",()=>openPaySheet("shop"));
+    const op=document.getElementById("open-premium");
+    if(op) op.addEventListener("click",()=>openPaySheet("premium"));
+    const cs=document.getElementById("close-shop");
+    if(cs) cs.addEventListener("click",()=>document.getElementById("shop-sheet").classList.remove("on"));
+    const cp=document.getElementById("close-premium");
+    if(cp) cp.addEventListener("click",()=>document.getElementById("premium-sheet").classList.remove("on"));
+    const pb=document.getElementById("prem-buy");
+    if(pb) pb.addEventListener("click",()=>startAsCheckout("as_premium","prem-email"));
+    ["prem-email","shop-email"].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el) el.addEventListener("change",()=>{ const v=String(el.value||"").trim().toLowerCase(); if(asValidEmail(v)) store.set("payEmail",v); asSyncEmailFields(v); });
+    });
+    asSetComingSoon(true);
+    paintPayPrices();
+    probePay().then(()=>{ paintPayPrices(); if(_asPayReady){ syncPremiumFromEmail(); handlePayReturn(); } });
+  }catch(e){ console.error(e); }
+}
+/* as-pay-lang-end */
+
 function gems(){const g=store.get("gems",null); if(g==null){store.set("gems",120); return 120} return Number(g)||0}
 function setGems(n){store.set("gems",Math.max(0,Math.floor(n))); paintGems()}
 function spendGems(cost,label){const g=gems(); if(g<cost){toast("Not enough gems"+(label?" for "+label:"")); return false} setGems(g-cost); return true}
@@ -1785,7 +2395,7 @@ function renderDiscover(){
   sample.forEach(c=>row.appendChild(tile(c)));
   el.appendChild(row);
   const h3=document.createElement("div"); h3.className="row-title"; h3.style.marginTop="1rem"; h3.textContent="Browse"; el.appendChild(h3);
-  const row2=document.createElement("div"); row2.className="row";
+  const row2=document.createElement("div"); row2.className="row browse-grid";
   let shown=0; const page=30;
   const paint=()=>{ list.slice(shown, shown+page).forEach(c=>row2.appendChild(tile(c))); shown+=page; };
   paint(); el.appendChild(row2);
@@ -2074,18 +2684,19 @@ $("#composer").onsubmit=e=>{
     const cont=document.getElementById("continue-btn"); if(cont) cont.classList.remove("on");
     showTyping(true);
     setTimeout(()=>{
-      showTyping(false);
       const speaker=groupMembers[groupTurn%groupMembers.length];
       groupTurn++;
       current=speaker;
       $("#chat-name").textContent=(groupMeta&&groupMeta.name?groupMeta.name+" · ":"")+speaker.short;
-      lastBot=humanLine(speaker, t);
-      // prefix speaker in group
-      addMsg(speaker.short+": "+lastBot,"them");
-      if(groupMeta){ groupMeta.last=speaker.short+": "+String(lastBot).slice(0,40); saveGroupMeta(); }
-      maybeAutoVoice(lastBot);
-      if(cont) cont.classList.add("on");
-      bumpActivity(); scheduleNudge();
+      Promise.resolve(localizeReply(humanLine(speaker, t), replyLang(t), t)).then(line=>{
+        lastBot=line;
+        showTyping(false);
+        addMsg(speaker.short+": "+lastBot,"them");
+        if(groupMeta){ groupMeta.last=speaker.short+": "+String(lastBot).slice(0,40); saveGroupMeta(); }
+        maybeAutoVoice(lastBot);
+        if(cont) cont.classList.add("on");
+        bumpActivity(); scheduleNudge();
+      });
     }, 500+Math.random()*450);
     return;
   }
@@ -2094,16 +2705,18 @@ $("#composer").onsubmit=e=>{
   showTyping(true);
   const delay=550+Math.random()*500;
   setTimeout(()=>{
-    showTyping(false);
-    lastBot=reply(t);
+    Promise.resolve(localizeReply(reply(t), replyLang(t), t)).then(line=>{
+      lastBot=line;
+      showTyping(false);
       if(wantsPhoto(t)){
         addMsg(lastBot,"them", photoHtml(current, lastBot));
       } else {
         addMsg(lastBot,"them");
       }
       touchChat(current.id,lastBot); maybeAutoVoice(lastBot);
-    if(cont) cont.classList.add("on");
-    bumpActivity(); scheduleNudge();
+      if(cont) cont.classList.add("on");
+      bumpActivity(); scheduleNudge();
+    });
   }, delay);
 };
 function syncFollow(){if(!current)return;const f=store.get("following",[]); $("#follow-btn").textContent=f.includes(current.id)?"♥":"＋"}
@@ -3324,6 +3937,7 @@ function paintSettings(){
   FS.forEach((f,i)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=f[0]; b.className=fi===i?"on":""; b.onclick=()=>{ store.set("fs",i); applyFont(i); paintSettings() }; fr.appendChild(b) });
   $("#opt-snd").checked=!!store.get("snd",true); $("#opt-hap").checked=!!store.get("hap",true);
   paintInstall();
+  try{ paintLangSetting(); }catch(e){ console.error(e); }
 }
 $("#opt-snd").onchange=e=>{ store.set("snd",!!e.target.checked); if(e.target.checked) tone(740,1180,.14,.05); toast(e.target.checked?"Sounds on":"Sounds off") };
 $("#opt-hap").onchange=e=>{ store.set("hap",!!e.target.checked); if(e.target.checked) buzz(20); toast(e.target.checked?"Haptics on":"Haptics off") };
@@ -3553,6 +4167,7 @@ wireSheetClose("new-sheet","close-new");
   const ul=$("#new-list"); V2_NEW.forEach((t,i)=>{ const li=document.createElement("li"); li.innerHTML="<b>"+(i+1)+"</b><span>"+esc(t)+"</span>"; ul.appendChild(li) });
   applyTheme(store.get("theme","blossom")); applyFont(Number(store.get("fs",1)));
   paintOnline(true); paintBadge(); streakTick();
+  try{ bootPaymentsAndLang(); }catch(e){ console.error(e); }
   if(store.get("seenV2","")!=="2.0"){
     store.set("seenV2","2.0");
     if(store.get("onboarded",false)) setTimeout(()=>{ if(!document.querySelector(".sheet.on")) openSheet("new-sheet") },1400);
@@ -3617,6 +4232,219 @@ Promise.all([
   if(el) { el.innerHTML = '<div class="empty">Couldn\'t load the catalog. Check your connection and try again.<br/><small></small><br/><button class="cta" type="button" id="retry-load" style="margin-top:.8rem">Retry</button></div>'; el.querySelector("small").textContent=String(err&&err.message||err); const rb=document.getElementById("retry-load"); if(rb) rb.onclick=()=>location.reload(); }
   try{ toast("Load failed"); }catch(_){}
 });
+/* ===== as-wide: PC + TV behavior ===== */
+(function(){
+  const root=document.documentElement;
+  const app=()=>document.querySelector(".app");
+  const TV_UA=/TV|SmartTV|SMART-TV|Tizen|Web0S|WebOS|BRAVIA|VIDAA|AFT[A-Z]|AppleTV|CrKey|GoogleTV|HbbTV|NetCast|Viera|PlayStation|Xbox|Nintendo/i;
+  function wide(){ return window.matchMedia("(min-width:1024px)").matches; }
+  function large(){ return window.matchMedia("(min-width:1800px)").matches; }
+  function coarse(){
+    try{
+      return window.matchMedia("(pointer:coarse)").matches || window.matchMedia("(pointer:none)").matches;
+    }catch(_){ return false; }
+  }
+  function fine(){ try{ return window.matchMedia("(pointer:fine)").matches; }catch(_){ return true; } }
+  function noHover(){ try{ return window.matchMedia("(hover:none)").matches; }catch(_){ return false; } }
+  function isTv(){ return root.classList.contains("as-tv-lock") || TV_UA.test(navigator.userAgent||"") || (large() && (coarse()||noHover()) && !fine()) || (large() && coarse()); }
+  function detect(){
+    const tv=isTv();
+    const w=wide()||tv;
+    root.classList.toggle("as-pc", w && !tv);
+    root.classList.toggle("as-tv", tv);
+    root.classList.toggle("as-wide", w);
+  }
+  function lockTv(){
+    if(root.classList.contains("as-tv-lock")) return;
+    // Don't flip a mouse-driven PC into 10-foot UI just because arrow keys were used.
+    const likelyTv=TV_UA.test(navigator.userAgent||"") || !fine() || coarse() || noHover();
+    if(!likelyTv) return;
+    if(!(wide()||large()||likelyTv)) return;
+    root.classList.add("as-tv-lock");
+    detect();
+  }
+  try{ if(/[?&]tv=1(?:&|$)/.test(location.search||"")) root.classList.add("as-tv-lock"); }catch(_){}
+  detect();
+  window.addEventListener("resize",detect);
+  try{
+    const mq=window.matchMedia("(min-width:1024px)");
+    if(mq.addEventListener) mq.addEventListener("change",detect);
+    else if(mq.addListener) mq.addListener(detect);
+  }catch(_){}
+
+  function setChatOpen(on, id){
+    const el=app(); if(!el) return;
+    el.classList.toggle("chat-open", !!(on && (wide()||isTv())));
+    if(on && (wide()||isTv())){
+      try{ if(typeof renderChats==="function") renderChats(); }catch(_){}
+      if(id){
+        document.querySelectorAll(".chat-item").forEach(n=>{
+          n.classList.toggle("on", n.dataset.id===id);
+        });
+      }
+    }
+  }
+
+  if(typeof openChat==="function"){
+    const _oc=openChat;
+    openChat=function(id,opener){
+      const r=_oc.apply(this,arguments);
+      try{ setChatOpen(true,id); }catch(_){}
+      return r;
+    };
+  }
+  if(typeof openGroupChat==="function"){
+    const _og=openGroupChat;
+    openGroupChat=function(gid){
+      const r=_og.apply(this,arguments);
+      try{ setChatOpen(true,gid); }catch(_){}
+      return r;
+    };
+  }
+  if(typeof go==="function"){
+    const _go=go;
+    go=function(tab){
+      try{ setChatOpen(false); }catch(_){}
+      const r=_go.apply(this,arguments);
+      return r;
+    };
+  }
+
+  function topSheet(){ return document.querySelector(".sheet.on"); }
+  function isOn(id){ const n=document.getElementById(id); return !!(n && n.classList.contains("on")); }
+  function asGoBack(){
+    const sheet=topSheet();
+    if(sheet){
+      if(typeof closeSheet==="function") closeSheet(sheet.id);
+      else sheet.classList.remove("on");
+      return true;
+    }
+    if(isOn("call")){ const h=document.getElementById("hang"); if(h) h.click(); else document.getElementById("call").classList.remove("on"); return true; }
+    if(isOn("search")){ const b=document.getElementById("close-search"); if(b) b.click(); else { document.getElementById("search").classList.remove("on"); if(typeof go==="function") go("discover"); } return true; }
+    if(isOn("profile")){ const b=document.getElementById("prof-back"); if(b) b.click(); else document.getElementById("profile").classList.remove("on"); return true; }
+    if(isOn("chat")){ const b=document.getElementById("back"); if(b) b.click(); else { document.getElementById("chat").classList.remove("on"); setChatOpen(false); if(typeof go==="function") go("chats"); } return true; }
+    return false;
+  }
+
+  function vis(el){
+    if(!el || el.disabled || el.getAttribute("aria-hidden")==="true") return false;
+    const st=getComputedStyle(el);
+    if(st.display==="none"||st.visibility==="hidden"||Number(st.opacity)===0) return false;
+    const r=el.getBoundingClientRect();
+    if(r.width<2||r.height<2) return false;
+    if(r.bottom<0||r.right<0||r.top>innerHeight||r.left>innerWidth) return false;
+    return true;
+  }
+  function inScope(el){
+    const sheet=topSheet(); if(sheet) return sheet.contains(el);
+    if(isOn("call")) return document.getElementById("call").contains(el);
+    if(isOn("search")) return document.getElementById("search").contains(el) || el.closest("#nav");
+    if(isOn("profile")) return document.getElementById("profile").contains(el) || el.closest("#nav");
+    if(isOn("chat")){
+      return document.getElementById("chat").contains(el) || el.closest("#nav") || !!(document.querySelector(".app.chat-open") && el.closest('.view[data-tab="chats"]'));
+    }
+    return el.closest(".view.on") || el.closest("#nav") || el.closest("#offline-bar");
+  }
+  const FOCUS_SEL='button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),.tile,.chat-item,.hero-slide,.story,.rank-item,.moment-row,.soul-card';
+  function prepare(){
+    document.querySelectorAll(".chat-item,.hero-slide,.story,.rank-item,.moment-row,.soul-card,.mem-card").forEach(el=>{
+      if(!el.hasAttribute("tabindex")) el.tabIndex=0;
+    });
+  }
+  function focusables(){
+    prepare();
+    const rootEl=app()||document.body;
+    return [...rootEl.querySelectorAll(FOCUS_SEL)].filter(el=>vis(el)&&inScope(el));
+  }
+  function overlap(a1,a2,b1,b2){ return Math.max(0, Math.min(a2,b2)-Math.max(a1,b1)); }
+  function nearest(from, dir){
+    const items=focusables();
+    if(!from) return items[0]||null;
+    const a=from.getBoundingClientRect();
+    const acx=a.left+a.width/2, acy=a.top+a.height/2;
+    let best=null, bestScore=Infinity;
+    for(const el of items){
+      if(el===from) continue;
+      const b=el.getBoundingClientRect();
+      const bcx=b.left+b.width/2, bcy=b.top+b.height/2;
+      const dx=bcx-acx, dy=bcy-acy;
+      let along, off, ov;
+      if(dir==="right"){ if(dx<=4 && b.left<=a.left) continue; along=b.left-a.right; if(along< -a.width*0.4) along=dx; off=Math.abs(dy); ov=overlap(a.top,a.bottom,b.top,b.bottom); }
+      else if(dir==="left"){ if(dx>=-4 && b.right>=a.right) continue; along=a.left-b.right; if(along< -a.width*0.4) along=-dx; off=Math.abs(dy); ov=overlap(a.top,a.bottom,b.top,b.bottom); }
+      else if(dir==="down"){ if(dy<=4 && b.top<=a.top) continue; along=b.top-a.bottom; if(along< -a.height*0.4) along=dy; off=Math.abs(dx); ov=overlap(a.left,a.right,b.left,b.right); }
+      else { if(dy>=-4 && b.bottom>=a.bottom) continue; along=a.top-b.bottom; if(along< -a.height*0.4) along=-dy; off=Math.abs(dx); ov=overlap(a.left,a.right,b.left,b.right); }
+      if(along===undefined) continue;
+      const score=(along<0?Math.abs(along)*3:along) + off*(ov>4?0.12:2.4);
+      if(score<bestScore){ bestScore=score; best=el; }
+    }
+    return best;
+  }
+  function moveFocus(dir){
+    const items=focusables();
+    if(!items.length) return;
+    const cur=document.activeElement;
+    const from=(cur && items.includes(cur))?cur:null;
+    const next=nearest(from,dir)||(!from&&items[0]);
+    if(next){
+      next.focus({preventScroll:false});
+      try{ next.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"}); }catch(_){ next.scrollIntoView(false); }
+    }
+  }
+  function activate(el){
+    if(!el) return;
+    if(el.matches("input,textarea,select")) return;
+    if(el.form && el.type==="submit"){ el.form.requestSubmit?el.form.requestSubmit():el.click(); return; }
+    el.click();
+  }
+  function inField(el){ return el && (el.tagName==="INPUT"||el.tagName==="TEXTAREA"||el.tagName==="SELECT"||el.isContentEditable); }
+
+  document.addEventListener("keydown",function(e){
+    const key=e.key;
+    const backKey=key==="Escape"||key==="Esc"||key==="GoBack"||key==="BrowserBack"||key==="XF86Back"||e.keyCode===461||e.keyCode===10009||(key==="Backspace"&&!inField(e.target));
+    if(backKey){
+      if(asGoBack()){ e.preventDefault(); e.stopPropagation(); }
+      return;
+    }
+    if((key==="Enter"||key==="NumpadEnter") && e.target && e.target.id==="input"){
+      const form=document.getElementById("composer");
+      if(form){ /* native submit handles it */ }
+      return;
+    }
+    const arrow=key==="ArrowUp"||key==="ArrowDown"||key==="ArrowLeft"||key==="ArrowRight";
+    if(arrow && (wide()||large()||isTv()) && !inField(e.target)) lockTv();
+    if(!(isTv()||root.classList.contains("as-tv"))){
+      return;
+    }
+    if(arrow){
+      if(inField(e.target) && (key==="ArrowLeft"||key==="ArrowRight")) return;
+      if(inField(e.target) && (key==="ArrowUp"||key==="ArrowDown")){
+        e.preventDefault();
+        moveFocus(key==="ArrowUp"?"up":"down");
+        return;
+      }
+      e.preventDefault();
+      moveFocus(key==="ArrowUp"?"up":key==="ArrowDown"?"down":key==="ArrowLeft"?"left":"right");
+      return;
+    }
+    if((key==="Enter"||key==="NumpadEnter") && !inField(e.target)){
+      e.preventDefault();
+      activate(document.activeElement);
+    }
+  }, true);
+
+  const form=document.getElementById("composer");
+  const input=document.getElementById("input");
+  if(form && input){
+    input.addEventListener("keydown",function(e){
+      if(e.key==="Enter" && !e.shiftKey){
+        e.preventDefault();
+        if(form.requestSubmit) form.requestSubmit();
+        else form.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));
+      }
+    });
+  }
+})();
+/* ===== as-wide end ===== */
 </script>
 </body>
 </html>
