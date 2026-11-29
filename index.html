@@ -492,6 +492,10 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
 .me-row input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .28s var(--ease);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .me-row input[type=checkbox]:checked{background:var(--accent)}
 .me-row input[type=checkbox]:checked::after{transform:translateX(18px)}
+.voice-sliders{margin-top:.55rem}
+.voice-sliders label{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin:.4rem 0 .12rem}
+.voice-sliders input[type=range]{width:100%;accent-color:var(--accent)}
+
 .form input,.form textarea,.form select{border-radius:1rem;background:var(--card)}
 .form input:focus,.form textarea:focus,.form select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
 .form label{font-weight:600;font-size:.76rem;letter-spacing:.02em;text-transform:uppercase}
@@ -558,6 +562,14 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
   .browse-grid .tile{flex:none;width:auto;min-width:0}
   .browse-grid .tile .pic{width:100%}
   .card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* mixed Discover rows: titles/hero full width, cards fill columns */
+  #discover-scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1rem;align-items:start}
+  #discover-scroll>.hero,#discover-scroll>.row-title,#discover-scroll>.feat-strip,#discover-scroll>.row,#discover-scroll>.browse-grid,#discover-scroll>button,#discover-scroll>.empty,#discover-scroll>#boot{grid-column:1/-1}
+  .tonight-card,.studio-card,.story{margin-bottom:0;width:100%}
+  .story .art{max-height:280px}
+  .feat-av{width:76px}
+  .feat-av img,.feat-av .ph{width:70px;height:70px}
+
   /* two-pane chats */
   .app.chat-open{grid-template-columns:var(--side) var(--list) 1fr;grid-template-areas:"offline offline offline" "nav list main"}
   .app.chat-open .view{display:none!important}
@@ -605,6 +617,7 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
 @media (min-width:1600px){
   .browse-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
   .card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #discover-scroll{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @keyframes asWideSheet{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){@keyframes asWideSheet{from{opacity:1;transform:none}to{opacity:1;transform:none}}}
@@ -621,6 +634,11 @@ html.as-tv .tile .pic{min-height:8rem}
 html.as-tv .chat-item{padding:1rem;min-height:4.6rem}
 html.as-tv .scroll{padding-bottom:1.4rem}
 html.as-tv .hero-slide{height:clamp(360px,46vh,640px)}
+html.as-tv .feat-av{width:6.2rem}
+html.as-tv .feat-av img,html.as-tv .feat-av .ph{width:5.6rem;height:5.6rem;border-width:3px}
+html.as-tv .story .art{max-height:18rem}
+html.as-tv .tonight-card,html.as-tv .studio-card{min-height:5.5rem;padding:1.1rem 1.2rem}
+
 html.as-tv :focus,html.as-tv :focus-visible{
   outline:none!important;
   box-shadow:0 0 0 3px #fff,0 0 0 7px var(--accent),0 0 32px color-mix(in srgb,var(--accent) 80%,transparent)!important;
@@ -707,6 +725,13 @@ html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
         </div>
         <div id="premium-status" class="pay-prem-status">Free plan</div>
         <div class="me-row" style="margin-top:.7rem;border:0;padding-bottom:0"><span>Auto voice after reply</span><input type="checkbox" id="auto-voice" /></div>
+        <div class="me-row"><span>Mute character voices</span><input type="checkbox" id="voice-mute" /></div>
+        <div class="voice-sliders">
+          <label>Voice speed <span id="voice-speed-val">1.0×</span></label>
+          <input type="range" id="voice-speed" min="0.6" max="1.6" step="0.05" value="1" />
+          <label>Voice pitch <span id="voice-pitch-val">1.0×</span></label>
+          <input type="range" id="voice-pitch" min="0.6" max="1.6" step="0.05" value="1" />
+        </div>
       </div>
       <div style="border:1px solid var(--line);border-radius:1rem;padding:1rem;background:var(--card);margin-bottom:.8rem;text-align:center">
         <div style="font-size:1.6rem">🃏</div>
@@ -2023,43 +2048,270 @@ function renderVoiceHtml(text){
 function vfParseTag(text){ const m=String(text||"").match(/\[([^\]]{1,24})\]/); return m?m[1].toLowerCase():"" }
 function vfSpeakable(text){ return String(text||"").replace(/\*[^*]*\*/g," ").replace(/\[[^\]]*\]/g," ").replace(/<[^>]+>/g,"").replace(/["“”]/g,"").replace(/\s+/g," ").trim() }
 /* ==== end VOICE_FIRST_V1 ==== */
+/* ==== GEMINI_TTS_V1: gender-mapped Gemini voices, IndexedDB cache, browser fallback ==== */
+const AS_TTS_PROXY="https://animesoul-tts.onrender.com";
+const AS_TTS_FEMALE=["Kore","Leda","Aoede","Zephyr","Callirrhoe","Despina"];
+const AS_TTS_MALE=["Puck","Charon","Fenrir","Orus","Algenib"];
+const AS_TTS_NEUTRAL=["Schedar","Iapetus","Umbriel","Sulafat","Vindemiatrix","Enceladus"];
+const AS_G_FEM="airi,akane,anya,asuna,bulma,cha,chrome,emilia,faye,fern,frieren,hae-in,haein,hana,hikari,kanon,kohaku,koharu,kotori,kurisu,kurumi,luna,madoka,makima,maomao,marin,mayuri,mika,mikasa,mio,misa,momo,nami,namiha,nana,nezuko,nobara,nozomi,ochaco,power,ram,rem,risa,shion,sinon,sumire,tatsumaki,touka,violet,winry,yor".split(",");
+const AS_G_MALE="aki,akito,all might,alphonse,armin,askeladd,asta,bakugo,benimaru,canute,daichi,deku,denji,dimple,edward,ed,eren,garou,genos,geto,gin,ginji,giyu,gojo,goku,gon,hayate,himmel,hiro,hisoka,inosuke,issei,izuku,jet,jin,jinshi,jinwoo,joseph,jotaro,kai,kaito,kaneki,katsuki,ken,kenji,killua,kirito,kuro,l,levi,light,loid,luffy,masato,megumi,mob,okabe,piccolo,rai,reigen,riku,rintaro,roy,ryo,ryoji,saitama,sanji,satoru,senku,shanks,shigeo,shoto,soichi,spike,stark,subaru,suguru,sung,takumi,tanjiro,thorfinn,toma,touya,toya,vegeta,wakana,yuji,yuno,zeku,zenitsu,zoro".split(",");
+const AS_G_NB="asahi,haru,kakuya,kiri,nagi,noa,rei,rimuru,hange,halcyon,sakuya,sora,towa,wren".split(",");
+const AS_G_ID={luffy:"male",zoro:"male",goku:"male",midoriya:"male",bakugo:"male",allmight:"male",mob:"male",kaneki:"male",sung:"male",cha:"female",okabe:"male",gojo:"male",geto:"male",megumi:"male",hange:"neutral",rimuru:"neutral",kiri:"neutral",wren:"neutral",halcyon:"neutral",yuno:"male",wakana:"male",chrome:"female",nami:"female",sanji:"male",shanks:"male",bulma:"female",piccolo:"male",vegeta:"male"};
+function normGender(g){
+  const s=String(g||"").trim().toLowerCase();
+  if(/^(f|female|woman|girl|she|her)$/.test(s)) return "female";
+  if(/^(m|male|man|boy|he|him)$/.test(s)) return "male";
+  if(/^(nb|enby|non-binary|nonbinary|neutral|they|them|agender|other|unspecified)$/.test(s)) return "neutral";
+  return "";
+}
+function inferGender(c){
+  if(!c) return "neutral";
+  const set=normGender(c.gender);
+  if(set) return set;
+  const id=String(c.id||"").toLowerCase();
+  if(AS_G_ID[id]) return AS_G_ID[id];
+  const tokens=[c.short,c.name, (c.name||"").split(/\s+/)[0], (c.name||"").split(/\s+/).slice(-1)[0]].map(s=>String(s||"").toLowerCase().replace(/\./g,""));
+  for(const t of tokens){
+    if(!t) continue;
+    if(AS_G_NB.includes(t)) return "neutral";
+    if(AS_G_FEM.includes(t)) return "female";
+    if(AS_G_MALE.includes(t)) return "male";
+  }
+  const first=String((c.short||c.name||"").split(/\s+/)[0]||"").toLowerCase();
+  if(/(ko|mi|na|ka|ha|sa|ne)$/.test(first) && first.length>3) return "female";
+  if(/(ro|to|ta|suke|hiko|rou)$/.test(first) && first.length>3) return "male";
+  return "neutral";
+}
+function charGender(c){
+  const g=inferGender(c);
+  if(c && !c.gender){
+    c.gender = g==="female"?"Female":g==="male"?"Male":"Non-binary";
+  }
+  return g;
+}
+function geminiVoiceFor(c){
+  const g=charGender(c);
+  const pool=g==="female"?AS_TTS_FEMALE:g==="male"?AS_TTS_MALE:AS_TTS_NEUTRAL;
+  const seed=(c&&(c.id||c.name))||"x";
+  return pool[hashId(seed)%pool.length];
+}
+function ttsStyleFor(text,c){
+  const tag=vfParseTag(text);
+  const arch=(c&&c.archetype)||"";
+  const label=((c&&c.voiceLabel)||"").toLowerCase();
+  const bits=[];
+  if(label.includes("whisper")||label.includes("soft")) bits.push("soft, intimate, slightly breathy");
+  else if(label.includes("energetic")) bits.push("bright, lively, energetic");
+  else if(label.includes("deep")||label.includes("cool")||label.includes("dry")) bits.push("low, calm, dry delivery");
+  else if(label.includes("warm")) bits.push("warm and friendly");
+  if(arch==="gentle") bits.push("gentle and kind");
+  else if(arch==="hotblooded") bits.push("passionate and bold");
+  else if(arch==="stoic"||arch==="mentor") bits.push("steady, grounded, a little reserved");
+  else if(arch==="flirty") bits.push("playful and lightly teasing");
+  else if(arch==="coach") bits.push("encouraging and clear");
+  if(/excited|gasp/.test(tag)) bits.push("excited");
+  else if(/whisper|nervous/.test(tag)) bits.push("quiet, almost a whisper");
+  else if(/sigh|softly/.test(tag)) bits.push("soft and a little wistful");
+  else if(/giggl|teas|laugh/.test(tag)) bits.push("light, smiling, amused");
+  else if(/huff|frown/.test(tag)) bits.push("briefly annoyed");
+  else if(/blush/.test(tag)) bits.push("shy and warm");
+  if(typeof currentMood!=="undefined" && currentMood && currentMood!=="neutral") bits.push(String(currentMood));
+  bits.push("natural conversational anime character, not a narrator, do not say emotion tags or actions out loud");
+  return bits.filter(Boolean).join(", ");
+}
+function voiceSpeed(){ const n=Number(store.get("voiceSpeed",1)); return Number.isFinite(n)?Math.max(.6,Math.min(1.6,n)):1 }
+function voicePitch(){ const n=Number(store.get("voicePitch",1)); return Number.isFinite(n)?Math.max(.6,Math.min(1.6,n)):1 }
+function voicesMuted(){ return !!store.get("voiceMute",false) }
 
+let _ttsAudio=null, _ttsSrc=null, _ttsCtx=null, _ttsProxyOk=null, _ttsProxyAt=0;
+function stopAllSpeech(){
+  try{ if(typeof speechSynthesis!=="undefined") speechSynthesis.cancel(); }catch(_){}
+  try{ if(_ttsAudio){ _ttsAudio.onended=null; _ttsAudio.onerror=null; _ttsAudio.pause(); _ttsAudio.removeAttribute("src"); _ttsAudio.load(); _ttsAudio=null; } }catch(_){ _ttsAudio=null; }
+  try{ if(_ttsSrc){ _ttsSrc.onended=null; _ttsSrc.stop(); _ttsSrc=null; } }catch(_){ _ttsSrc=null; }
+  try{ if(_ttsCtx){ _ttsCtx.close(); _ttsCtx=null; } }catch(_){ _ttsCtx=null; }
+}
+
+const TTS_DB_NAME="as-tts", TTS_DB_STORE="clips";
+function ttsOpenDb(){
+  return new Promise((res,rej)=>{
+    if(typeof indexedDB==="undefined"){ rej(new Error("no idb")); return; }
+    const q=indexedDB.open(TTS_DB_NAME,1);
+    q.onupgradeneeded=()=>{ const db=q.result; if(!db.objectStoreNames.contains(TTS_DB_STORE)) db.createObjectStore(TTS_DB_STORE); };
+    q.onsuccess=()=>res(q.result);
+    q.onerror=()=>rej(q.error);
+  });
+}
+async function ttsCacheGet(key){
+  try{
+    const db=await ttsOpenDb();
+    return await new Promise((res,rej)=>{ const r=db.transaction(TTS_DB_STORE,"readonly").objectStore(TTS_DB_STORE).get(key); r.onsuccess=()=>res(r.result||null); r.onerror=()=>rej(r.error); });
+  }catch(_){ return null; }
+}
+async function ttsCachePut(key, rec){
+  try{
+    const db=await ttsOpenDb();
+    await new Promise((res,rej)=>{ const r=db.transaction(TTS_DB_STORE,"readwrite").objectStore(TTS_DB_STORE).put(rec,key); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error); });
+  }catch(_){}
+}
+async function ttsCacheKey(voice, style, text){
+  const raw=`v1|${voice}|${style}|${text}`;
+  try{
+    const buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }catch(_){
+    return "h"+hashId(raw)+"-"+raw.length;
+  }
+}
+
+function ttsProxyAlive(){
+  const now=Date.now();
+  if(_ttsProxyOk===false && now-_ttsProxyAt<10*60*1000) return Promise.resolve(false);
+  if(_ttsProxyOk===true && now-_ttsProxyAt<5*60*1000) return Promise.resolve(true);
+  if(!AS_TTS_PROXY){ _ttsProxyOk=false; _ttsProxyAt=now; return Promise.resolve(false); }
+  const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  const t=setTimeout(()=>{ try{ ctrl&&ctrl.abort(); }catch(_){ } }, 2500);
+  return fetch(AS_TTS_PROXY+"/health", {method:"GET", signal:ctrl?ctrl.signal:undefined})
+    .then(r=>{ clearTimeout(t); _ttsProxyOk=!!(r&&r.ok); _ttsProxyAt=Date.now(); return _ttsProxyOk; })
+    .catch(()=>{ clearTimeout(t); _ttsProxyOk=false; _ttsProxyAt=Date.now(); return false; });
+}
+
+function playTtsBlob(blob){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(blob);
+    const speed=voiceSpeed();
+    const pit=voicePitch();
+    const cleanup=()=>{ try{ URL.revokeObjectURL(url); }catch(_){ } };
+    if(Math.abs(pit-1)>=0.04 && (window.AudioContext||window.webkitAudioContext)){
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      _ttsCtx=ctx;
+      blob.arrayBuffer().then(ab=>ctx.decodeAudioData(ab)).then(buf=>{
+        const src=ctx.createBufferSource();
+        _ttsSrc=src;
+        src.buffer=buf;
+        src.playbackRate.value=speed;
+        src.detune.value=Math.round(1200*Math.log2(pit));
+        src.connect(ctx.destination);
+        src.onended=()=>{ cleanup(); try{ ctx.close(); }catch(_){ } if(_ttsSrc===src)_ttsSrc=null; if(_ttsCtx===ctx)_ttsCtx=null; res(); };
+        src.start();
+      }).catch(err=>{ cleanup(); try{ ctx.close(); }catch(_){ } rej(err); });
+      return;
+    }
+    const a=new Audio(url);
+    _ttsAudio=a;
+    try{ a.playbackRate=speed; }catch(_){}
+    a.onended=()=>{ cleanup(); if(_ttsAudio===a)_ttsAudio=null; res(); };
+    a.onerror=()=>{ cleanup(); if(_ttsAudio===a)_ttsAudio=null; rej(new Error("play")); };
+    const p=a.play();
+    if(p&&p.catch) p.catch(err=>{ cleanup(); rej(err); });
+  });
+}
+
+async function fetchGeminiAudio(text, voice, style){
+  const key=await ttsCacheKey(voice, style, text);
+  const hit=await ttsCacheGet(key);
+  if(hit && hit.blob) return hit.blob;
+  const alive=await ttsProxyAlive();
+  if(!alive) throw new Error("proxy down");
+  const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  const t=setTimeout(()=>{ try{ ctrl&&ctrl.abort(); }catch(_){ } }, 12000);
+  let r;
+  try{
+    r=await fetch(AS_TTS_PROXY+"/api/tts", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      signal:ctrl?ctrl.signal:undefined,
+      body:JSON.stringify({text:text.slice(0,500), voice, style:String(style||"").slice(0,300)})
+    });
+  }finally{ clearTimeout(t); }
+  if(!r || !r.ok){
+    if(r && (r.status===404||r.status===502||r.status===503)) { _ttsProxyOk=false; _ttsProxyAt=Date.now(); }
+    throw new Error("tts "+(r?r.status:"fail"));
+  }
+  const mime=(r.headers.get("Content-Type")||"audio/wav").split(";")[0].trim()||"audio/wav";
+  const buf=await r.arrayBuffer();
+  if(!buf || buf.byteLength<200) throw new Error("empty audio");
+  const blob=new Blob([buf], {type:mime});
+  ttsCachePut(key, {blob, mime, t:Date.now()});
+  return blob;
+}
+
+function ttsBrowserBase(c, vfTag){
+  const label=((c&&c.voiceLabel)||"").toLowerCase();
+  let rate=1, pitch=1;
+  if(label.includes("soft")||label.includes("whisper")){ rate=.88; pitch=1.15 }
+  else if(label.includes("energetic")){ rate=1.12; pitch=1.08 }
+  else if(label.includes("deep")||label.includes("cool")||label.includes("dry")){ rate=.92; pitch=.85 }
+  else if(label.includes("warm")){ rate=.98; pitch=1.05 }
+  const arch=(c&&c.archetype)||"";
+  if(!label){
+    if(arch==="gentle"){ rate=.9; pitch=1.12 }
+    else if(arch==="hotblooded"){ rate=1.08; pitch=1.05 }
+    else if(arch==="stoic"||arch==="mentor"){ rate=.94; pitch=.88 }
+    else if(arch==="flirty"){ rate=.98; pitch=1.08 }
+  }
+  const g=charGender(c);
+  if(g==="female") pitch*=1.08;
+  else if(g==="male") pitch*=0.92;
+  let vol=1;
+  if(/excited|gasp/.test(vfTag)){ pitch*=1.15; rate*=1.12 }
+  else if(/whisper|nervous/.test(vfTag)){ vol=.55; rate*=.85 }
+  else if(/sigh|softly/.test(vfTag)){ rate*=.86; pitch*=.9; if(/softly/.test(vfTag)) vol=.8 }
+  else if(/giggl|teas|laugh/.test(vfTag)){ pitch*=1.08; rate*=1.03 }
+  else if(/huff|frown/.test(vfTag)){ rate*=1.04; pitch*=.95 }
+  rate*=voiceSpeed();
+  pitch*=voicePitch();
+  return {rate:Math.max(.5,Math.min(2,rate)), pitch:Math.max(0,Math.min(2,pitch)), vol, gender:g};
+}
+function pickBrowserVoice(gender){
+  try{
+    const vs=(typeof speechSynthesis!=="undefined" && speechSynthesis.getVoices && speechSynthesis.getVoices())||[];
+    if(!vs.length) return null;
+    const en=vs.filter(v=>/en[-_]?/i.test(v.lang||"")||/english/i.test(v.name||""));
+    const pool=en.length?en:vs;
+    const re=gender==="female"?/female|woman|girl|samantha|victoria|karen|moira|zira|siri|fiona|tessa|veena|susan|hazel|kate|linda|heera/i
+      :gender==="male"?/male|man|boy|daniel|david|alex|fred|tom|james|mark|george|ravi|google us english male/i
+      :null;
+    if(re){ const hit=pool.find(v=>re.test(v.name)||re.test(v.voiceURI||"")); if(hit) return hit; }
+    return pool[Math.min(1, pool.length-1)]||pool[0];
+  }catch(_){ return null; }
+}
+function speakBrowser(text, c){
+  if(typeof speechSynthesis==="undefined" || !speechSynthesis) return;
+  const vfTag=vfParseTag(text)||(typeof currentMood!=="undefined"?({excited:"excited",happy:"giggles",sad:"sighs",flirty:"teasing",shy:"whispers",scared:"whispers"}[currentMood]||""):"");
+  const raw=vfSpeakable(text);
+  if(!raw) return;
+  const u=new SpeechSynthesisUtterance(raw.slice(0,280));
+  const cfg=ttsBrowserBase(c, vfTag);
+  u.rate=cfg.rate; u.pitch=cfg.pitch; u.volume=cfg.vol;
+  const v=pickBrowserVoice(cfg.gender);
+  if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
 function speakText(text, c){
   try{
-    if(typeof speechSynthesis==="undefined" || !speechSynthesis) return;
-    const vfTag=vfParseTag(text)||(typeof currentMood!=="undefined"?({excited:"excited",happy:"giggles",sad:"sighs",flirty:"teasing",shy:"whispers",scared:"whispers"}[currentMood]||""):"");
+    if(voicesMuted()) return;
     const raw=vfSpeakable(text);
     if(!raw) return;
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(raw.slice(0,280));
-    const label=((c&&c.voiceLabel)||"").toLowerCase();
-    let rate=1, pitch=1;
-    if(label.includes("soft")||label.includes("whisper")){ rate=.88; pitch=1.15 }
-    else if(label.includes("energetic")){ rate=1.12; pitch=1.08 }
-    else if(label.includes("deep")||label.includes("cool")||label.includes("dry")){ rate=.92; pitch=.85 }
-    else if(label.includes("warm")){ rate=.98; pitch=1.05 }
-    const arch=(c&&c.archetype)||"";
-    if(!label){
-      if(arch==="gentle"){ rate=.9; pitch=1.12 }
-      else if(arch==="hotblooded"){ rate=1.08; pitch=1.05 }
-      else if(arch==="stoic"||arch==="mentor"){ rate=.94; pitch=.88 }
-      else if(arch==="flirty"){ rate=.98; pitch=1.08 }
-    }
-    let vol=1;
-    if(/excited|gasp/.test(vfTag)){ pitch*=1.15; rate*=1.12 }
-    else if(/whisper|nervous/.test(vfTag)){ vol=.55; rate*=.85 }
-    else if(/sigh|softly/.test(vfTag)){ rate*=.86; pitch*=.9; if(/softly/.test(vfTag)) vol=.8 }
-    else if(/giggl|teas|laugh/.test(vfTag)){ pitch*=1.08; rate*=1.03 }
-    else if(/huff|frown/.test(vfTag)){ rate*=1.04; pitch*=.95 }
-    u.rate=Math.max(.5,Math.min(2,rate)); u.pitch=Math.max(0,Math.min(2,pitch)); u.volume=vol;
-    speechSynthesis.speak(u);
-  }catch(e){ /* TTS unavailable */ }
+    stopAllSpeech();
+    const voice=geminiVoiceFor(c);
+    const style=ttsStyleFor(text, c);
+    fetchGeminiAudio(raw.slice(0,500), voice, style)
+      .then(blob=>playTtsBlob(blob))
+      .catch(()=>{ try{ speakBrowser(text, c); }catch(_){ } });
+  }catch(e){
+    try{ speakBrowser(text, c); }catch(_){ }
+  }
 }
 function maybeAutoVoice(text){
   if(!store.get("autoVoice",false)) return;
+  if(voicesMuted()) return;
   if(!current) return;
   speakText(text, current);
 }
+try{ if(typeof speechSynthesis!=="undefined" && speechSynthesis.getVoices){ speechSynthesis.getVoices(); speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>speechSynthesis.getVoices()); } }catch(_){}
+/* ==== end GEMINI_TTS_V1 ==== */
+
+
 
 
 const AS_SLIM=true;
@@ -2428,7 +2680,7 @@ function renderChats(){
 }
 function renderMe(){
   paintAuth(); paintAdmin(); paintGems(); paintCheckin();
-  const av=$("#auto-voice"); if(av) av.checked=!!store.get("autoVoice",false);
+  const av=$("#auto-voice"); if(av) av.checked=!!store.get("autoVoice",false); const vm=$("#voice-mute"); if(vm) vm.checked=!!store.get("voiceMute",false); try{syncVoiceSliders()}catch(_){}
   const col=store.get("collection",[]); const cg=$("#collection"); cg.innerHTML="";
   if(!col.length) cg.innerHTML='<div class="empty" style="grid-column:1/-1;padding:1rem">Draw cards to fill your collection.</div>';
   col.slice().reverse().forEach(x=>{const d=document.createElement("div"); d.className="mem-card"; d.innerHTML=`<b>${esc(x.who)}</b><div style="color:var(--muted);margin-top:.25rem">${esc(x.text)}</div>`; cg.appendChild(d)});
@@ -2779,7 +3031,7 @@ $("#q-reset").onclick=()=>{ if(!current) return toast("Open a chat first"); if(!
 $("#q-mem").onclick=()=>{if(!current) return toast("Open a chat first"); const t=cleanText(prompt("Save a memory?"),200); if(!t)return; const m=store.get("memories",[]); m.push({who:current.short,t}); store.set("memories",m.slice(-40)); toast("Memory saved")};
 
 function call(kind){ if(!current) return toast("Open a chat first"); $("#call").classList.add("on"); $("#call-face").innerHTML=pic(current,"face"); $("#call-status").textContent=`${kind} calling ${current.short}…`; setTimeout(()=>{if($("#call").classList.contains("on")){$("#call-status").textContent=`${current.short} · connected (sandbox)`; const hi=(voice(current).hi||("Hey — it's "+current.short)); speakText(hi, current)}},900); addAff(current.id,7)}
-$("#voice-call").onclick=()=>call("Voice"); $("#video-call").onclick=()=>call("Video"); $("#hang").onclick=()=>{try{if(typeof speechSynthesis!=="undefined")speechSynthesis.cancel()}catch(_){}$("#call").classList.remove("on")};
+$("#voice-call").onclick=()=>call("Voice"); $("#video-call").onclick=()=>call("Video"); $("#hang").onclick=()=>{try{stopAllSpeech()}catch(_){}$("#call").classList.remove("on")};
 
 $("#c-save").onclick=()=>{
   const name=cleanText($("#c-name").value,40); if(!name) return toast("Name required");
@@ -3019,6 +3271,11 @@ function bumpStreak(){const today=new Date().toDateString(); const s=store.get("
 
 $("#checkin-btn")&&($("#checkin-btn").onclick=()=>dailyCheckin());
 $("#auto-voice")&&($("#auto-voice").onchange=e=>{store.set("autoVoice",!!e.target.checked); toast(e.target.checked?"Auto voice on":"Auto voice off")});
+$("#voice-mute")&&($("#voice-mute").onchange=e=>{store.set("voiceMute",!!e.target.checked); if(e.target.checked) try{stopAllSpeech()}catch(_){} toast(e.target.checked?"Voices muted":"Voices on")});
+function syncVoiceSliders(){ const s=$("#voice-speed"), p=$("#voice-pitch"), sv=$("#voice-speed-val"), pv=$("#voice-pitch-val"); if(s){ s.value=voiceSpeed(); if(sv) sv.textContent=Number(s.value).toFixed(2).replace(/0$/,"")+"×"; } if(p){ p.value=voicePitch(); if(pv) pv.textContent=Number(p.value).toFixed(2).replace(/0$/,"")+"×"; } }
+syncVoiceSliders();
+$("#voice-speed")&&($("#voice-speed").oninput=e=>{ store.set("voiceSpeed", Number(e.target.value)||1); syncVoiceSliders(); });
+$("#voice-pitch")&&($("#voice-pitch").oninput=e=>{ store.set("voicePitch", Number(e.target.value)||1); syncVoiceSliders(); });
 $("#prof-fav")&&($("#prof-fav").onclick=()=>{
   if(!current) return;
   let favs=store.get("favorites",[]);
@@ -4272,11 +4529,18 @@ Promise.all([
     else if(mq.addListener) mq.addListener(detect);
   }catch(_){}
 
+  function markNav(tab){
+    document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===tab));
+    const ix=["discover","chats","create","me"].indexOf(tab);
+    if(ix>=0){ const n=document.getElementById("nav"); if(n) n.style.setProperty("--idx",String(ix)); }
+  }
   function setChatOpen(on, id){
     const el=app(); if(!el) return;
-    el.classList.toggle("chat-open", !!(on && (wide()||isTv())));
-    if(on && (wide()||isTv())){
+    const split=!!(on && (wide()||isTv()));
+    el.classList.toggle("chat-open", split);
+    if(split){
       try{ if(typeof renderChats==="function") renderChats(); }catch(_){}
+      markNav("chats");
       if(id){
         document.querySelectorAll(".chat-item").forEach(n=>{
           n.classList.toggle("on", n.dataset.id===id);
@@ -4345,7 +4609,7 @@ Promise.all([
     }
     return el.closest(".view.on") || el.closest("#nav") || el.closest("#offline-bar");
   }
-  const FOCUS_SEL='button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),.tile,.chat-item,.hero-slide,.story,.rank-item,.moment-row,.soul-card';
+  const FOCUS_SEL='button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),.tile,.chat-item,.hero-slide,.story,.rank-item,.moment-row,.soul-card,.tonight-card,.studio-card,.feat-av';
   function prepare(){
     document.querySelectorAll(".chat-item,.hero-slide,.story,.rank-item,.moment-row,.soul-card,.mem-card").forEach(el=>{
       if(!el.hasAttribute("tabindex")) el.tabIndex=0;
@@ -4379,12 +4643,18 @@ Promise.all([
     }
     return best;
   }
+  function preferStart(){
+    return document.querySelector("#nav button.on")
+      || document.querySelector(".hero-slide.act")
+      || document.querySelector(".hero-slide")
+      || null;
+  }
   function moveFocus(dir){
     const items=focusables();
     if(!items.length) return;
     const cur=document.activeElement;
-    const from=(cur && items.includes(cur))?cur:null;
-    const next=nearest(from,dir)||(!from&&items[0]);
+    const from=(cur && items.includes(cur))?cur:preferStart();
+    const next=nearest(from,dir)||(!from&& (preferStart()&&items.includes(preferStart())?preferStart():items[0]));
     if(next){
       next.focus({preventScroll:false});
       try{ next.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"}); }catch(_){ next.scrollIntoView(false); }
