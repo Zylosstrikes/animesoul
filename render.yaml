@@ -10,6 +10,15 @@ services:
         source: /*
         destination: /index.html
     headers:
+      - path: /version.json
+        name: Cache-Control
+        value: no-cache
+      - path: /version.json
+        name: Access-Control-Allow-Origin
+        value: "*"
+      - path: /version.json
+        name: Access-Control-Allow-Methods
+        value: GET, HEAD, OPTIONS
       - path: /index.html
         name: Cache-Control
         value: no-cache
