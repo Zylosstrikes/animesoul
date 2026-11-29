@@ -562,10 +562,8 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
   .browse-grid .tile{flex:none;width:auto;min-width:0}
   .browse-grid .tile .pic{width:100%}
   .card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  /* mixed Discover rows: titles/hero full width, cards fill columns */
-  #discover-scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1rem;align-items:start}
-  #discover-scroll>.hero,#discover-scroll>.row-title,#discover-scroll>.feat-strip,#discover-scroll>.row,#discover-scroll>.browse-grid,#discover-scroll>button,#discover-scroll>.empty,#discover-scroll>#boot{grid-column:1/-1}
-  .tonight-card,.studio-card,.story{margin-bottom:0;width:100%}
+  .as-card-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1rem;margin:0 0 1rem}
+  .as-card-cols .tonight-card,.as-card-cols .studio-card,.as-card-cols .story{margin-bottom:0}
   .story .art{max-height:280px}
   .feat-av{width:76px}
   .feat-av img,.feat-av .ph{width:70px;height:70px}
@@ -617,7 +615,7 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
 @media (min-width:1600px){
   .browse-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
   .card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  #discover-scroll{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .as-card-cols{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @keyframes asWideSheet{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){@keyframes asWideSheet{from{opacity:1;transform:none}to{opacity:1;transform:none}}}
@@ -653,7 +651,7 @@ html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
 @media (min-width:3000px){
   html.as-tv{font-size:32px}
 }
-/* ===== as-wide end ===== */
+/* ===== as-wide css end ===== */
 </style>
 </head>
 <body>
@@ -4569,9 +4567,40 @@ Promise.all([
     const _go=go;
     go=function(tab){
       try{ setChatOpen(false); }catch(_){}
-      const r=_go.apply(this,arguments);
+      return _go.apply(this,arguments);
+    };
+  }
+
+  function wrapCardRuns(){
+    if(!wide() && !isTv()) return; // keep phone stacked
+    const root=document.getElementById("discover-scroll");
+    if(!root) return;
+    const types=["tonight-card","studio-card","story"];
+    const kids=[...root.children];
+    let run=[];
+    const flush=()=>{
+      if(!run.length) return;
+      if(run[0].parentElement && run[0].parentElement.classList.contains("as-card-cols")){ run=[]; return; }
+      const wrap=document.createElement("div");
+      wrap.className="as-card-cols";
+      run[0].parentNode.insertBefore(wrap, run[0]);
+      run.forEach(n=>wrap.appendChild(n));
+      run=[];
+    };
+    kids.forEach(n=>{
+      if(types.some(c=>n.classList.contains(c))) run.push(n);
+      else flush();
+    });
+    flush();
+  }
+  if(typeof renderDiscover==="function"){
+    const _rd=renderDiscover;
+    renderDiscover=function(){
+      const r=_rd.apply(this,arguments);
+      try{ wrapCardRuns(); }catch(_){}
       return r;
     };
+    try{ wrapCardRuns(); }catch(_){}
   }
 
   function topSheet(){ return document.querySelector(".sheet.on"); }
@@ -4611,7 +4640,7 @@ Promise.all([
   }
   const FOCUS_SEL='button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"]),.tile,.chat-item,.hero-slide,.story,.rank-item,.moment-row,.soul-card,.tonight-card,.studio-card,.feat-av';
   function prepare(){
-    document.querySelectorAll(".chat-item,.hero-slide,.story,.rank-item,.moment-row,.soul-card,.mem-card").forEach(el=>{
+    document.querySelectorAll(".chat-item,.hero-slide,.story,.rank-item,.moment-row,.soul-card,.mem-card,.tonight-card,.studio-card").forEach(el=>{
       if(!el.hasAttribute("tabindex")) el.tabIndex=0;
     });
   }
@@ -4676,8 +4705,6 @@ Promise.all([
       return;
     }
     if((key==="Enter"||key==="NumpadEnter") && e.target && e.target.id==="input"){
-      const form=document.getElementById("composer");
-      if(form){ /* native submit handles it */ }
       return;
     }
     const arrow=key==="ArrowUp"||key==="ArrowDown"||key==="ArrowLeft"||key==="ArrowRight";
@@ -4702,19 +4729,19 @@ Promise.all([
     }
   }, true);
 
-  const form=document.getElementById("composer");
+  const composer=document.getElementById("composer");
   const input=document.getElementById("input");
-  if(form && input){
+  if(composer && input){
     input.addEventListener("keydown",function(e){
       if(e.key==="Enter" && !e.shiftKey){
         e.preventDefault();
-        if(form.requestSubmit) form.requestSubmit();
-        else form.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));
+        if(composer.requestSubmit) composer.requestSubmit();
+        else composer.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}));
       }
     });
   }
 })();
-/* ===== as-wide end ===== */
+/* ===== as-wide js end ===== */
 </script>
 </body>
 </html>
