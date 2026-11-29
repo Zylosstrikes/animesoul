@@ -4,12 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>AnimeSoul</title>
-<meta name="description" content="Talk to anime characters — for everyone, everywhere." />
-<meta property="og:title" content="AnimeSoul" />
-<meta property="og:description" content="Talk to anime characters — for everyone, everywhere." />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="AnimeSoul" />
-<meta name="twitter:description" content="Talk to anime characters — for everyone, everywhere." />
 <meta name="theme-color" content="#0a0a0f" />
 <meta name="application-name" content="AnimeSoul" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -500,17 +494,12 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
 :root{--glass:rgba(14,14,24,.8)}
 /* reduced motion */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}.hero-slide>img{transform:none!important}}
-#to-top{position:fixed;right:1rem;bottom:calc(4.6rem + var(--safe,0px));width:44px;height:44px;border:0;border-radius:999px;background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;font-size:1.15rem;line-height:1;box-shadow:0 8px 22px rgba(139,92,246,.4);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;z-index:30}
-#to-top.on{opacity:1;pointer-events:auto;transform:none}
-#to-top:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media (prefers-reduced-motion:reduce){#to-top{transition:none}}
 
 </style>
 </head>
 <body>
 <div class="app">
   <div id="offline-bar" role="status"></div>
-  <button type="button" id="to-top" aria-label="Back to top">↑</button>
   <section class="view on" data-tab="discover">
     <div class="top"><div class="logo brand">AnimeSoul</div><div class="spacer"></div><span class="gem-pill" id="gems-top" title="Gems">💎 <span id="gems-top-n">120</span></span><button class="icon-btn" id="open-search" type="button" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div>
     <div class="tabs" id="cat-tabs"></div>
@@ -586,7 +575,6 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
         <div class="me-row"><span>Message sounds</span><input type="checkbox" id="opt-snd" /></div>
         <div class="me-row"><span>Haptics</span><input type="checkbox" id="opt-hap" /></div>
         <div id="install-row"></div>
-        <button class="icon-btn pill" id="share-app" type="button">⇪ Share AnimeSoul</button>
         <button class="icon-btn pill" id="whats-new" type="button">✨ What's new</button>
       </div>
       <div class="v2card"><div class="v2h">Streak rewards <small id="streak-now"></small></div><div class="streak-row" id="streak-row"></div></div>
@@ -1207,9 +1195,8 @@ function humanLine(c, userText){
   };
 
   // character bits
-  if(c.id==="naruto" && topic==="food") pool=pool.concat(["ramen. now","don't test me — ramen"]);
-  if(c.id==="naruto" && /hey|hi|yo/.test(low)) pool=pool.concat(["yo!","believe it"]);
-  if(c.id==="sasuke") pool=pool.concat(["…tch","hn"]);
+  if(c.id==="lioren" && topic==="fight") pool=pool.concat(["race me!","tailwind's with us"]);
+  if(c.id==="vesper") pool=pool.concat(["…hm","noted"]);
   if(c.id==="luffy" && topic==="food") pool=pool.concat(["meat!!!"]);
   if(c.id==="zoro" && topic==="fight") pool=pool.concat(["don't get lost"]);
 
@@ -1261,11 +1248,7 @@ function composeReply(c, userText){
 
 
 
-const SPECIAL={
-  naruto:{hi:"Yo. Don't quit halfway.",rep:[{k:["ramen","food"],t:"Ramen. Now."},{k:["dream","hokage"],t:"I'm gonna be Hokage. You?"},{k:["photo","pic"],t:"Alright — selfie."}]},
-  sasuke:{hi:"…Speak.",rep:[{k:["power","train"],t:"Purpose first."},{k:["photo","pic"],t:"…One."}]},
-  sakura:{hi:"Hey. I won't sugarcoat it.",rep:[{k:["hurt","heal"],t:"Breathe. What hurts?"},{k:["photo","pic"],t:"Fine. Look presentable."},{k:["fail"],t:"Shannaro — fix it."}]},
-};
+const SPECIAL={};
 
 const GIFTS=[{e:"🌹",n:"Rose",p:12},{e:"🍜",n:"Ramen",p:10},{e:"⭐",n:"Star",p:15},{e:"🗡️",n:"Blade",p:18},{e:"👑",n:"Crown",p:25},{e:"💌",n:"Letter",p:11}];
 const SCENES=[{t:"Rainy awning",p:"We're stuck under an awning. Rain won't stop."},{t:"Rooftop night",p:"City lights below. Just us."},{t:"Café corner",p:"I ordered for you. Steam between us."},{t:"Sparring",p:"Mid-spar. Don't hold back."}];
@@ -1527,7 +1510,7 @@ function assignGenPortraits(list){
   });
   return gens.length;
 }
-const KEEP_IDS=new Set(["naruto","sasuke","sakura","kakashi","hinata","gaara","luffy","zoro"]);
+const KEEP_IDS=new Set(["luffy","zoro"]);
 function assignNamedFallbacks(list){
   let n=0;
   (list||[]).forEach(c=>{
@@ -1659,7 +1642,7 @@ function filterList(){
     const place=cat==="School"?"school":"cafe";
     return list.filter(c=>(c.place||"")==place || (c.series||"").toLowerCase().includes(place==="school"?"school":"café") || (c.series||"").toLowerCase().includes("cafe") || (c.series||"").toLowerCase().includes("academy") || (c.series||"").toLowerCase().includes("high"));
   }
-  if(cat==="Anime") return list.filter(c=>c.polished || (c.place||"")==="anime" || /Naruto|One Piece|Demon|Jujutsu|Hero|Dragon|Attack|Sailor|JoJo|Frieren|Hunter|Spy|Chainsaw|Tokyo|Evangelion|Black|Steins|Vinland|Apothecary|Dress|Solo|Mob|Punch|Slime|Cowboy|Fullmetal|Death|Re:Zero|Sword|Violet/i.test(c.series||""));
+  if(cat==="Anime") return list.filter(c=>c.polished || (c.place||"")==="anime" || /One Piece|Demon|Jujutsu|Hero|Dragon|Attack|Sailor|JoJo|Frieren|Hunter|Spy|Chainsaw|Tokyo|Evangelion|Black|Steins|Vinland|Apothecary|Dress|Solo|Mob|Punch|Slime|Cowboy|Fullmetal|Death|Re:Zero|Sword|Violet/i.test(c.series||""));
   if(cat==="Fantasy") return list.filter(c=>(c.place||"")==="fantasy" || /Frieren|Slime|Black Clover|Apothecary|Arcane|Crystal/i.test(c.series||""));
   if(cat==="Game") return list.filter(c=>(c.place||"")==="game" || /Sword Art|Solo|Hunter|Pixel|Arena/i.test(c.series||""));
   if(cat==="Modern") return list.filter(c=>(c.place||"")==="modern" || /Spy|Dress|Steins|Mob|Punch|Death|Tokyo|Rainy|City/i.test(c.series||""));
@@ -1889,8 +1872,8 @@ function nudgeLines(c){
   };
   const base=(pools[arch]||pools.gentle).slice();
   base.push("hey","you there?","…hello?","just checking","didn't mean to scare you off");
-  if(c.id==="naruto") base.push("oi! don't ghost me","believe it — reply");
-  if(c.id==="sasuke") base.push("…tch. answer");
+  if(c.id==="lioren") base.push("oi! don't ghost the captain","tailwind's waiting — reply");
+  if(c.id==="vesper") base.push("…the tide's going out. answer");
   if(c.id==="luffy") base.push("oi oi where'd you go","meat break? come back");
   if(c.id==="zoro") base.push("lost again? text me");
   return base;
@@ -3308,7 +3291,7 @@ function paintBadge(){
 })();
 
 /* ---- 10 themes, 11 text size, 12 toggles ---- */
-const THEMES=[["sakura","#ff5c8a","#7c5cff","Sakura"],["ocean","#38bdf8","#6366f1","Ocean"],["mint","#34d399","#06b6d4","Mint"],["sunset","#fb923c","#f43f5e","Sunset"],["violet","#a78bfa","#ec4899","Violet"]];
+const THEMES=[["blossom","#ff5c8a","#7c5cff","Blossom"],["ocean","#38bdf8","#6366f1","Ocean"],["mint","#34d399","#06b6d4","Mint"],["sunset","#fb923c","#f43f5e","Sunset"],["violet","#a78bfa","#ec4899","Violet"]];
 function applyTheme(id){
   const t=THEMES.find(x=>x[0]===id)||THEMES[0];
   const r=document.documentElement.style; r.setProperty("--accent",t[1]); r.setProperty("--accent2",t[2]);
@@ -3320,7 +3303,7 @@ function applyTheme(id){
 const FS=[["S",.88],["M",1],["L",1.15],["XL",1.3]];
 function applyFont(i){ document.documentElement.style.setProperty("--fs",String((FS[i]||FS[1])[1])); }
 function paintSettings(){
-  const th=store.get("theme","sakura"); const tr=$("#theme-row"); tr.innerHTML="";
+  const th=store.get("theme","blossom"); const tr=$("#theme-row"); tr.innerHTML="";
   THEMES.forEach(t=>{ const b=document.createElement("button"); b.type="button"; b.title=t[3]; b.setAttribute("aria-label",t[3]+" theme"); b.style.background="linear-gradient(135deg,"+t[1]+","+t[2]+")"; b.className=th===t[0]?"on":""; b.onclick=()=>{ store.set("theme",t[0]); applyTheme(t[0]); statInc("theme"); paintSettings(); checkAch(); toast(t[3]+" theme") }; tr.appendChild(b) });
   const fi=Number(store.get("fs",1)); const fr=$("#fs-row"); fr.innerHTML="";
   FS.forEach((f,i)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=f[0]; b.className=fi===i?"on":""; b.onclick=()=>{ store.set("fs",i); applyFont(i); paintSettings() }; fr.appendChild(b) });
@@ -3466,7 +3449,7 @@ function pushRecent(id){ const a=getRecent().filter(x=>x!==id); a.unshift(id); s
 })();
 let _heroT=null;
 function buildHero(){
-  const pool=all().filter(c=>c.polished||KEEP_IDS.has(c.id)); const seen=new Set(), list=[];
+  let pool=all().filter(c=>c.original); if(pool.length<3) pool=all().filter(c=>c.polished||KEEP_IDS.has(c.id)); const seen=new Set(), list=[];
   const off=hashId(dayStr())%Math.max(1,pool.length);
   for(let i=0;i<pool.length&&list.length<6;i++){ const c=pool[(i+off)%pool.length]; const k=(c.short||"").toLowerCase(); if(seen.has(k)) continue; seen.add(k); list.push(c); }
   if(list.length<3) return null;
@@ -3543,43 +3526,44 @@ window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); _installE
 window.addEventListener("appinstalled",()=>{ _installEv=null; paintInstall(); toast("AnimeSoul installed 🎉") });
 function paintOnline(first){
   const b=$("#offline-bar"); if(!b) return;
-  if(navigator.onLine===false){ b.textContent="You're offline — saved chats and the catalog still work"; b.className="on"; }
+  if(navigator.onLine===false){ b.textContent="You're offline — saved chats still work"; b.className="on"; }
   else if(!first && b.classList.contains("on")){ b.textContent="Back online"; b.className="on ok"; setTimeout(()=>{ b.className="" },2000); }
 }
 window.addEventListener("offline",()=>paintOnline()); window.addEventListener("online",()=>paintOnline());
-
-function shareAnimeSoul(){
-  const data={title:"AnimeSoul",text:"Chat with anime characters on AnimeSoul — for everyone, everywhere.",url:location.origin+"/"};
-  if(navigator.share){ navigator.share(data).catch(()=>{}); return; }
-  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(data.url).then(()=>toast("Link copied")).catch(()=>{}); return; }
-  toast(data.url);
-}
-const shareBtn=$("#share-app"); if(shareBtn) shareBtn.onclick=shareAnimeSoul;
-
-(function(){
-  const btn=$("#to-top"); const scroller=$("#discover-scroll");
-  if(!btn||!scroller) return;
-  const sync=()=>{ btn.classList.toggle("on", scroller.scrollTop>360); };
-  scroller.addEventListener("scroll", sync, {passive:true});
-  btn.addEventListener("click", ()=>{ scroller.scrollTo({top:0, behavior:"smooth"}); });
-})();
-
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("/sw.js").catch(()=>{});
-}
 
 /* ---- What's new + boot ---- */
 $("#whats-new").onclick=()=>{ openSheet("new-sheet") };
 wireSheetClose("new-sheet","close-new");
 (function(){
   const ul=$("#new-list"); V2_NEW.forEach((t,i)=>{ const li=document.createElement("li"); li.innerHTML="<b>"+(i+1)+"</b><span>"+esc(t)+"</span>"; ul.appendChild(li) });
-  applyTheme(store.get("theme","sakura")); applyFont(Number(store.get("fs",1)));
+  applyTheme(store.get("theme","blossom")); applyFont(Number(store.get("fs",1)));
   paintOnline(true); paintBadge(); streakTick();
   if(store.get("seenV2","")!=="2.0"){
     store.set("seenV2","2.0");
     if(store.get("onboarded",false)) setTimeout(()=>{ if(!document.querySelector(".sheet.on")) openSheet("new-sheet") },1400);
   }
 })();
+
+/* ---- cleanup: drop saved references to characters that no longer exist (older versions) ---- */
+function pruneOrphans(){
+  try{
+    if(!CHARS.length) return;
+    const have=new Set(all().map(c=>c.id)), shorts=new Set(all().map(c=>c.short));
+    const ok=id=>have.has(id);
+    const arr=k=>{ const v=store.get(k,[]); return Array.isArray(v)?v:[] };
+    const chats=arr("chats"); const keep=chats.filter(h=>h&&(h.groupId||ok(h.id)));
+    if(keep.length!==chats.length) store.set("chats",keep);
+    ["favorites","following","pins","recent","stat_chatted"].forEach(k=>{ const v=arr(k); if(v.some(x=>!ok(x))) store.set(k,v.filter(ok)); });
+    const pg=store.get("pings",{})||{}; let pc=false; Object.keys(pg).forEach(id=>{ if(!ok(id)){ delete pg[id]; pc=true } }); if(pc) store.set("pings",pg);
+    const groups=arr("groups"); let gc=false;
+    const gr=groups.map(g=>{ if(!g||!Array.isArray(g.members)) return g; const m=g.members.filter(ok); if(m.length!==g.members.length) gc=true; return Object.assign({},g,{members:m}) }).filter(g=>g&&(g.members||[]).length>=2);
+    if(gc||gr.length!==groups.length) store.set("groups",gr);
+    ["momentsUnlocked","favCounts"].forEach(k=>{ const o=store.get(k,{})||{}; let ch=false; Object.keys(o).forEach(id=>{ if(!ok(id)){ delete o[id]; ch=true } }); if(ch) store.set(k,o); });
+    ["collection","memories"].forEach(k=>{ const v=arr(k); const f=v.filter(x=>!x||!x.who||shorts.has(x.who)); if(f.length!==v.length) store.set(k,f); });
+    Object.keys(localStorage).forEach(k=>{ const m=/^as_(hist_|aff_|look_|soulCards_|comments_)(.+)$/.exec(k); if(m&&!ok(m[2])){ try{ localStorage.removeItem(k) }catch(_){} } });
+    const th=store.get("theme","blossom"); if(!THEMES.some(t=>t[0]===th)) store.set("theme","blossom");
+  }catch(e){ console.error("prune",e) }
+}
 
 let PLACES=[];
 Promise.all([
@@ -3590,6 +3574,7 @@ Promise.all([
   try{
     if(!c || !Array.isArray(c.characters)) throw new Error("characters.json missing characters[]");
     CHARS=c.characters; STORIES=(s&&s.stories)||[]; PLACES=(p&&p.places)||[];
+    pruneOrphans();
     assignUniquePortraits(CHARS);
     CHARS.forEach(ch=>portraitFor(ch));
     const customs=store.get("custom",[]); let dirty=false;
