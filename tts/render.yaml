@@ -1,0 +1,18 @@
+# Reference only. The live service was created as a standalone Render web service
+# from this folder (start command: python3 tts/server.py) so the existing
+# AnimeSoul static-site Blueprint is left untouched.
+services:
+  - type: web
+    name: animesoul-tts
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: tts
+    buildCommand: echo "stdlib only - nothing to install"
+    startCommand: python3 server.py
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PYTHON_VERSION
+        value: "3.13.5"
