@@ -1585,12 +1585,13 @@ function portraitFor(c){
   c.img = slim ? PORTRAIT_POOL[hashId(c.id)%PORTRAIT_POOL.length] : namedTalkiePath(c.id);
   return c.img;
 }
-function pic(c,cls=""){
+function pic(c,cls="",eager){
   const src=portraitFor(c);
   const id=String((c&&c.id)||"x").replace(/"/g,"");
   const fb=PORTRAIT_POOL[hashId(id)%PORTRAIT_POOL.length];
   const onerr="if(this.dataset.fb){var f=this.dataset.fb;this.removeAttribute('data-fb');this.src=f;}else{this.onerror=null;this.src=uniqueSvgDataUri(this.dataset.id||'x')}";
-  return '<img class="'+cls+'" src="'+src+'" alt="" loading="lazy" data-id="'+id+'" data-fb="'+fb+'" onerror="'+onerr+'">';
+  const load=eager?'fetchpriority="high" decoding="async"':'loading="lazy" decoding="async"';
+  return '<img class="'+cls+'" src="'+src+'" alt="" '+load+' data-id="'+id+'" data-fb="'+fb+'" onerror="'+onerr+'">';
 }
 function photoHtml(c, caption){
   const src=portraitFor(c);
@@ -3457,7 +3458,7 @@ function buildHero(){
   const tr=document.createElement("div"); tr.className="hero-track"; tr.setAttribute("role","list");
   list.forEach((c,i)=>{
     const dm=dailyMood(c); const sl=document.createElement("div"); sl.className="hero-slide"+(i===0?" act":""); sl.setAttribute("role","listitem");
-    sl.innerHTML=pic(c)+`<div class="hero-info"><div class="hero-tags"><span class="chip acc">${esc(vibeOf(c))}</span><span class="chip">${esc(c.series||"AnimeSoul")}</span><span class="chip">${dm[1]} today</span></div><h2>${esc(c.short)}</h2><p>${esc(c.tagline||c.blurb||prolog(c))}</p><div class="hero-cta"><button class="cta" type="button">Chat now</button></div></div>`;
+    sl.innerHTML=pic(c,"",i===0)+`<div class="hero-info"><div class="hero-tags"><span class="chip acc">${esc(vibeOf(c))}</span><span class="chip">${esc(c.series||"AnimeSoul")}</span><span class="chip">${dm[1]} today</span></div><h2>${esc(c.short)}</h2><p>${esc(c.tagline||c.blurb||prolog(c))}</p><div class="hero-cta"><button class="cta" type="button">Chat now</button></div></div>`;
     sl.onclick=()=>openProfile(c.id);
     sl.querySelector(".cta").onclick=e=>{ e.stopPropagation(); openChat(c.id) };
     tr.appendChild(sl);
