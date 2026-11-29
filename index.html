@@ -2165,14 +2165,14 @@ async function ttsCacheKey(voice, style, text){
 
 function ttsProxyAlive(){
   const now=Date.now();
-  if(_ttsProxyOk===false && now-_ttsProxyAt<10*60*1000) return Promise.resolve(false);
+  if(_ttsProxyOk===false && now-_ttsProxyAt<2*60*1000) return Promise.resolve(false);
   if(_ttsProxyOk===true && now-_ttsProxyAt<5*60*1000) return Promise.resolve(true);
   if(!AS_TTS_PROXY){ _ttsProxyOk=false; _ttsProxyAt=now; return Promise.resolve(false); }
   const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
-  const t=setTimeout(()=>{ try{ ctrl&&ctrl.abort(); }catch(_){ } }, 2500);
+  const t=setTimeout(()=>{ try{ ctrl&&ctrl.abort(); }catch(_){ } }, 20000);
   return fetch(AS_TTS_PROXY+"/health", {method:"GET", signal:ctrl?ctrl.signal:undefined})
     .then(r=>{ clearTimeout(t); _ttsProxyOk=!!(r&&r.ok); _ttsProxyAt=Date.now(); return _ttsProxyOk; })
-    .catch(()=>{ clearTimeout(t); _ttsProxyOk=false; _ttsProxyAt=Date.now(); return false; });
+    .catch(()=>{ clearTimeout(t); return false; });
 }
 
 function playTtsBlob(blob){
@@ -2213,7 +2213,7 @@ async function fetchGeminiAudio(text, voice, style){
   const alive=await ttsProxyAlive();
   if(!alive) throw new Error("proxy down");
   const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
-  const t=setTimeout(()=>{ try{ ctrl&&ctrl.abort(); }catch(_){ } }, 12000);
+  const t=setTimeout(()=>{ try{ ctrl&&ctrl.abort(); }catch(_){ } }, 30000);
   let r;
   try{
     r=await fetch(AS_TTS_PROXY+"/api/tts", {
@@ -2224,7 +2224,7 @@ async function fetchGeminiAudio(text, voice, style){
     });
   }finally{ clearTimeout(t); }
   if(!r || !r.ok){
-    if(r && (r.status===404||r.status===502||r.status===503)) { _ttsProxyOk=false; _ttsProxyAt=Date.now(); }
+    if(r && r.status===404) { _ttsProxyOk=false; _ttsProxyAt=Date.now(); }
     throw new Error("tts "+(r?r.status:"fail"));
   }
   const mime=(r.headers.get("Content-Type")||"audio/wav").split(";")[0].trim()||"audio/wav";
