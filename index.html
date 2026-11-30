@@ -866,7 +866,7 @@ html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
 
   <div class="sheet" id="msg-sheet"><div class="panel"><h3>Message</h3><div class="msg-prev" id="msg-prev"></div><div style="font-size:.7rem;color:var(--muted)" id="msg-time"></div><div class="react-row" id="react-row"></div><div class="msg-actions"><button type="button" id="msg-copy">⧉ Copy</button><button type="button" id="msg-del">🗑 Delete</button></div><button class="icon-btn close-x" id="close-msg" type="button">Close</button></div></div>
   <div class="sheet" id="csearch-sheet"><div class="panel"><h3>Search this chat</h3><input id="csearch-q" placeholder="Find a message…" autocomplete="off" /><div id="csearch-res"></div><button class="icon-btn close-x" id="close-csearch" type="button">Close</button></div></div>
-  <div class="sheet" id="new-sheet"><div class="panel"><img class="sheet-hero" src="icon-192.png" alt=""><h3>What's new in AnimeSoul</h3><p style="color:var(--muted);font-size:.8rem;margin:0 0 .4rem">20 updates</p><ul class="new-list" id="new-list"></ul><button class="primary" id="close-new" type="button">Got it</button></div></div>
+  <div class="sheet" id="new-sheet"><div class="panel"><img class="sheet-hero" src="icon-192.png" alt=""><h3>What's new in AnimeSoul</h3><p style="color:var(--muted);font-size:.8rem;margin:0 0 .4rem" id="new-count">Updates</p><ul class="new-list" id="new-list"></ul><button class="primary" id="close-new" type="button">Got it</button></div></div>
   <div id="undo-bar"><span id="undo-msg"></span><button type="button" id="undo-btn">Undo</button></div>
 
   <!-- as-pay-sheets -->
@@ -893,6 +893,9 @@ html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
     <button class="icon-btn close-x" id="close-shop" type="button">Close</button>
   </div></div>
 <!-- as-pay-sheets-end -->
+
+  <div class="sheet" id="memory-sheet"><div class="panel"><h3>Memory book</h3><p style="color:var(--muted);font-size:.8rem;margin:0 0 .5rem">What this character remembers about you.</p><div id="mem-list"></div><input id="mem-input" placeholder="Add a memory" style="width:100%;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:.7rem;padding:.55rem .7rem;color:#fff;margin-top:.5rem" /><button class="cta" id="mem-add" type="button" style="margin-top:.45rem">Save</button><button class="icon-btn close-x" id="close-memory" type="button">Close</button></div></div>
+  <div class="sheet" id="scene-sheet"><div class="panel"><h3>Scene</h3><p style="color:var(--muted);font-size:.8rem;margin:0 0 .5rem">Drop both of you into a place.</p><div class="theater-chips" id="scene-picks"></div><button class="icon-btn close-x" id="close-scene" type="button">Close</button></div></div>
 
   <div class="toast" id="toast"></div>
 </div>
@@ -4731,6 +4734,201 @@ Promise.all([
   }
 })();
 /* ===== as-wide js end ===== */
+
+const UPDATE_SCENES=[
+  {t:"Café",p:"We grabbed the corner table. The cups are still too hot."},
+  {t:"Beach",p:"Sand in my shoes. The water is loud. Sit with me."},
+  {t:"School",p:"The bell just went. Empty hallway. Your turn to talk."},
+  {t:"Battle",p:"Stay behind me. We finish this, then we talk."}
+].concat(SCENES);
+
+function bookGet(){ if(!current) return []; const a=store.get("book_"+current.id,[]); return Array.isArray(a)?a:[]; }
+function bookSet(a){ if(current) store.set("book_"+current.id, a.slice(-30)); }
+function openMemoryBook(){
+  if(!current) return toast("Open a chat first");
+  const box=document.getElementById("mem-list");
+  box.innerHTML="";
+  const items=bookGet();
+  if(!items.length) box.innerHTML='<p style="color:var(--muted);margin:0">Nothing saved yet.</p>';
+  items.forEach((m,i)=>{
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;gap:.4rem;align-items:center;margin:.35rem 0";
+    const t=document.createElement("span"); t.style.flex="1"; t.textContent=m.t;
+    const del=document.createElement("button"); del.type="button"; del.className="icon-btn"; del.textContent="Delete";
+    del.onclick=()=>{ bookSet(bookGet().filter((_,j)=>j!==i)); openMemoryBook(); };
+    row.appendChild(t); row.appendChild(del); box.appendChild(row);
+  });
+  openSheet("memory-sheet");
+}
+document.getElementById("q-mem").onclick=()=>openMemoryBook();
+document.getElementById("mem-add").onclick=()=>{
+  const v=cleanText(document.getElementById("mem-input").value,160);
+  if(!v||!current) return;
+  const items=bookGet(); items.push({t:v,at:Date.now()}); bookSet(items);
+  const g=store.get("memories",[]); g.push({who:current.short,t:v}); store.set("memories", g.slice(-40));
+  document.getElementById("mem-input").value="";
+  openMemoryBook();
+  toast("Saved in the memory book");
+};
+wireSheetClose("memory-sheet","close-memory");
+
+function shapeReply(line){
+  let s=String(line||"");
+  const len=store.get("replyLen","normal");
+  if(len==="short") s=s.split(/(?<=[.!?])\s/)[0].slice(0,90);
+  else if(len==="long" && s.length<160) s=s+" "+pick(["stay. i'm not done.","tell me the rest.","i'm still here."]);
+  if(store.get("safeMode",false)) s=s.replace(/\b(kiss|sexy|naked|nsfw)\b/gi,"…");
+  const mode=current&&store.get("rel_"+current.id,"");
+  if(mode==="rival") s=s+" try me.";
+  else if(mode==="mentor") s="listen. "+s;
+  else if(mode==="partner") s=s+" i'm with you.";
+  const facts=bookGet();
+  if(facts.length && /remember|my name|about me|you know/.test(String(lastUserMsg||"").toLowerCase())) s=s+" i remember: "+facts[facts.length-1].t;
+  return s;
+}
+const _replyBase=reply;
+reply=function(text){ return shapeReply(_replyBase(text)); };
+
+(function(){
+  const langSel=document.getElementById("opt-lang");
+  if(!langSel||!langSel.parentElement) return;
+  const wrap=document.createElement("div");
+  wrap.innerHTML='<div class="v2lab">Reply length</div><select id="opt-len" class="lang-select" title="Reply length"><option value="short">Short</option><option value="normal">Normal</option><option value="long">Long</option></select><div class="me-row"><span>Safe mode</span><input type="checkbox" id="opt-safe" /></div>';
+  langSel.parentElement.insertBefore(wrap, langSel);
+  const len=document.getElementById("opt-len");
+  len.value=store.get("replyLen","normal")||"normal";
+  len.onchange=()=>store.set("replyLen", len.value);
+  const safe=document.getElementById("opt-safe");
+  safe.checked=!!store.get("safeMode",false);
+  safe.onchange=()=>store.set("safeMode", safe.checked);
+})();
+
+function openScenePicker(){
+  if(!current) return toast("Open a chat first");
+  const box=document.getElementById("scene-picks");
+  box.innerHTML="";
+  UPDATE_SCENES.forEach(s=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=s.t;
+    b.onclick=()=>{ closeSheet("scene-sheet"); addMsg("Scenario: "+s.t,"me"); lastBot=s.p; addMsg(lastBot,"them"); addAff(current.id,6); };
+    box.appendChild(b);
+  });
+  openSheet("scene-sheet");
+}
+document.getElementById("q-scene").onclick=()=>openScenePicker();
+wireSheetClose("scene-sheet","close-scene");
+
+const _renderDiscoverUpdate=renderDiscover;
+renderDiscover=function(){
+  _renderDiscoverUpdate();
+  const blocked=store.get("blocked",[])||[];
+  document.querySelectorAll("#discover-scroll .tile").forEach(b=>{
+    const name=b.getAttribute("aria-label");
+    if(all().some(c=>c.short===name && blocked.includes(c.id))) b.remove();
+  });
+  if(cat!=="For You") return;
+  const list=all().filter(c=>!blocked.includes(c.id));
+  if(!list.length) return;
+  const d=new Date();
+  const c=list[(d.getFullYear()*400+d.getMonth()*40+d.getDate())%list.length];
+  const el=document.getElementById("discover-scroll");
+  if(!el||!c) return;
+  const ban=document.createElement("button");
+  ban.type="button"; ban.className="story"; ban.style.marginBottom=".8rem";
+  ban.innerHTML='<div class="body"><h3>Character of the day</h3><p>'+esc(c.short)+" · "+esc(c.series||"AnimeSoul")+"</p></div>";
+  ban.onclick=()=>openProfile(c.id);
+  el.insertBefore(ban, el.firstChild);
+};
+
+const _openChatUpdate=openChat;
+openChat=function(id, opener){
+  _openChatUpdate(id, opener);
+  if(!current||current.id!==id) return;
+  const hour=new Date().getHours();
+  const slot=hour<5||hour>=21?"night":hour<12?"morning":"";
+  if(!slot) return;
+  const key="greet_"+id+"_"+dayStr()+"_"+slot;
+  if(store.get(key,false)) return;
+  store.set(key,true);
+  const line=slot==="morning"?"morning. you up?":"can't sleep either. you still there?";
+  setTimeout(()=>{ if(current&&current.id===id){ lastBot=line; addMsg(line,"them"); } }, 800);
+};
+
+function editLastLine(){
+  const mine=[...document.querySelectorAll("#msgs .bubble.me")];
+  const me=mine[mine.length-1];
+  if(!me) return toast("Nothing to edit");
+  const text=(me.dataset.raw||"").trim();
+  const them=[...document.querySelectorAll("#msgs .bubble.them")].pop();
+  if(them && (me.compareDocumentPosition(them) & Node.DOCUMENT_POSITION_FOLLOWING)) them.remove();
+  me.remove();
+  const input=document.getElementById("input");
+  input.value=text; input.focus();
+  toast("Edit it, then send");
+}
+function cycleRel(){
+  if(!current) return;
+  const modes=["friend","rival","mentor","partner"];
+  const cur=store.get("rel_"+current.id,"")||"friend";
+  const next=modes[(Math.max(0,modes.indexOf(cur))+1)%modes.length];
+  store.set("rel_"+current.id, next);
+  toast("Bond: "+next);
+}
+function blockCurrent(){
+  if(!current) return;
+  const id=current.id;
+  const list=store.get("blocked",[]);
+  if(!list.includes(id)) list.push(id);
+  store.set("blocked", list);
+  toast("Blocked "+current.short);
+  document.getElementById("back").click();
+}
+const _moreUpdate=openMoreDrawer;
+openMoreDrawer=function(){
+  _moreUpdate();
+  const grid=document.getElementById("more-grid"); if(!grid||!current) return;
+  [["📖","Memory book","See what they remember",()=>{closeSheet("more-sheet"); openMemoryBook()}],
+   ["✏️","Edit last","Change your last line",()=>{closeSheet("more-sheet"); editLastLine()}],
+   ["💞","Bond mode","Friend, rival, mentor, partner",()=>{closeSheet("more-sheet"); cycleRel()}],
+   ["🚫","Block","Hide this character",()=>{closeSheet("more-sheet"); blockCurrent()}]
+  ].forEach(([e,t,s,fn])=>{
+    const b=document.createElement("button"); b.type="button";
+    b.innerHTML=e+" "+t+"<span>"+s+"</span>";
+    b.onclick=fn; grid.appendChild(b);
+  });
+};
+
+(function(){
+  const sc=document.getElementById("discover-scroll");
+  if(!sc) return;
+  let y0=0;
+  sc.addEventListener("touchstart",e=>{ y0=e.touches[0].clientY; },{passive:true});
+  sc.addEventListener("touchend",e=>{
+    if(sc.scrollTop>8) return;
+    if(e.changedTouches[0].clientY-y0>70){ renderDiscover(); toast("Refreshed"); }
+  },{passive:true});
+})();
+
+V2_NEW.push(
+  "Memory book: save and edit what each character remembers",
+  "Reply length: short, normal, or long",
+  "Scene picker: café, beach, school, or battle",
+  "Character of the day on For You",
+  "Good-morning and good-night lines",
+  "Bond modes: friend, rival, mentor, partner",
+  "Safe mode in Settings",
+  "Edit your last message from More",
+  "Block a character so they leave Discover",
+  "Pull down on For You to refresh"
+);
+(function(){
+  const ul=document.getElementById("new-list");
+  if(!ul) return;
+  ul.innerHTML="";
+  V2_NEW.forEach((t,i)=>{ const li=document.createElement("li"); li.innerHTML="<b>"+(i+1)+"</b><span>"+esc(t)+"</span>"; ul.appendChild(li); });
+  const note=document.getElementById("new-count");
+  if(note) note.textContent=V2_NEW.length+" updates";
+})();
+
 </script>
 </body>
 </html>
