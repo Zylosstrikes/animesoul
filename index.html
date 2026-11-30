@@ -1680,17 +1680,6 @@ function paintPremium(){
 
 async function probePay(){
   _asPayProbed=true;
-  try{
-    const c=new AbortController();
-    const t=setTimeout(()=>c.abort(), 4000);
-    const r=await fetch(AS_PAY_BASE+"/api/animesoul/catalog",{signal:c.signal});
-    clearTimeout(t);
-    if(r.ok){
-      const d=await r.json();
-      _asPayReady=!!(d&&d.ready);
-      return d;
-    }
-  }catch(_){}
   _asPayReady=false;
   return null;
 }
