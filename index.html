@@ -555,7 +555,8 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
   .scroll{padding-bottom:1.6rem}
   .view[data-tab="create"] .scroll,.view[data-tab="me"] .scroll{max-width:880px;margin:0 auto;width:100%}
   /* Discover hero + grid */
-  .hero-slide{height:clamp(300px,38vh,460px);flex-basis:100%}
+  .hero-slide{flex:0 0 min(440px, 78vw); height:clamp(460px, 56vh, 640px)}
+  .hero-slide>img{object-position:center 10%}
   .hero-info h2{font-size:2.1rem}
   .hero-info p{font-size:.95rem;-webkit-line-clamp:3}
   .browse-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem .9rem;overflow:visible!important;padding:.15rem 0 1rem!important;margin:0}
@@ -631,7 +632,8 @@ html.as-tv .composer input{font-size:1.05rem;padding:1rem 1.25rem;min-height:3.1
 html.as-tv .tile .pic{min-height:8rem}
 html.as-tv .chat-item{padding:1rem;min-height:4.6rem}
 html.as-tv .scroll{padding-bottom:1.4rem}
-html.as-tv .hero-slide{height:clamp(360px,46vh,640px)}
+html.as-tv .hero-slide{flex:0 0 min(480px, 34vw); height:clamp(500px, 62vh, 720px)}
+html.as-tv .hero-slide>img{object-position:center 8%}
 html.as-tv .feat-av{width:6.2rem}
 html.as-tv .feat-av img,html.as-tv .feat-av .ph{width:5.6rem;height:5.6rem;border-width:3px}
 html.as-tv .story .art{max-height:18rem}
