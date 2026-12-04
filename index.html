@@ -2310,8 +2310,14 @@ const AS_SLIM=true;
 const $=s=>document.querySelector(s);
 let _toastT=null;
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(_toastT);_toastT=setTimeout(()=>t.classList.remove("on"),1800)};
-function all(){return [...CHARS,...store.get("custom",[])]};
-function byId(id){return all().find(c=>c.id===id)};
+let _allCache=null,_allKey=null,_byIdMap=null,_pubCache=null;
+function _customRaw(){ try{ return localStorage.getItem("as_custom")||"" }catch(_){ return "" } }
+function all(){ const k=CHARS.length+"|"+_customRaw(); if(_allCache&&_allKey===k&&_allCache._src===CHARS) return _allCache; _allCache=[...CHARS,...store.get("custom",[])]; _allCache._src=CHARS; _allKey=k; _byIdMap=null; _pubCache=null; return _allCache }
+function byId(id){ const a=all(); if(!_byIdMap){ _byIdMap=new Map(); a.forEach(c=>_byIdMap.set(c.id,c)); } return _byIdMap.get(id) }
+/* Public lists only show characters made for AnimeSoul. Third-party franchise characters stay in the data (old chats keep working) but are hidden from Discover, Ranking, Search and featured rows. */
+const AS_THIRD_PARTY_SERIES=new Set(["One Piece","Jujutsu Kaisen","Demon Slayer","Attack on Titan","My Hero Academia","Dragon Ball","Fullmetal Alchemist","Cowboy Bebop","Re:Zero","Chainsaw Man","Hunter x Hunter","Frieren","Death Note","Sword Art Online","Black Clover","That Time I Got Reincarnated as a Slime","One Punch Man","Mob Psycho 100","Spy x Family","Dr. Stone","Vinland Saga","Steins;Gate","Tokyo Ghoul","Solo Leveling","My Dress-Up Darling","The Apothecary Diaries","JoJo's Bizarre Adventure","Violet Evergarden","Naruto","Bleach","Sailor Moon","Evangelion","Neon Genesis Evangelion","Haikyuu","Blue Lock","Oshi no Ko","Bocchi the Rock"]);
+function isThirdParty(c){ if(!c||c.original||c.custom) return false; if(String(c.id||"").startsWith("gen_")||String(c.id||"").startsWith("c_")) return false; return AS_THIRD_PARTY_SERIES.has(String(c.series||"")) }
+function pub(){ all(); if(_pubCache) return _pubCache; const blocked=new Set(store.get("blocked",[])||[]); _pubCache=_allCache.filter(c=>!isThirdParty(c)&&!blocked.has(c.id)&&c.vis!=="Private"); return _pubCache }
 const PORTRAIT_POOL=[
   "img/talkie-01.png","img/talkie-02.png","img/talkie-03.png","img/talkie-04.png",
   "img/talkie-05.png","img/talkie-06.png","img/talkie-07.png","img/talkie-08.png",
@@ -2505,7 +2511,7 @@ function renderCats(){
   CATS.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.className=c===cat?"on":"";b.onclick=()=>{cat=c;renderCats();renderDiscover()};el.appendChild(b)});
 }
 function filterList(){
-  const list=all();
+  const list=pub();
   if(cat==="For You"||cat==="Stories"||cat==="Places"||cat==="Ranking"||cat==="Studio") return list;
   if(cat==="School"||cat==="Café"){
     const place=cat==="School"?"school":"cafe";
@@ -2519,13 +2525,13 @@ function filterList(){
   return list;
 }
 function placeChars(placeId){
-  return all().filter(c=>(c.place||"")==placeId);
+  return pub().filter(c=>(c.place||"")==placeId);
 }
 const VIBE_LABEL={hotblooded:"Hot-blooded",stoic:"Stoic",coach:"Coach",mentor:"Mentor",gentle:"Gentle",flirty:"Flirty"};
 function vibeOf(c){ return VIBE_LABEL[c.archetype]||(c.series&&c.series!=="Original"?c.series:"Original") }
 function tile(c){const b=document.createElement("button");b.className="tile";b.type="button";b.setAttribute("aria-label",c.short);b.innerHTML=`<div class="pic">${pic(c)}<div class="ov"><span class="nm">${esc(c.short)}</span><span class="vb">${esc(vibeOf(c))}</span></div></div><span>${esc(c.short)}</span>`;b.onclick=()=>openProfile(c.id);return b}
 function storyCard(s){
-  const c=byId(s.charId); if(!c) return document.createElement("div");
+  const c=byId(s.charId); if(!c||isThirdParty(c)) return document.createElement("div");
   const d=document.createElement("div"); d.className="story";
   d.innerHTML=`<div class="art">${pic(c)}</div><div class="body"><h3>${s.title}</h3><p>${s.body}</p><div class="foot"><span class="likes">♥ ${s.likes}</span><button class="cta" type="button">Enter story</button></div></div>`;
   d.querySelector(".cta").onclick=()=>{openChat(c.id, s.body); toast("Story started")};
@@ -2537,7 +2543,7 @@ function renderDiscover(){
   paintGems();
   if(cat==="Ranking"){
     const title=document.createElement("div"); title.className="row-title"; title.textContent="Ranking · Trending"; el.appendChild(title);
-    const ranked=all().slice().sort((a,b)=>heatScore(b)-heatScore(a)).slice(0,20);
+    const ranked=pub().slice().sort((a,b)=>heatScore(b)-heatScore(a)).slice(0,20);
     ranked.forEach((c,i)=>{
       const d=document.createElement("div"); d.className="rank-item";
       d.innerHTML=`<span class="num">${i+1}</span>${pic(c,"av")}<div class="meta"><b>${esc(c.short)}</b><span style="color:var(--muted);font-size:.75rem">${esc(c.series||"")}</span></div><span class="heat">🔥 ${heatScore(c).toLocaleString()}</span>`;
@@ -2548,7 +2554,7 @@ function renderDiscover(){
   if(cat==="Studio"){
     const title=document.createElement("div"); title.className="row-title"; title.textContent="Studio · Clips · Movies · Songs"; el.appendChild(title);
     const kinds=[["CLIP","🎬","Clip"],["MOVIE","🎞️","Movie"],["SONG","🎵","Song"]];
-    const pool=all().slice();
+    const pool=pub().slice();
     for(let i=0;i<12;i++){
       const kind=kinds[i%3];
       const c=pool.length?pool[Math.floor(Math.random()*Math.min(pool.length,80))]:null;
@@ -2594,8 +2600,8 @@ function renderDiscover(){
       const ft=document.createElement("div"); ft.className="row-title"; ft.textContent="Featured cast"; el.appendChild(ft);
       const strip=document.createElement("div"); strip.className="feat-strip";
       const feat=[]; const seen=new Set();
-      const prefer=all().filter(c=>c.polished||KEEP_IDS.has(c.id));
-      const src=prefer.length?prefer:all();
+      const prefer=pub().filter(c=>c.original||c.polished);
+      const src=prefer.length?prefer:pub();
       for(let i=0;i<src.length && feat.length<12;i++){
         const c=src[i]; const k=(c.short||"").toLowerCase();
         if(seen.has(k)) continue; seen.add(k); feat.push(c);
@@ -2610,7 +2616,7 @@ function renderDiscover(){
       const places=(PLACES&&PLACES.length)?PLACES:[{id:"cafe",name:"Café",emoji:"☕"},{id:"school",name:"School",emoji:"🏫"},{id:"modern",name:"Modern City",emoji:"🌃"}];
       places.slice(0,4).forEach(pl=>{
         const pals=placeChars(pl.id);
-        const who=pals.length?pals[Math.floor(Math.random()*Math.min(pals.length,20))]:(all()[Math.floor(Math.random()*Math.min(all().length,40))]||null);
+        const who=pals.length?pals[Math.floor(Math.random()*Math.min(pals.length,20))]:(pub()[Math.floor(Math.random()*Math.min(pub().length,40))]||null);
         if(!who) return;
         const card=document.createElement("div"); card.className="tonight-card";
         card.innerHTML=`<h3>${pl.emoji||""} You're at ${pl.name}</h3><p>${esc(who.short)} is already there. The air feels charged.</p>`;
@@ -2619,7 +2625,7 @@ function renderDiscover(){
       });
     }
     const title=document.createElement("div"); title.className="row-title"; title.textContent=cat==="Stories"?"Stories":"For You"; el.appendChild(title);
-    const pool=STORIES.length?STORIES:[];
+    const pool=(STORIES||[]).filter(s=>{ const c=byId(s.charId); return c&&!isThirdParty(c) });
     (pool.length?pool:[]).slice(0,cat==="For You"?8:20).forEach(s=>el.appendChild(storyCard(s)));
   }
   const list=filterList();
@@ -2662,6 +2668,7 @@ function renderChats(){
     d.innerHTML=`${av}<div class="meta"><b>👥 ${esc(g.name||"Group")}</b><p>${esc(previewText((g.last||(members.map(m=>m.short).join(", ")))||"Group chat"))}</p></div>`;
     d.onclick=()=>openGroupChat(g.id); el.appendChild(d);
   });
+  if(!AS_CATALOG.full && hist.some(h=>!h.groupId&&!byId(h.id))){ const n=document.createElement("div"); n.className="empty"; n.style.padding=".6rem"; n.textContent="Loading your chats…"; el.appendChild(n); loadRestOfCatalog(); }
   hist.forEach(h=>{
     if(h.groupId) return;
     const c=byId(h.id); if(!c)return; const d=document.createElement("div"); d.className="chat-item";
@@ -2826,7 +2833,7 @@ function openChat(id, opener){
   setMood("neutral"); lastUserMsg=""; _nudgeCount=0; clearNudge(); bumpActivity();
   groupMembers=null; groupTurn=0; groupMeta=null;
   const _c=document.getElementById("continue-btn"); if(_c)_c.classList.remove("on");
-  current=byId(id); if(!current){ toast("Character not found"); return; }
+  current=byId(id); if(!current){ if(!AS_CATALOG.full){ toast("Loading…"); ensureChar(id).then(c=>{ if(c) openChat(id, opener); else toast("Character not found") }); return; } toast("Character not found"); return; }
   $("#chat-bg").innerHTML=pic(current);
   $("#chat-name").textContent=current.short;
   try{ paintStickers(); }catch(_){}
@@ -3041,7 +3048,7 @@ $("#c-save").onclick=()=>{
 
 $("#draw-card").onclick=()=>{
   if(!spendGems(10,"card draw")) return;
-  const c=all()[Math.floor(Math.random()*all().length)];
+  const _pl=pub(); const c=_pl[Math.floor(Math.random()*_pl.length)];
   const text=(c.blurb||"A quiet moment").slice(0,70);
   $("#card-result").textContent=`Drew: ${c.short} — “${text}”`;
   const col=store.get("collection",[]); col.push({who:c.short,text,at:Date.now()}); store.set("collection",col.slice(-60));
@@ -3247,16 +3254,31 @@ document.getElementById("admin-export")&&(document.getElementById("admin-export"
 $("#reset").onclick=()=>{if(!confirm("Reset local AnimeSoul data?"))return; Object.keys(localStorage).filter(k=>k.startsWith("as_")).forEach(k=>localStorage.removeItem(k)); toast("Reset"); renderMe(); renderDiscover()};
 $("#open-search").onclick=()=>{$("#search").classList.add("on"); $("#nav").style.display="none"; $("#search-q").focus(); runSearch()};
 $("#close-search").onclick=()=>{$("#search").classList.remove("on"); go("discover")};
-$("#search-q").oninput=runSearch;
+let _searchT=null;
+$("#search-q").oninput=()=>{ clearTimeout(_searchT); _searchT=setTimeout(runSearch,160) };
+const SEARCH_PAGE=24;
+function _hay(c){ return c._hay||(c._hay=(c.name+" "+c.short+" "+(c.series||"")+" "+(c.place||"")+" "+(c.archetype||"")+" "+(c.tags||[]).join(" ")).toLowerCase()) }
 function runSearch(){
   const q=$("#search-q").value.trim().toLowerCase(); const el=$("#search-results"); el.innerHTML="";
-  const hits=all().filter(c=>!q|| (c.name+" "+c.short+" "+c.series+" "+(c.place||"")+" "+(c.tags||[]).join(" ")).toLowerCase().includes(q));
-  const info=document.createElement("div"); info.className="row-title"; info.textContent=(q?hits.length.toLocaleString()+" results":"Type to search "+all().length.toLocaleString()+" characters"); el.appendChild(info);
-  hits.slice(0,60).forEach(c=>{
-    const d=document.createElement("div"); d.className="chat-item";
+  const list=pub();
+  const hits=q?list.filter(c=>_hay(c).includes(q)):list.filter(c=>c.original||c.polished).concat(list.filter(c=>!(c.original||c.polished)).slice(0,200));
+  const info=document.createElement("div"); info.className="row-title";
+  const totalTxt=(AS_CATALOG.total||list.length).toLocaleString();
+  info.textContent=q?(hits.length.toLocaleString()+" result"+(hits.length===1?"":"s")+(AS_CATALOG.full?"":" so far · loading more…")):("Popular · search "+totalTxt+" characters");
+  el.appendChild(info);
+  if(q && !hits.length){ const e=document.createElement("div"); e.className="empty"; e.textContent=AS_CATALOG.full?"No characters match that. Try a name, place or vibe.":"Still loading the full catalog…"; el.appendChild(e); return; }
+  const box=document.createElement("div"); el.appendChild(box);
+  let shown=0;
+  const paint=()=>{ const frag=document.createDocumentFragment(); hits.slice(shown,shown+SEARCH_PAGE).forEach(c=>{
+    const d=document.createElement("button"); d.type="button"; d.className="chat-item"; d.setAttribute("aria-label","Open "+c.short);
     d.innerHTML=`${pic(c,"av")}<div class="meta"><b>${esc(c.short)}</b><p>${esc(c.series||"")} · ${esc(c.place||"")}</p></div>`;
-    d.onclick=()=>{$("#search").classList.remove("on"); openProfile(c.id)}; el.appendChild(d);
-  });
+    d.onclick=()=>{$("#search").classList.remove("on"); openProfile(c.id)}; frag.appendChild(d);
+  }); box.appendChild(frag); shown+=SEARCH_PAGE; if(shown>=hits.length&&more.parentNode) more.remove(); };
+  const more=document.createElement("button"); more.type="button"; more.className="cta load-more"; more.textContent="Show more";
+  more.onclick=paint;
+  paint(); if(shown<hits.length) el.appendChild(more);
+  // auto-load the next page when the button scrolls into view
+  try{ if("IntersectionObserver" in window){ const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting&&more.parentNode) paint() }) },{root:el,rootMargin:"200px"}); io.observe(more); } }catch(_){}
 }
 function bumpStreak(){const today=new Date().toDateString(); const s=store.get("streak",{d:0,last:""}); if(s.last!==today){s.d=(s.last?s.d+1:1); s.last=today; store.set("streak",s)}}
 
@@ -3667,8 +3689,8 @@ function hopChar(dir){
   if(ids.length<2){
     // fall back to polished / sample
     const sample=[]; const seen=new Set();
-    all().forEach(c=>{ const k=(c.short||"").toLowerCase(); if(seen.has(k)) return; if(c.polished||KEEP_IDS.has(c.id)){ seen.add(k); sample.push(c.id);} });
-    if(sample.length<2) all().slice(0,20).forEach(c=>{ if(!sample.includes(c.id)) sample.push(c.id); });
+    pub().forEach(c=>{ const k=(c.short||"").toLowerCase(); if(seen.has(k)) return; if(c.original||c.polished){ seen.add(k); sample.push(c.id);} });
+    if(sample.length<2) pub().slice(0,20).forEach(c=>{ if(!sample.includes(c.id)) sample.push(c.id); });
     ids=sample;
   }
   if(!current || ids.length<2){ toast("No adjacent chat"); return; }
@@ -3690,6 +3712,7 @@ function openGroupChat(gid){
   const groups=store.get("groups",[])||[];
   const g=groups.find(x=>x.id===gid); if(!g){ toast("Group missing"); return; }
   const members=(g.members||[]).map(byId).filter(Boolean);
+  if(members.length<(g.members||[]).length && !AS_CATALOG.full){ toast("Loading…"); loadRestOfCatalog(); AS_CATALOG.ready.then(()=>openGroupChat(gid)); return; }
   if(members.length<2){ toast("Need 2+ members"); return; }
   groupMembers=members; groupTurn=0; groupMeta=g;
   setMood("neutral"); lastUserMsg=""; _nudgeCount=0; clearNudge(); bumpActivity();
@@ -3719,10 +3742,10 @@ function openGroupPicker(){
   pick.innerHTML="";
   const selected=new Set();
   const pool=[]; const seen=new Set();
-  all().forEach(c=>{
+  pub().forEach(c=>{
     const k=(c.short||"").toLowerCase();
     if(seen.has(k)) return;
-    if(c.polished||KEEP_IDS.has(c.id)||pool.length<24){ seen.add(k); pool.push(c); }
+    if(c.original||c.polished||pool.length<24){ seen.add(k); pool.push(c); }
   });
   pool.slice(0,36).forEach(c=>{
     const lab=document.createElement("label");
@@ -4327,7 +4350,7 @@ function pushRecent(id){ const a=getRecent().filter(x=>x!==id); a.unshift(id); s
 })();
 let _heroT=null;
 function buildHero(){
-  let pool=all().filter(c=>c.original); if(pool.length<3) pool=all().filter(c=>c.polished||KEEP_IDS.has(c.id)); const seen=new Set(), list=[];
+  let pool=pub().filter(c=>c.original); if(pool.length<3) pool=pub().filter(c=>c.polished); const seen=new Set(), list=[];
   const off=hashId(dayStr())%Math.max(1,pool.length);
   for(let i=0;i<pool.length&&list.length<6;i++){ const c=pool[(i+off)%pool.length]; const k=(c.short||"").toLowerCase(); if(seen.has(k)) continue; seen.add(k); list.push(c); }
   if(list.length<3) return null;
@@ -4417,8 +4440,8 @@ wireSheetClose("new-sheet","close-new");
   applyTheme(store.get("theme","blossom")); applyFont(Number(store.get("fs",1)));
   paintOnline(true); paintBadge(); streakTick();
   try{ bootPaymentsAndLang(); }catch(e){ console.error(e); }
-  if(store.get("seenV2","")!=="2.0"){
-    store.set("seenV2","2.0");
+  if(store.get("seenV2","")!=="2.1"){
+    store.set("seenV2","2.1");
     if(store.get("onboarded",false)) setTimeout(()=>{ if(!document.querySelector(".sheet.on")) openSheet("new-sheet") },1400);
   }
 })();
@@ -4426,7 +4449,7 @@ wireSheetClose("new-sheet","close-new");
 /* ---- cleanup: drop saved references to characters that no longer exist (older versions) ---- */
 function pruneOrphans(){
   try{
-    if(!CHARS.length) return;
+    if(!CHARS.length || !AS_CATALOG.full) return;
     const have=new Set(all().map(c=>c.id)), shorts=new Set(all().map(c=>c.short));
     const ok=id=>have.has(id);
     const arr=k=>{ const v=store.get(k,[]); return Array.isArray(v)?v:[] };
@@ -4445,15 +4468,46 @@ function pruneOrphans(){
 }
 
 let PLACES=[];
+/* Catalog loads in chunks: a small core file paints Discover fast, the rest streams in when the browser is idle. */
+const AS_CATALOG_V="20261204a";
+const AS_CATALOG={full:false,total:0,parts:0,ready:null,_res:null};
+AS_CATALOG.ready=new Promise(r=>AS_CATALOG._res=r);
+function _prepChars(list){ assignUniquePortraits(list); list.forEach(ch=>portraitFor(ch)); return list }
+function loadRestOfCatalog(){
+  if(AS_CATALOG._loading) return AS_CATALOG.ready; AS_CATALOG._loading=true;
+  const n=AS_CATALOG.parts||0; const got=[];
+  const one=i=>fetch("catalog/rest-"+i+".json?v="+AS_CATALOG_V).then(r=>{ if(!r.ok) throw new Error("part "+i); return r.json() }).then(j=>{ got.push(...(j.characters||[])) });
+  let chain=Promise.resolve();
+  for(let i=1;i<=n;i++) chain=chain.then(()=>one(i));
+  return chain.then(()=>{
+    _prepChars(got);
+    const merged=CHARS.concat(got); merged.sort((a,b)=>(a.o??1e9)-(b.o??1e9));
+    CHARS=merged; AS_CATALOG.full=true; _allCache=null;
+    pruneOrphans();
+    AS_CATALOG._res(true);
+    try{ onCatalogFull(); }catch(e){ console.error(e) }
+  }).catch(err=>{
+    console.warn("[AnimeSoul] full catalog fallback", err);
+    return fetch("characters.json").then(r=>r.json()).then(c=>{ CHARS=_prepChars(c.characters||[]); AS_CATALOG.full=true; _allCache=null; pruneOrphans(); AS_CATALOG._res(true); try{ onCatalogFull(); }catch(_){} }).catch(()=>{ AS_CATALOG._loading=false; });
+  });
+}
+function onCatalogFull(){
+  const chatsOn=document.querySelector('.view[data-tab="chats"].on'); if(chatsOn) renderChats();
+  if($("#search").classList.contains("on")) runSearch();
+  const ds=$("#discover-scroll");
+  if(document.querySelector('.view[data-tab="discover"].on') && ds && ds.scrollTop<40 && !$("#chat").classList.contains("on") && cat!=="For You") renderDiscover();
+}
+function ensureChar(id){ const c=byId(id); if(c||AS_CATALOG.full) return Promise.resolve(c||null); loadRestOfCatalog(); return AS_CATALOG.ready.then(()=>byId(id)||null) }
 Promise.all([
-  fetch("characters.json").then(r=>{ if(!r.ok) throw new Error("chars "+r.status); return r.json(); }),
+  fetch("catalog/core.json?v="+AS_CATALOG_V).then(r=>{ if(!r.ok) throw new Error("core "+r.status); return r.json(); }).catch(()=>fetch("characters.json").then(r=>{ if(!r.ok) throw new Error("chars "+r.status); return r.json(); }).then(j=>({total:(j.characters||[]).length,parts:0,characters:j.characters,_full:true}))),
   fetch("stories.json").then(r=>r.ok?r.json():{stories:[]}).catch(()=>({stories:[]})),
   fetch("places.json").then(r=>r.ok?r.json():{places:[]}).catch(()=>({places:[]}))
 ]).then(([c,s,p])=>{
   try{
     if(!c || !Array.isArray(c.characters)) throw new Error("characters.json missing characters[]");
     CHARS=c.characters; STORIES=(s&&s.stories)||[]; PLACES=(p&&p.places)||[];
-    pruneOrphans();
+    AS_CATALOG.total=c.total||CHARS.length; AS_CATALOG.parts=c.parts||0;
+    if(c._full||!AS_CATALOG.parts){ AS_CATALOG.full=true; AS_CATALOG._res(true); pruneOrphans(); }
     assignUniquePortraits(CHARS);
     CHARS.forEach(ch=>portraitFor(ch));
     const customs=store.get("custom",[]); let dirty=false;
@@ -4469,6 +4523,7 @@ Promise.all([
     if(dirty) store.set("custom",customs);
     console.log("[AnimeSoul] unique portraits:", CHARS.length, "genSlots:", GEN_PORTRAIT_COUNT);
     gems(); paintGems(); renderCats(); renderDiscover(); showOnboard();
+    if(!AS_CATALOG.full){ const kick=()=>loadRestOfCatalog(); if("requestIdleCallback" in window) requestIdleCallback(kick,{timeout:4000}); else setTimeout(kick,1800); }
   }catch(err){
     console.error(err);
     const el=document.getElementById("discover-scroll");
@@ -4828,7 +4883,7 @@ renderDiscover=function(){
     if(all().some(c=>c.short===name && blocked.includes(c.id))) b.remove();
   });
   if(cat!=="For You") return;
-  const list=all().filter(c=>!blocked.includes(c.id));
+  const list=pub().filter(c=>c.original||!isThirdParty(c));
   if(!list.length) return;
   const d=new Date();
   const c=list[(d.getFullYear()*400+d.getMonth()*40+d.getDate())%list.length];
@@ -4880,7 +4935,7 @@ function blockCurrent(){
   const id=current.id;
   const list=store.get("blocked",[]);
   if(!list.includes(id)) list.push(id);
-  store.set("blocked", list);
+  store.set("blocked", list); _pubCache=null;
   toast("Blocked "+current.short);
   document.getElementById("back").click();
 }
