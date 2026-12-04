@@ -1668,3 +1668,262 @@ A.whatsNew([
   "👑 VIP tiers with perks"
 ],"b4");
 })();
+
+/* =====================================================================
+   BATCH 5 · UI (items 66–80)
+   ===================================================================== */
+(function(){
+"use strict";
+const A=window.AS100; if(!A) return;
+const {el,safe,hash,seeded,fmtN,chars,originals,sheet}=A;
+const S={get:(k,d)=>store.get(k,d),set:(k,v)=>store.set(k,v)};
+const root=document.documentElement;
+A.FREE_WP=[
+  {id:"wpf_night",n:"Midnight",css:"linear-gradient(180deg,#0f0c29,#302b63 55%,#24243e)"},
+  {id:"wpf_rose",n:"Rose milk",css:"linear-gradient(160deg,#ffafbd,#c9a7eb 60%,#3a2a5c)"},
+  {id:"wpf_forest",n:"Forest",css:"linear-gradient(170deg,#134e5e,#71b280 70%,#0b2a24)"}
+];
+A.css(`
+/* 67 living portraits */
+html.as-live #chat-bg img,html.as-live .prof-hero img{animation:breathe 6s ease-in-out infinite;transform-origin:50% 35%;will-change:transform}
+html.as-live #chat-bg{transform:translate(var(--px,0),var(--py,0));transition:transform .4s ease-out}
+@keyframes breathe{0%,100%{transform:scale(1.04) translateY(0)}50%{transform:scale(1.065) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){html.as-live #chat-bg img,html.as-live .prof-hero img{animation:none}}
+html.as-reduce *{animation-duration:.001s!important;transition-duration:.001s!important}
+/* 68 light mode */
+html.as-light{--bg:#f6f4fb;--card:#ffffff;--text:#1d1b26;--muted:#6b6880;--line:rgba(20,10,40,.12);--glass:rgba(255,255,255,.8)}
+html.as-light body{background:#ece9f5;color:var(--text)}
+html.as-light .app,html.as-light .view,html.as-light #search,html.as-light #profile{background:var(--bg)!important;color:var(--text)}
+html.as-light .top,html.as-light .tabs,html.as-light .vibes{background:transparent}
+html.as-light .logo:not(.brand){color:var(--text)}
+html.as-light .sheet .panel{background:linear-gradient(180deg,#fff,#f6f3fc)!important;color:var(--text)}
+html.as-light .sheet .panel *:not(.cta):not(.primary):not(.rar):not(.as-sample){color:inherit}
+html.as-light .as-item,html.as-light .more-grid button,html.as-light .sheet-action,html.as-light .theater-chips button,html.as-light .story-choices button,html.as-light .as-chip,html.as-light .as-pill-btn,html.as-light .rw-grid button,html.as-light .soc-grid button,html.as-light .bp-cell,html.as-light .prof-acts button,html.as-light .prof-stats span,html.as-light .prof-stats button,html.as-light .shop-item,html.as-light .cal div,html.as-light .hl-card,html.as-light .poll-opt{background:#fff!important;color:var(--text)!important;border-color:var(--line)!important}
+html.as-light .icon-btn{background:rgba(20,10,40,.06);color:var(--text)}
+html.as-light .tabs button{color:var(--muted);background:rgba(20,10,40,.05)}
+html.as-light .chat-item,html.as-light .v2card,html.as-light .wallet,html.as-light .story{background:#fff!important;color:var(--text)}
+html.as-light .chat-item p,html.as-light .story p{color:var(--muted)}
+html.as-light .nav{background:rgba(255,255,255,.85)!important;border-color:var(--line)!important}
+html.as-light .nav button{color:var(--muted)}html.as-light .nav button.on{color:var(--accent)}
+html.as-light input,html.as-light textarea,html.as-light select{color:var(--text)!important;background:#fff!important;border-color:var(--line)!important}
+html.as-light .bubble.them{background:rgba(255,255,255,.88)!important;color:#1d1b26!important;border-color:rgba(20,10,40,.1)!important}
+html.as-light .bubble.them *{color:inherit}
+html.as-light .toast{background:#fff;color:var(--text)}
+html.as-light .chat-ui .chat-bar .name,html.as-light #chat .intimacy{color:#fff;text-shadow:0 1px 6px #000}
+/* 77 high contrast + focus */
+html.as-hc{--muted:#d6d6e6;--line:rgba(255,255,255,.55)}
+html.as-hc *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+html.as-hc .bubble.them{background:#000!important;border:2px solid #fff!important;color:#fff!important}
+html.as-hc .bubble.me{background:#000!important;border:2px solid var(--accent)!important;color:#fff!important}
+html.as-hc .sheet .panel{background:#000!important;border:2px solid #fff!important}
+html.as-hc .as-note,html.as-hc small{color:#e6e6f0!important}
+:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px}
+/* 69 fonts */
+#msgs.ft-serif .bubble{font-family:Georgia,"Times New Roman",serif}
+#msgs.ft-hand .bubble{font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive}
+#msgs.ft-mono .bubble{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:calc(.84rem*var(--fs,1))}
+#msgs.ft-round .bubble{font-family:"SF Pro Rounded",ui-rounded,"Nunito","Varela Round",system-ui,sans-serif}
+/* 70 free bubble shapes */
+#msgs.bs-round .bubble{border-radius:1.6rem!important}
+#msgs.bs-square .bubble{border-radius:.35rem!important}
+#msgs.bs-minimal .bubble{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:.25rem .3rem!important}
+#msgs.bs-minimal .bubble.me{color:var(--accent)!important;text-align:right}
+/* 74 swipe to reply */
+.reply-bar{display:none;align-items:center;gap:.5rem;margin:0 .8rem .3rem;padding:.4rem .6rem;border-left:3px solid var(--accent);background:rgba(0,0,0,.45);border-radius:.5rem;font-size:.76rem;backdrop-filter:blur(10px)}
+.reply-bar.on{display:flex}.reply-bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#ddd}.reply-bar button{border:0;background:none;color:#fff;cursor:pointer}
+.bubble.swiping{transition:none}.bubble.swipe-back{transition:transform .25s ease}
+/* 75 PiP call */
+#call .pip-btn{position:absolute!important;top:calc(.8rem + env(safe-area-inset-top));right:1rem;z-index:3!important;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:.4rem .8rem;cursor:pointer;font:inherit;font-size:.78rem}
+#call.on.pip{inset:auto!important;left:var(--pip-x,auto)!important;right:var(--pip-r,12px)!important;top:var(--pip-y,84px)!important;width:122px!important;height:184px!important;padding:.45rem .35rem!important;border-radius:1.1rem;justify-content:flex-start!important;gap:.3rem;box-shadow:0 14px 44px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.18);overflow:hidden;touch-action:none;cursor:grab}
+#call.pip .call-top,#call.pip .call-name,#call.pip .call-meter,#call.pip .call-caption,#call.pip #call-mute,#call.pip #call-talk,#call.pip .call-btn span,#call.pip .pip-btn{display:none!important}
+#call.pip .call-center{gap:.3rem;width:100%}#call.pip .call-ring{width:92px}
+#call.pip #call-status{font-size:.58rem;min-height:0;line-height:1.2}
+#call.pip .call-ctrls{gap:0;margin-top:.1rem}#call.pip .call-btn.hang svg{width:30px;height:30px}
+/* 80 tablet */
+@media (min-width:600px) and (max-width:1023px){
+  .tile{flex-basis:150px}.tile .pic{width:150px}
+  .sheet{align-items:center;justify-content:center}
+  .sheet .panel{width:min(600px,90%);border-radius:1.4rem!important;max-height:84vh}
+  .bubble{max-width:72%}
+  .soc-grid{grid-template-columns:repeat(5,1fr)}.rw-grid{grid-template-columns:repeat(6,1fr)}.card-album,.art-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .sheet .panel{max-height:92vh}.chat-ui .intimacy{display:none}
+}
+.look-row{display:flex;gap:.4rem;overflow-x:auto;padding:.2rem 0 .5rem}
+.look-sw{flex:0 0 58px;height:76px;border-radius:.7rem;border:2px solid var(--line);cursor:pointer;position:relative;font-size:.55rem;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.2rem;text-shadow:0 1px 3px #000;background-size:cover;background-position:center}
+.look-sw.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.look-sw.lock{opacity:.45}
+`);
+
+/* settings state → classes */
+function applyUi(){
+  const th=S.get("uiMode","dark"); const light=th==="light"||(th==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches);
+  root.classList.toggle("as-light",light);
+  root.classList.toggle("as-live",S.get("live",true)!==false);
+  root.classList.toggle("as-hc",!!S.get("hc",false));
+  root.classList.toggle("as-reduce",!!S.get("reduce",false));
+  const m=document.getElementById("msgs"); if(m){ ["ft-serif","ft-hand","ft-mono","ft-round"].forEach(c=>m.classList.remove(c)); const f=S.get("chatFont",""); if(f) m.classList.add(f); }
+  try{ const meta=document.querySelector('meta[name=theme-color]'); if(meta) meta.content=light?"#f6f4fb":"#0a0a0f"; }catch(_){}
+  A.applyLook&&A.applyLook();
+}
+A.applyUi=applyUi;
+applyUi();
+try{ matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyUi); }catch(_){}
+
+/* Settings card: Chat look + Display + Accessibility + Offline + Notifications */
+function seg(label,key,opts,def,after){
+  const w=el("div",null,'<div class="v2lab">'+esc(label)+'</div>'); const s=el("div",{class:"seg"});
+  opts.forEach(([v,t])=>{ const b=el("button",{type:"button",class:(S.get(key,def)===v?"on":"")},esc(t)); b.onclick=()=>{ S.set(key,v); [...s.children].forEach(x=>x.classList.toggle("on",x===b)); applyUi(); after&&after(v); }; s.appendChild(b); });
+  w.appendChild(s); return w;
+}
+function toggle(label,key,def,after){ const r=el("div",{class:"me-row"},"<span>"+esc(label)+"</span>"); const i=el("input",{type:"checkbox","aria-label":label}); i.checked=S.get(key,def)!==false&&!!S.get(key,def); i.onchange=()=>{ S.set(key,i.checked); applyUi(); after&&after(i.checked); }; r.appendChild(i); return r; }
+function wpRow(){
+  const row=el("div",{class:"look-row",role:"group","aria-label":"Chat wallpaper"});
+  const cur=S.get("use_wallpaper","");
+  const opts=[{id:"",n:"Portrait",css:"linear-gradient(135deg,#333,#111)"}].concat(A.FREE_WP).concat((A.ITEMS||[]).filter(i=>i.k==="wallpaper"));
+  const custom=S.get("wpCustom","");
+  if(custom) opts.push({id:"wp_custom",n:"Your photo",css:"url("+custom+") center/cover"});
+  opts.forEach(o=>{ const shop=String(o.id).startsWith("wp_")&&o.id!=="wp_custom"; const locked=shop&&!(A.owned?A.owned():[]).includes(o.id);
+    const b=el("button",{type:"button",class:"look-sw"+(cur===o.id?" on":"")+(locked?" lock":""),style:"background:"+o.css,"aria-label":"Wallpaper "+o.n},esc(o.n)+(locked?" 🔒":""));
+    b.onclick=()=>{ if(locked){ A.openGemShop&&A.openGemShop(); return; } S.set("use_wallpaper",o.id); paintSettings2(); applyUi(); toast("Wallpaper: "+o.n); }; row.appendChild(b); });
+  const up=el("button",{type:"button",class:"look-sw",style:"background:rgba(255,255,255,.06)","aria-label":"Upload wallpaper"},"＋ Photo"); const fi=el("input",{type:"file",accept:"image/*",style:"display:none"});
+  up.onclick=()=>fi.click(); fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const im=new Image(), u=URL.createObjectURL(f); im.onload=()=>{ const s=Math.min(1,720/Math.max(im.width,im.height)); const cv=document.createElement("canvas"); cv.width=im.width*s|0; cv.height=im.height*s|0; cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); URL.revokeObjectURL(u); try{ S.set("wpCustom",cv.toDataURL("image/jpeg",.7)); S.set("use_wallpaper","wp_custom"); }catch(e){ toast("That photo is too big"); } paintSettings2(); applyUi(); }; im.src=u; };
+  row.appendChild(up); row.appendChild(fi);
+  return row;
+}
+function bubbleRow(){
+  const opts=[["","Classic"],["bs_round","Round"],["bs_square","Square"],["bs_minimal","Minimal"]].concat((A.ITEMS||[]).filter(i=>i.k==="bubble").map(i=>[i.id,i.n,true]));
+  const w=el("div",{class:"as-chips"}); const cur=S.get("use_bubble","");
+  opts.forEach(([id,n,shop])=>{ const locked=shop&&!(A.owned?A.owned():[]).includes(id); const b=el("button",{type:"button",class:"as-chip"+(cur===id?" on":"")},esc(n)+(locked?" 🔒":"")); b.onclick=()=>{ if(locked){ A.openGemShop&&A.openGemShop(); return; } S.set("use_bubble",id); paintSettings2(); applyUi(); }; w.appendChild(b); });
+  return w;
+}
+function paintSettings2(){
+  let card=document.getElementById("as-ui-card");
+  const anchor=document.querySelector("#whats-new"); const host=anchor&&anchor.closest(".v2card"); if(!host) return;
+  if(!card){ card=el("div",{class:"v2card",id:"as-ui-card"}); host.parentNode.insertBefore(card,host.nextSibling); }
+  card.innerHTML='<div class="v2h">Look & accessibility <small>new</small></div>';
+  card.appendChild(seg("Appearance","uiMode",[["dark","Dark"],["light","Light"],["system","System"]],"dark"));
+  card.appendChild(el("div",{class:"v2lab"},"Chat wallpaper")); card.appendChild(wpRow());
+  card.appendChild(el("div",{class:"v2lab"},"Bubble style")); card.appendChild(bubbleRow());
+  card.appendChild(seg("Chat font","chatFont",[["","Default"],["ft-round","Rounded"],["ft-serif","Serif"],["ft-hand","Hand"],["ft-mono","Mono"]],""));
+  card.appendChild(toggle("Living portraits (breathing + parallax)","live",true));
+  card.appendChild(toggle("High contrast","hc",false));
+  card.appendChild(toggle("Reduce motion","reduce",false));
+  card.appendChild(toggle("Notifications when a character texts","notif",false,on=>{ if(on) askNotif(); }));
+  const off=el("button",{type:"button",class:"icon-btn pill",style:"margin-top:.5rem;width:auto;padding:.45rem .8rem;border-radius:999px"},"⬇️ Save chats & portraits for offline"); off.onclick=saveOffline; card.appendChild(off);
+  const offNote=el("p",{class:"lang-hint",id:"off-note"},S.get("offlineAt","")?"Saved for offline on "+S.get("offlineAt",""):"Your chats are always saved on this device."); card.appendChild(offNote);
+}
+A.paintSettings2=paintSettings2;
+const _rm5=renderMe;
+renderMe=function(){ _rm5.apply(this,arguments); safe("settings2",paintSettings2); };
+
+/* 66 · per-chat wallpaper from More */
+function openChatWp(){
+  if(!current) return; const id=current.id, cur=S.get("wpc_"+id,"");
+  const body=sheet("as-chatwp","🖼️ Wallpaper for "+current.short,"Overrides your default wallpaper in this chat only.");
+  const row=el("div",{class:"look-row"});
+  [{id:"",n:"Default"}].concat(A.FREE_WP).concat((A.ITEMS||[]).filter(i=>i.k==="wallpaper"&&(A.owned?A.owned():[]).includes(i.id))).forEach(o=>{ const b=el("button",{type:"button",class:"look-sw"+(cur===o.id?" on":""),style:"background:"+(o.css||"linear-gradient(135deg,#333,#111)")},esc(o.n)); b.onclick=()=>{ S.set("wpc_"+id,o.id); applyUi(); openChatWp(); }; row.appendChild(b); });
+  body.appendChild(row); openSheet("as-chatwp");
+}
+A.more("🖼️","Wallpaper","For this chat",openChatWp);
+
+/* 67 · parallax */
+safe("parallax",()=>{
+  let raf=0;
+  const set=(x,y)=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; const bg=document.getElementById("chat-bg"); if(bg&&root.classList.contains("as-live")){ bg.style.setProperty("--px",(x*10).toFixed(1)+"px"); bg.style.setProperty("--py",(y*8).toFixed(1)+"px"); } }); };
+  document.addEventListener("pointermove",e=>{ if(!document.getElementById("chat").classList.contains("on")) return; set(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5); },{passive:true});
+  window.addEventListener("deviceorientation",e=>{ if(e.gamma==null) return; set(Math.max(-1,Math.min(1,e.gamma/30))/2,Math.max(-1,Math.min(1,(e.beta-45)/30))/2); },{passive:true});
+});
+
+/* 71 · home-screen shortcuts + widget data (APK widget prep) */
+function widgetData(){ const last=(S.get("chats",[])||[])[0]; const c=last&&byId(last.id); return {updated:Date.now(),gems:gems(),streak:(S.get("streak",{}).d)||0,lastChat:c?{id:c.id,name:c.short,preview:String(last.last||"").slice(0,60),img:location.origin+"/"+portraitFor(c)}:null,unread:Object.values(S.get("pings",{})||{}).filter(p=>p&&p.unread).length,questsReady:A.questsReady?A.questsReady():0}; }
+A.widgetData=widgetData;
+window.AnimeSoulWidget={get:()=>JSON.stringify(widgetData())};
+setInterval(()=>safe("widget",()=>S.set("widgetData",widgetData())),30000);
+safe("goParam",()=>{ const m=location.search.match(/[?&]go=([a-z]+)/); if(!m) return; const t=m[1]; setTimeout(()=>{ if(t==="rewards"&&A.openRewards) A.openRewards(); else if(["chats","me","discover","create"].includes(t)) go(t); else if(t==="swipe"&&A.openSwipe) A.openSwipe(); },1800); });
+
+/* 72 · notifications (local now; server push needs a backend) */
+function askNotif(){ if(!("Notification" in window)) return toast("Notifications aren't supported here"); Notification.requestPermission().then(p=>{ if(p!=="granted"){ S.set("notif",false); toast("Notifications blocked in browser settings"); paintSettings2(); } else toast("Notifications on"); }); }
+function notify(title,body,tag){
+  if(!S.get("notif",false)||!("Notification" in window)||Notification.permission!=="granted"||!document.hidden) return;
+  const opts={body,icon:"icon-192.png",badge:"favicon-32.png",tag:tag||"as"};
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts)).catch(()=>{ try{ new Notification(title,opts); }catch(_){} });
+  else try{ new Notification(title,opts); }catch(_){}
+}
+A.notify=notify;
+const _mp=markPing;
+markPing=function(id,last,unread){ _mp.apply(this,arguments); if(unread){ const c=byId(id); notify(c?c.short:"AnimeSoul",String(last||"").replace(/\[[^\]]+\]\s*|\*[^*]+\*\s*/g,"").slice(0,100),"ping-"+id); } };
+
+/* 79 · offline: register the service worker and pre-save chats & portraits */
+safe("sw",()=>{ if(!("serviceWorker" in navigator)||location.protocol==="file:") return; window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }); if(document.readyState==="complete") navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+async function saveOffline(){
+  if(!("caches" in window)) return toast("Offline saving isn't supported here");
+  const ids=[...new Set([].concat((S.get("chats",[])||[]).map(x=>x.id),S.get("favorites",[])||[]))].map(byId).filter(Boolean);
+  const urls=["./","index.html","characters.json","stories.json","places.json","manifest.json","icon-192.png"].concat(Array.from(document.scripts).map(s=>s.src).filter(s=>s&&s.startsWith(location.origin))).concat(ids.map(c=>portraitFor(c)).filter(u=>u&&!u.startsWith("data:")));
+  toast("Saving "+urls.length+" files for offline…");
+  try{ const keys=await caches.keys(); const c=await caches.open(keys.find(k=>k.startsWith("animesoul-"))||"animesoul-offline"); let ok=0; for(const u of urls){ try{ await c.add(new Request(u,{cache:"reload"})); ok++; }catch(_){} } S.set("offlineAt",new Date().toLocaleString()); toast("Saved "+ok+" files · chats work offline"); paintSettings2(); }catch(e){ toast("Couldn't save for offline"); }
+}
+A.saveOffline=saveOffline;
+
+/* 74 · swipe to reply */
+let replyTo=null;
+safe("replybar",()=>{
+  const comp=document.getElementById("composer"); if(!comp) return;
+  const bar=el("div",{class:"reply-bar",id:"reply-bar"},'<b>↩</b><span></span><button type="button" aria-label="Cancel reply">✕</button>'); comp.parentNode.insertBefore(bar,comp);
+  bar.querySelector("button").onclick=()=>setReply(null);
+  const box=document.getElementById("msgs");
+  let x0=null,y0=0,b=null;
+  box.addEventListener("touchstart",e=>{ b=e.target.closest&&e.target.closest(".bubble"); if(!b||!b.dataset.mid) { b=null; return; } x0=e.touches[0].clientX; y0=e.touches[0].clientY; b.classList.add("swiping"); b.classList.remove("swipe-back"); },{passive:true});
+  box.addEventListener("touchmove",e=>{ if(!b||x0==null) return; const dx=e.touches[0].clientX-x0, dy=Math.abs(e.touches[0].clientY-y0); if(dy>30){ reset(); return; } if(dx>0&&!b.querySelector(".alt-nav")||dx>0&&b!==[...box.querySelectorAll(".bubble.them")].pop()) b.style.transform="translateX("+Math.min(70,dx)+"px)"; },{passive:true});
+  const reset=()=>{ if(!b) return; b.classList.remove("swiping"); b.classList.add("swipe-back"); b.style.transform=""; b=null; x0=null; };
+  box.addEventListener("touchend",e=>{ if(!b||x0==null) return; const dx=e.changedTouches[0].clientX-x0; const t=b; reset(); if(dx>60&&!t.querySelector(".alt-nav")) setReply(t); },{passive:true});
+});
+function setReply(b){ replyTo=b; const bar=document.getElementById("reply-bar"); if(!bar) return; if(!b){ bar.classList.remove("on"); return; } bar.querySelector("span").textContent=(b.dataset.w==="me"?"You: ":(current?current.short+": ":""))+String(b.dataset.raw||b.textContent).replace(/\[[^\]]+\]\s*|\*[^*]+\*\s*/g,"").replace(/^↪ “[^”]*”\n/,"").slice(0,80); bar.classList.add("on"); const i=document.getElementById("input"); if(i) i.focus(); try{ buzz(10); }catch(_){} }
+A.setReply=setReply;
+A.msgAction("↩ Reply",b=>!!b.dataset.mid,setReply);
+document.addEventListener("submit",e=>{ if(!e.target||e.target.id!=="composer"||!replyTo) return; const i=document.getElementById("input"); const v=(i.value||"").trim(); if(!v) return; const q=String(replyTo.dataset.raw||replyTo.textContent).replace(/\[[^\]]+\]\s*|\*[^*]+\*\s*/g,"").replace(/^↪ “[^”]*”\n/,"").slice(0,50); i.value="↪ “"+q+(q.length>=50?"…":"")+"”\n"+v; setReply(null); },true);
+const _oc5=openChat; openChat=function(){ setReply(null); _oc5.apply(this,arguments); safe("ui",applyUi); };
+
+/* 75 · picture-in-picture call */
+safe("pip",()=>{
+  const call=document.getElementById("call"); if(!call) return;
+  const b=el("button",{type:"button",class:"pip-btn","aria-label":"Minimize call"},"⤡ Minimize"); call.appendChild(b);
+  const clear=()=>{ call.classList.remove("pip"); ["--pip-x","--pip-y","--pip-r"].forEach(v=>call.style.removeProperty(v)); };
+  b.onclick=e=>{ e.stopPropagation(); call.classList.add("pip"); call.setAttribute("aria-modal","false"); toast("Call minimized · tap to expand, drag to move"); };
+  let sx=0,sy=0,ox=0,oy=0,moved=false,down=false;
+  call.addEventListener("pointerdown",e=>{ if(!call.classList.contains("pip")||e.target.closest(".hang")) return; down=true; moved=false; sx=e.clientX; sy=e.clientY; const r=call.getBoundingClientRect(); ox=r.left; oy=r.top; try{ call.setPointerCapture(e.pointerId); }catch(_){} });
+  call.addEventListener("pointermove",e=>{ if(!down) return; const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.abs(dx)+Math.abs(dy)>6) moved=true; if(moved){ call.style.setProperty("--pip-x",Math.max(0,Math.min(innerWidth-122,ox+dx))+"px"); call.style.setProperty("--pip-r","auto"); call.style.setProperty("--pip-y",Math.max(0,Math.min(innerHeight-184,oy+dy))+"px"); } });
+  call.addEventListener("pointerup",e=>{ if(!down) return; down=false; if(!moved&&!e.target.closest(".hang")){ clear(); call.setAttribute("aria-modal","true"); } });
+  new MutationObserver(()=>{ if(!call.classList.contains("on")&&call.classList.contains("pip")) clear(); }).observe(call,{attributes:true,attributeFilter:["class"]});
+});
+
+/* 77 · accessibility: label icon-only buttons, dialogs, live regions */
+function a11y(scope){
+  (scope||document).querySelectorAll("button:not([aria-label])").forEach(b=>{ const t=(b.textContent||"").trim(); if(t.length>2&&/[a-z]{3}/i.test(t)) return; const lab=b.title||{"＋":"Follow","♥":"Following","‹":"Previous","›":"Next","♡":"Like","▶":"Play voice","✕":"Close","🎁":"Rewards"}[t]||(b.id?b.id.replace(/[-_]/g," "):""); if(lab) b.setAttribute("aria-label",lab); });
+  document.querySelectorAll(".sheet:not([role])").forEach(s=>{ s.setAttribute("role","dialog"); const h=s.querySelector("h3"); if(h) s.setAttribute("aria-label",h.textContent); });
+  const t=document.getElementById("toast"); if(t&&!t.getAttribute("role")){ t.setAttribute("role","status"); t.setAttribute("aria-live","polite"); }
+  const m=document.getElementById("msgs"); if(m&&!m.getAttribute("role")){ m.setAttribute("role","log"); m.setAttribute("aria-live","polite"); m.setAttribute("aria-label","Messages"); }
+  (scope||document).querySelectorAll("img:not([alt])").forEach(i=>i.setAttribute("alt",""));
+}
+A.a11y=a11y;
+setTimeout(()=>safe("a11y",()=>a11y()),2500);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ const ov=document.getElementById("swipe-ov"); if(ov&&ov.classList.contains("on")) ov.classList.remove("on"); } });
+
+/* 73 / 76 already exist (pull to refresh on For You; immersive chat button). 78: data preloaded, this module deferred, images lazy. */
+
+A.whatsNew([
+  "🖼️ Chat wallpapers, including your own photo and per-chat wallpapers",
+  "🌬️ Living portraits that breathe and move with your phone",
+  "🌗 Light, dark and system appearance",
+  "🔤 Chat fonts: rounded, serif, handwritten, mono",
+  "💬 Bubble styles: round, square, minimal, plus shop styles",
+  "📲 Home-screen shortcuts (Chats, Rewards, Swipe)",
+  "🔔 Notifications when a character texts you",
+  "↩ Swipe a message right to reply to it",
+  "⤡ Minimize a call into a floating window and keep chatting",
+  "♿ Screen-reader labels, high contrast and reduce motion",
+  "⚡ Faster start and offline saving for chats and portraits",
+  "📐 Better tablet and landscape layouts"
+],"b5");
+})();
