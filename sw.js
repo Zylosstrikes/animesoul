@@ -1,4 +1,4 @@
-const CACHE = "animesoul-v20261202a";
+const CACHE = "animesoul-v20261204b1";
 const PRECACHE = [
   "/",
   "/index.html",
@@ -10,6 +10,7 @@ const PRECACHE = [
   "/icon-192.png",
   "/icon-512.png",
   "/icon-512-maskable.png",
+  "/up100.js",
 ];
 
 self.addEventListener("install", (event) => {
