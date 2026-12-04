@@ -1273,3 +1273,397 @@ A.whatsNew([
   "🏆 Top creators leaderboard"
 ],"b3");
 })();
+
+/* =====================================================================
+   BATCH 4 · Rewards (items 51–65)
+   ===================================================================== */
+(function(){
+"use strict";
+const A=window.AS100; if(!A) return;
+const {el,safe,hash,seeded,fmtN,chars,originals,sheet,charItem}=A;
+const S={get:(k,d)=>store.get(k,d),set:(k,v)=>store.set(k,v)};
+A.css(`
+.rw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.rw-grid button{position:relative;border:1px solid var(--line);background:var(--card);color:#fff;border-radius:1rem;padding:.6rem .2rem;font:inherit;font-size:.68rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.15rem}
+.rw-grid button i{font-style:normal;font-size:1.35rem}
+.rw-grid button .dot{position:absolute;top:.3rem;right:.35rem;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.wheel-wrap{position:relative;width:min(290px,78vw);aspect-ratio:1;margin:.4rem auto}
+.wheel{width:100%;height:100%;border-radius:50%;border:4px solid rgba(255,255,255,.2);transition:transform 4s cubic-bezier(.17,.67,.12,1);position:relative;overflow:hidden}
+.wheel span{position:absolute;left:50%;top:50%;transform-origin:0 0;font-size:.8rem;font-weight:700;color:#fff;text-shadow:0 1px 4px #000}
+.wheel-ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:22px solid #fff;z-index:2;filter:drop-shadow(0 2px 4px #000)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem}
+.cal div{border:1px solid var(--line);border-radius:.7rem;padding:.45rem .1rem;text-align:center;font-size:.66rem;background:var(--card)}
+.cal div b{display:block;font-size:.95rem}.cal div.done{opacity:.55}.cal div.done::after{content:"✓";display:block;color:#4ade80}.cal div.today{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}.cal div.big{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 35%,var(--card)),var(--card))}
+.bp-row{display:grid;grid-template-columns:2.2rem 1fr 1fr;gap:.35rem;align-items:center;margin:.25rem 0}
+.bp-row .lv{font-weight:800;text-align:center;font-size:.8rem}
+.bp-cell{border:1px solid var(--line);border-radius:.7rem;padding:.4rem;font-size:.7rem;background:var(--card);text-align:center;cursor:pointer;color:#fff;font:inherit;font-size:.7rem}
+.bp-cell.lock{opacity:.45;cursor:default}.bp-cell.claimed{opacity:.55}.bp-cell.ready{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.bp-cell.prem{background:linear-gradient(135deg,rgba(255,211,106,.16),var(--card))}
+.q-row{display:flex;align-items:center;gap:.5rem;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.84rem}.q-row .grow{flex:1}.q-row small{color:var(--muted)}
+.card-album{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.ccard{position:relative;border-radius:.9rem;overflow:hidden;aspect-ratio:3/4.2;border:2px solid #888;background:#111}
+.ccard img{width:100%;height:100%;object-fit:cover;display:block}
+.ccard .rar{position:absolute;left:.3rem;top:.3rem;font-size:.55rem;font-weight:800;padding:.08rem .35rem;border-radius:999px;background:rgba(0,0,0,.65);letter-spacing:.04em}
+.ccard .nm{position:absolute;left:0;right:0;bottom:0;padding:.3rem;font-size:.66rem;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+.ccard.r1{border-color:#60a5fa}.ccard.r2{border-color:#c084fc}.ccard.r3{border-color:#fbbf24}
+.ccard.r1::after,.ccard.r2::after,.ccard.r3::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.45) 50%,transparent 60%);animation:holo 3s linear infinite;pointer-events:none}
+.ccard.r2::after{background:linear-gradient(115deg,transparent 35%,rgba(192,132,252,.5) 45%,rgba(94,234,212,.5) 55%,transparent 65%)}
+.ccard.r3::after{background:linear-gradient(115deg,transparent 30%,rgba(251,191,36,.6) 42%,rgba(255,92,138,.55) 50%,rgba(124,92,255,.55) 58%,transparent 70%);animation-duration:2s}
+.ccard.r3{box-shadow:0 0 18px rgba(251,191,36,.55)}
+@keyframes holo{from{transform:translateX(-60%)}to{transform:translateX(60%)}}
+.ccard .dup{position:absolute;right:.3rem;top:.3rem;font-size:.6rem;background:rgba(0,0,0,.65);border-radius:999px;padding:.05rem .35rem}
+.chest{font-size:4rem;text-align:center;margin:.4rem 0;cursor:pointer;user-select:none}.chest.shake{animation:shake .5s ease 3}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.shop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}
+.shop-item{border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--card);color:#fff;text-align:left;cursor:pointer;font:inherit;font-size:.78rem;padding:0}
+.shop-item .sw{height:70px;display:grid;place-items:center;font-size:1.6rem}
+.shop-item div.t{padding:.45rem .55rem}.shop-item small{display:block;color:var(--muted)}
+.shop-item.own{border-color:#4ade8088}.shop-item.on{border-color:var(--accent)}
+`);
+const today=()=>dayStr(), wk=A.weekKey(), mk=(()=>{ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1); })();
+const dget=k=>S.get("d_"+k+"_"+today(),0)||0, dinc=k=>S.set("d_"+k+"_"+today(),dget(k)+1);
+const mget=k=>S.get("m_"+k+"_"+mk,0)||0, minc=(k,n)=>S.set("m_"+k+"_"+mk,mget(k)+(n||1));
+A.dget=dget;
+function give(g,why){ setGems(gems()+g); toast("💎 +"+g+(why?" · "+why:"")); }
+A.give=give;
+
+/* counters feeding quests, chest, battle pass */
+document.addEventListener("submit",e=>{ if(e.target&&e.target.id==="composer"&&current&&(document.getElementById("input").value||"").trim()){ dinc("msgs"); minc("msgs"); bpXp(2); const n=(S.get("chestCount",0)||0)+1; S.set("chestCount",n); if(n===CHEST_AT) setTimeout(()=>toast("🧰 A treasure chest is ready (Me ▸ Rewards)"),1500); } },true);
+const _statInc=statInc;
+statInc=function(k,n){ if(k==="reacts") dinc("reacts"); if(k==="shares") dinc("shares"); return _statInc.apply(this,arguments); };
+const _spend=spendGems;
+spendGems=function(cost,label){ const ok=_spend.apply(this,arguments); if(ok){ S.set("gemsSpent",(S.get("gemsSpent",0)||0)+cost); if(typeof GIFTS!=="undefined"&&GIFTS.some(g=>g.n===label)){ dinc("gifts"); S.set("w_gifts_"+wk,(S.get("w_gifts_"+wk,0)||0)+1); bpXp(10); } } return ok; };
+
+/* 65 · VIP tiers */
+const VIP=[{name:"Member",at:0,perk:"Daily rewards"},{name:"Bronze VIP",at:300,perk:"+5 gems on every daily check-in"},{name:"Silver VIP",at:1000,perk:"+1 free spin every day"},{name:"Gold VIP",at:3000,perk:"Double login-calendar gems and a crown on your profile"}];
+function vipTier(){ const spent=S.get("gemsSpent",0)||0; let t=VIP[0]; VIP.forEach(v=>{ if(spent>=v.at) t=v; }); if(typeof isPremium==="function"&&isPremium()&&VIP.indexOf(t)<3) t=VIP[3]; return t; }
+A.vipTier=vipTier; A.VIP=VIP;
+
+/* 64 · combo rewards on daily check-in */
+function comboMult(){ const d=(S.get("streak",{}).d)||0; return d>=14?3:d>=7?2:d>=3?1.5:1; }
+A.comboMult=comboMult;
+const _dc=dailyCheckin;
+dailyCheckin=function(){
+  const before=S.get("checkinDay","");
+  _dc.apply(this,arguments);
+  if(S.get("checkinDay","")!==before){
+    const m=comboMult(); let extra=Math.round(20*(m-1)); const v=VIP.indexOf(vipTier()); if(v>=1) extra+=5;
+    if(extra>0) setTimeout(()=>give(extra,(m>1?"x"+m+" streak combo":"VIP bonus")),900);
+  }
+};
+
+/* 51 · daily spin wheel */
+const WHEEL=[["10💎",10],["25💎",25],["5💎",5],["50💎",50],["15💎",15],["100💎",100],["20💎",20],["❤ Bond",0]];
+const WCOL=["#ff5c8a","#7c5cff","#f59e0b","#10b981","#3b82f6","#ef4444","#8b5cf6","#ec4899"];
+function freeSpins(){ return 1+(VIP.indexOf(vipTier())>=2?1:0)-(S.get("spins_"+today(),0)||0); }
+function openSpin(){
+  const body=sheet("as-spin","🎡 Daily spin",freeSpins()>0?freeSpins()+" free spin"+(freeSpins()>1?"s":"")+" left today":"Free spin used. Extra spins cost 20💎.");
+  const seg=360/WHEEL.length;
+  const grad=WHEEL.map((w,i)=>WCOL[i]+" "+(i*seg)+"deg "+((i+1)*seg)+"deg").join(",");
+  const wrap=el("div",{class:"wheel-wrap"},'<div class="wheel-ptr"></div><div class="wheel" style="background:conic-gradient('+grad+')"></div>');
+  const wh=wrap.querySelector(".wheel");
+  WHEEL.forEach((w,i)=>{ const a=(i+.5)*seg-90; const s=el("span",{style:"transform:rotate("+a+"deg) translate(28%,-50%)"}); s.textContent=w[0]; wh.appendChild(s); });
+  body.appendChild(wrap);
+  const btn=el("button",{type:"button",class:"cta",style:"display:block;margin:0 auto"},freeSpins()>0?"Spin!":"Spin · 20💎"); body.appendChild(btn);
+  let rot=S.get("wheelRot",0)||0; wh.style.transform="rotate("+rot+"deg)";
+  btn.onclick=()=>{
+    if(freeSpins()<=0 && !spendGems(20,"extra spin")) return;
+    if(freeSpins()>0) S.set("spins_"+today(),(S.get("spins_"+today(),0)||0)+1);
+    btn.disabled=true;
+    const weights=[20,14,22,6,18,2,16,10]; let r=Math.random()*weights.reduce((a,b)=>a+b,0), idx=0; for(;idx<weights.length;idx++){ r-=weights[idx]; if(r<=0) break; }
+    idx=Math.min(idx,WHEEL.length-1);
+    const target=360-((idx+.5)*seg); rot=rot-(rot%360)+360*5+target; S.set("wheelRot",rot%360);
+    wh.style.transform="rotate("+rot+"deg)";
+    setTimeout(()=>{ const w=WHEEL[idx]; if(w[1]) give(w[1],"spin"); else { const c=(S.get("chats",[])||[]).map(x=>byId(x.id)).filter(Boolean)[0]||originals()[0]; if(c){ addAff(c.id,30); toast("❤ +30 bond with "+c.short); } } bpXp(5); try{ tone(880,1320,.2,.05); }catch(_){} btn.disabled=false; openSpin(); },4200);
+  };
+  openSheet("as-spin");
+}
+A.openSpin=openSpin;
+
+/* 53 · login calendar (7-day cycle, day-7 bonus) */
+const CAL=[15,20,25,30,40,50,120];
+function openCalendar(){
+  const st=S.get("cal",{i:0,last:""}); const yday=new Date(Date.now()-864e5).toDateString(), td=new Date().toDateString();
+  if(st.last && st.last!==td && st.last!==yday) { st.i=0; }
+  if(st.i>=7) st.i=0;
+  const claimed=st.last===td; const gold=VIP.indexOf(vipTier())>=3?2:1;
+  const body=sheet("as-cal","🗓️ Login calendar","Log in every day. Day 7 pays "+CAL[6]*gold+"💎 and a rare card. Missing a day restarts the week.");
+  const g=el("div",{class:"cal"});
+  CAL.forEach((v,i)=>{ const done=i<st.i, isToday=i===st.i&&!claimed; g.appendChild(el("div",{class:(done?"done ":"")+(isToday?"today ":"")+(i===6?"big":"")},"Day "+(i+1)+"<b>"+(i===6?"🎁":"💎")+"</b>"+v*gold)); });
+  body.appendChild(g);
+  const b=el("button",{type:"button",class:"cta",style:"margin-top:.7rem"},claimed?"Come back tomorrow":"Claim day "+(st.i+1)); b.disabled=claimed;
+  b.onclick=()=>{ const s2=S.get("cal",{i:0,last:""}); if(s2.last&&s2.last!==td&&s2.last!==yday) s2.i=0; if(s2.i>=7) s2.i=0; const v=CAL[s2.i]*gold; give(v,"day "+(s2.i+1)); if(s2.i===6) setTimeout(()=>awardCard(2),800); s2.i++; s2.last=td; S.set("cal",s2); bpXp(10); openCalendar(); };
+  body.appendChild(b); openSheet("as-cal");
+}
+A.openCalendar=openCalendar;
+
+/* 54 · daily / weekly / monthly quests */
+function quests(){
+  const chattedW=S.get("w_chatted_"+wk,[])||[];
+  return {
+    Daily:[["dmsg","Send 10 messages",dget("msgs"),10,20],["dgift","Send a gift",dget("gifts"),1,15],["dreact","React to 3 messages",dget("reacts"),3,10]],
+    Weekly:[["wmsg","Send 100 messages",A.statW?A.statW("msgs"):0,100,80],["wchat","Chat with 3 different characters",chattedW.length,3,50],["wgift","Send 5 gifts",S.get("w_gifts_"+wk,0)||0,5,60]],
+    Monthly:[["mmsg","Send 400 messages",mget("msgs"),400,250],["mlvl","Reach Lv.5 with anyone",maxLvl(),5,200],["mstreak","Hit a 7-day streak",(S.get("streak",{}).best||0),7,150]]
+  };
+}
+const qKey=(type,id)=>"q_"+id+"_"+(type==="Daily"?today():type==="Weekly"?wk:mk);
+function questsReady(){ let n=0; const q=quests(); Object.keys(q).forEach(t=>q[t].forEach(x=>{ if(x[2]>=x[3]&&!S.get(qKey(t,x[0]),false)) n++; })); return n; }
+A.questsReady=questsReady;
+function openQuests(){
+  const body=sheet("as-quests","📋 Quests","Daily quests reset at midnight, weekly on Monday, monthly on the 1st.");
+  const q=quests();
+  Object.keys(q).forEach(t=>{ body.appendChild(el("div",{class:"row-title",style:"margin-top:.5rem"},t));
+    q[t].forEach(([id,label,cur,goal,prize])=>{ const k=qKey(t,id), got=S.get(k,false), done=cur>=goal;
+      const r=el("div",{class:"q-row"},'<div class="grow">'+esc(label)+'<div class="prog"><i style="width:'+Math.min(100,cur/goal*100)+'%"></i></div><small>'+Math.min(cur,goal)+' / '+goal+'</small></div>');
+      const b=el("button",{type:"button",class:done&&!got?"cta":"as-pill-btn",style:"padding:.3rem .7rem"},got?"✓":done?"Claim "+prize+"💎":prize+"💎"); b.disabled=got||!done;
+      b.onclick=()=>{ S.set(k,true); give(prize,label); bpXp(15); openQuests(); }; r.appendChild(b); body.appendChild(r); }); });
+  openSheet("as-quests");
+}
+A.openQuests=openQuests;
+const _oc4=openChat;
+openChat=function(id){ _oc4.apply(this,arguments); try{ const l=S.get("w_chatted_"+wk,[])||[]; if(!l.includes(id)){ l.push(id); S.set("w_chatted_"+wk,l); } }catch(_){} safe("bondcheck",()=>bondCheck(id)); };
+
+/* 52 · battle pass (season = calendar month) */
+const BP_TIERS=20, BP_XP=60;
+function bpXp(n){ S.set("bp_"+mk,(S.get("bp_"+mk,0)||0)+n); }
+A.bpXp=bpXp;
+function bpLevel(){ return Math.min(BP_TIERS,Math.floor((S.get("bp_"+mk,0)||0)/BP_XP)); }
+function bpReward(t,prem){ if(t%5===0) return prem?{k:"card",v:3,l:"Legendary card"}:{k:"card",v:1,l:"Rare card"}; if(t%4===0) return prem?{k:"item",v:"wp_aurora",l:"Aurora wallpaper"}:{k:"spin",v:1,l:"Free spin"}; return {k:"gems",v:prem?t*8+20:t*3+10,l:(prem?t*8+20:t*3+10)+"💎"}; }
+function claimBp(r){ if(r.k==="gems") give(r.v,"battle pass"); else if(r.k==="card") awardCard(r.v); else if(r.k==="spin"){ S.set("spins_"+today(),(S.get("spins_"+today(),0)||0)-1); toast("🎡 +1 free spin today"); } else if(r.k==="item"){ own(r.v); toast("🎨 Unlocked: "+r.l); } }
+function openPass(){
+  const lv=bpLevel(), xp=S.get("bp_"+mk,0)||0, prem=typeof isPremium==="function"&&isPremium();
+  const mon=new Date().toLocaleDateString([], {month:"long"});
+  const body=sheet("as-pass","🎟️ "+mon+" battle pass","Tier "+lv+" / "+BP_TIERS+" · earn XP by chatting, gifting, spinning and finishing quests. The Premium track unlocks with AnimeSoul Premium.");
+  body.appendChild(el("div",{class:"prog"},'<i style="width:'+(lv>=BP_TIERS?100:(xp%BP_XP)/BP_XP*100)+'%"></i>'));
+  body.appendChild(el("div",{class:"bp-row"},'<span></span><b style="font-size:.75rem;text-align:center">Free</b><b style="font-size:.75rem;text-align:center;color:#ffd36a">Premium ✦</b>'));
+  for(let t=1;t<=BP_TIERS;t++){
+    const row=el("div",{class:"bp-row"},'<span class="lv">'+t+'</span>');
+    [false,true].forEach(p=>{ const r=bpReward(t,p), k="bpc_"+mk+"_"+t+(p?"p":"f"), got=S.get(k,false), reach=lv>=t, can=reach&&!got&&(!p||prem);
+      const c=el("button",{type:"button",class:"bp-cell"+(p?" prem":"")+(got?" claimed":can?" ready":(!reach||(p&&!prem))?" lock":"")},(got?"✓ ":(p&&!prem?"🔒 ":""))+esc(r.l));
+      c.onclick=()=>{ if(p&&!prem){ closeSheet("as-pass"); try{ openPaySheet("premium"); }catch(_){ toast("Premium is coming soon"); } return; } if(!can) return; S.set(k,true); claimBp(r); openPass(); };
+      row.appendChild(c); });
+    body.appendChild(row);
+  }
+  openSheet("as-pass");
+}
+A.openPass=openPass;
+
+/* 55 · gem shop items (wallpapers, bubble styles, chat effects) */
+const ITEMS=[
+  {id:"wp_sakura",k:"wallpaper",n:"Sakura dusk",p:60,css:"linear-gradient(160deg,#ffb7c5 0%,#c06c84 45%,#2a1638 100%)"},
+  {id:"wp_aurora",k:"wallpaper",n:"Aurora",p:90,css:"linear-gradient(160deg,#0f2027,#1c6e5a 40%,#7c5cff 75%,#0b0b1a)"},
+  {id:"wp_neon",k:"wallpaper",n:"Neon city",p:80,css:"linear-gradient(170deg,#0b0221 0%,#3a0ca3 40%,#f72585 80%,#0b0221)"},
+  {id:"wp_ocean",k:"wallpaper",n:"Deep ocean",p:70,css:"radial-gradient(circle at 30% 20%,#2dd4bf55,transparent 40%),linear-gradient(180deg,#023e8a,#03045e 60%,#000814)"},
+  {id:"wp_gold",k:"wallpaper",n:"Golden hour",p:100,css:"linear-gradient(165deg,#ffd166,#ef476f 55%,#3d0c3a)"},
+  {id:"bs_glass",k:"bubble",n:"Frosted glass",p:40},
+  {id:"bs_comic",k:"bubble",n:"Comic panel",p:50},
+  {id:"bs_neon",k:"bubble",n:"Neon outline",p:60},
+  {id:"bs_paper",k:"bubble",n:"Letter paper",p:45},
+  {id:"fx_hearts",k:"effect",n:"Floating hearts",p:70},
+  {id:"fx_sparkle",k:"effect",n:"Sparkles",p:60},
+  {id:"fx_petals",k:"effect",n:"Sakura petals",p:80}
+];
+A.ITEMS=ITEMS;
+function owned(){ return S.get("owned",[])||[]; }
+function own(id){ const o=owned(); if(!o.includes(id)){ o.push(id); S.set("owned",o); } }
+A.owned=owned; A.own=own;
+function openGemShop(){
+  const body=sheet("as-gemshop","🛍️ Gem shop","Spend gems on wallpapers, bubble styles and chat effects. You can switch them in Me ▸ Settings ▸ Chat look.");
+  body.appendChild(el("div",{class:"gem-pill",style:"margin-bottom:.6rem"},"💎 "+gems()));
+  [["wallpaper","Wallpapers"],["bubble","Bubble styles"],["effect","Chat effects"]].forEach(([k,t])=>{ body.appendChild(el("div",{class:"row-title",style:"margin-top:.4rem"},t)); const g=el("div",{class:"shop-grid"});
+    ITEMS.filter(i=>i.k===k).forEach(it=>{ const has=owned().includes(it.id), on=S.get("use_"+k,"")===it.id;
+      const sw=k==="wallpaper"?'<div class="sw" style="background:'+it.css+'"></div>':'<div class="sw">'+({bs_glass:"🫧",bs_comic:"💥",bs_neon:"🔆",bs_paper:"📜",fx_hearts:"💕",fx_sparkle:"✨",fx_petals:"🌸"}[it.id]||"🎁")+'</div>';
+      const b=el("button",{type:"button",class:"shop-item"+(has?" own":"")+(on?" on":"")},sw+'<div class="t"><b>'+esc(it.n)+'</b><small>'+(on?"In use":has?"Owned · tap to use":it.p+"💎")+'</small></div>');
+      b.onclick=()=>{ if(!has){ if(!spendGems(it.p,it.n)) return; own(it.id); toast("Bought "+it.n); bpXp(10); } S.set("use_"+k,on?"":it.id); A.applyLook&&A.applyLook(); openGemShop(); };
+      g.appendChild(b); }); body.appendChild(g); });
+  openSheet("as-gemshop");
+}
+A.openGemShop=openGemShop;
+
+/* look application (wallpaper / bubble style / effect) — pickers come in batch 5 */
+A.css(`
+#chat.has-wp .chat-bg{background:var(--wp)!important}#chat.has-wp .chat-bg img{opacity:.28;mix-blend-mode:luminosity}
+#msgs.bs-glass .bubble{background:rgba(255,255,255,.12)!important;backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.28)!important;color:#fff}
+#msgs.bs-comic .bubble{background:#fff!important;color:#111!important;border:3px solid #111!important;border-radius:.4rem!important;box-shadow:4px 4px 0 #111!important;font-weight:600}
+#msgs.bs-comic .bubble *{color:#111}
+#msgs.bs-neon .bubble{background:rgba(0,0,0,.55)!important;border:1.5px solid var(--accent)!important;box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent),inset 0 0 8px color-mix(in srgb,var(--accent) 30%,transparent)!important}
+#msgs.bs-paper .bubble{background:#fdf6e3!important;color:#3b2f1e!important;border:1px solid #e6d8b5!important;font-family:Georgia,serif}
+#msgs.bs-paper .bubble *{color:#3b2f1e}
+.fx-p{position:absolute;bottom:4.5rem;pointer-events:none;z-index:20;animation:fxup 2.4s ease-out forwards;font-size:1.2rem}
+@keyframes fxup{to{transform:translate(var(--dx),-55vh) rotate(var(--r));opacity:0}}
+`);
+function applyLook(){
+  const chat=document.getElementById("chat"), m=document.getElementById("msgs"); if(!chat||!m) return;
+  const cid=current&&!groupMembers?current.id:"";
+  const wp=(cid&&S.get("wpc_"+cid,""))||S.get("use_wallpaper","");
+  const it=ITEMS.find(i=>i.id===wp)||(A.FREE_WP||[]).find(i=>i.id===wp);
+  if(it&&it.css){ chat.classList.add("has-wp"); chat.style.setProperty("--wp",it.css); } else { chat.classList.remove("has-wp"); chat.style.removeProperty("--wp"); }
+  ["bs-glass","bs-comic","bs-neon","bs-paper","bs-round","bs-square","bs-minimal"].forEach(c=>m.classList.remove(c));
+  const bs=S.get("use_bubble",""); if(bs) m.classList.add(bs.replace("_","-"));
+}
+A.applyLook=applyLook;
+function fxBurst(){
+  const fx=S.get("use_effect",""); if(!fx) return; const chat=document.getElementById("chat"); if(!chat) return;
+  const e={fx_hearts:["💕","💗","💖"],fx_sparkle:["✨","⭐","💫"],fx_petals:["🌸","🌸","💮"]}[fx]; if(!e) return;
+  for(let i=0;i<7;i++){ const p=el("span",{class:"fx-p",style:"left:"+(55+Math.random()*35)+"%;--dx:"+Math.round(Math.random()*120-60)+"px;--r:"+Math.round(Math.random()*360)+"deg;animation-delay:"+(i*.08)+"s"}); p.textContent=e[i%3]; chat.appendChild(p); setTimeout(()=>p.remove(),2800); }
+}
+A.fxBurst=fxBurst;
+document.addEventListener("submit",e=>{ if(e.target&&e.target.id==="composer") setTimeout(fxBurst,30); },true);
+const _oc4b=openChat;
+openChat=function(){ _oc4b.apply(this,arguments); safe("look",applyLook); };
+
+/* 56 · rare animated collectible cards (replaces the plain card draw) */
+const RAR=[["Common",0,60],["Rare",1,28],["Epic",2,10],["Legendary",3,2]];
+function rollRarity(min){ let r=Math.random()*100, x=0; for(const q of RAR){ x+=q[2]; if(r<=x) return Math.max(min||0,q[1]); } return Math.max(min||0,0); }
+function cards(){ const c=S.get("cards2",[]); return Array.isArray(c)?c:[]; }
+function awardCard(minR,cid){
+  const pool=originals().length?originals():chars().slice(0,100);
+  const c=cid?byId(cid):pool[Math.floor(Math.random()*pool.length)]; if(!c) return null;
+  const r=rollRarity(minR||0); const list=cards(); list.push({id:c.id,r,at:Date.now()}); S.set("cards2",list.slice(-200));
+  toast("🃏 "+RAR[r][0]+" card · "+c.short); bpXp(5); try{ checkAch(); }catch(_){}
+  return {c,r};
+}
+A.awardCard=awardCard; A.cards=cards; A.RAR=RAR;
+function cardHtml(c,r,dup){ return '<div class="ccard r'+r+'">'+pic(c)+'<span class="rar">'+RAR[r][0].toUpperCase()+'</span>'+(dup>1?'<span class="dup">x'+dup+'</span>':"")+'<div class="nm">'+esc(c.short)+'</div></div>'; }
+A.cardHtml=cardHtml;
+function openAlbum(){
+  const list=cards(); const groups={}; list.forEach(x=>{ const k=x.id+"|"+x.r; groups[k]=(groups[k]||0)+1; });
+  const body=sheet("as-album","🃏 Card album",list.length+" cards · Rare, Epic and Legendary cards shimmer.");
+  const row=el("div",{class:"as-row2",style:"margin-bottom:.6rem"});
+  const draw=el("button",{type:"button",class:"cta"},"Draw a card · 10💎"); draw.onclick=()=>{ if(!spendGems(10,"card draw")) return; awardCard(0); openAlbum(); };
+  const trade=el("button",{type:"button",class:"as-pill-btn"},"🔁 Trade"); trade.onclick=()=>openTrade();
+  row.appendChild(draw); row.appendChild(trade); body.appendChild(row);
+  const g=el("div",{class:"card-album"});
+  Object.keys(groups).sort((a,b)=>Number(b.split("|")[1])-Number(a.split("|")[1])).forEach(k=>{ const [id,r]=k.split("|"); const c=byId(id); if(c) g.insertAdjacentHTML("beforeend",cardHtml(c,Number(r),groups[k])); });
+  if(!list.length) body.appendChild(el("p",{class:"as-note"},"No cards yet. Draw one, claim day 7 on the calendar, or level up the battle pass."));
+  body.appendChild(g); openSheet("as-album");
+}
+A.openAlbum=openAlbum;
+safe("drawcard",()=>{ const b=document.getElementById("draw-card"); if(!b) return; b.onclick=()=>{ if(!spendGems(10,"card draw")) return; const res=awardCard(0); if(res){ const out=document.getElementById("card-result"); if(out) out.innerHTML='<div style="width:120px;margin:.4rem auto">'+cardHtml(res.c,res.r,1)+'</div>'; const col=S.get("collection",[]); col.push({who:res.c.short,text:RAR[res.r][0]+" card",at:Date.now()}); S.set("collection",col.slice(-60)); addAff(res.c.id,3); } }; });
+
+/* 57 · card trading (with sample friends) */
+function openTrade(){
+  const list=cards();
+  const body=sheet("as-trade","🔁 Card trading","Offer one of your cards. A friend proposes a fair swap of the same rarity or better. Friends are samples until online accounts arrive.");
+  if(!list.length){ body.appendChild(el("p",{class:"as-note"},"You need at least one card to trade.")); openSheet("as-trade"); return; }
+  const g=el("div",{class:"card-album"});
+  list.slice().reverse().slice(0,30).forEach((x,ri)=>{ const c=byId(x.id); if(!c) return; const w=el("div",{style:"cursor:pointer"}); w.innerHTML=cardHtml(c,x.r,1); w.onclick=()=>{
+    const idx=list.length-1-ri; const fr=A.FRIENDS?A.FRIENDS[Math.floor(Math.random()*A.FRIENDS.length)]:["Kemi","🦋"];
+    const pool=originals().filter(o=>o.id!==c.id); const offer=pool[Math.floor(Math.random()*pool.length)]; const r=Math.min(3,x.r+(Math.random()<.25?1:0));
+    const b2=sheet("as-trade","🔁 Trade offer",fr[1]+" "+fr[0]+" wants your "+RAR[x.r][0]+" "+c.short+".");
+    const pair=el("div",{class:"card-album"}); pair.innerHTML=cardHtml(c,x.r,1)+'<div style="display:grid;place-items:center;font-size:1.6rem">⇄</div>'+cardHtml(offer,r,1); b2.appendChild(pair);
+    const acts=el("div",{class:"as-row2",style:"margin-top:.7rem"}); const ok=el("button",{type:"button",class:"cta"},"Accept trade"); const no=el("button",{type:"button",class:"as-pill-btn"},"Decline");
+    ok.onclick=()=>{ const l=cards(); l.splice(idx,1); l.push({id:offer.id,r,at:Date.now(),from:fr[0]}); S.set("cards2",l); S.set("trades",(S.get("trades",0)||0)+1); toast("Traded! You got "+offer.short); openAlbum(); };
+    no.onclick=()=>openTrade(); acts.appendChild(ok); acts.appendChild(no); b2.appendChild(acts);
+  }; g.appendChild(w); });
+  body.appendChild(g); openSheet("as-trade");
+}
+A.openTrade=openTrade;
+
+/* 58 · profile badge showcase */
+function openShowcase(){
+  const got=S.get("ach",{})||{}; let sel=S.get("showcase",[])||[];
+  const body=sheet("as-showcase","🏅 Badge showcase","Pick up to 3 badges to show on your public profile.");
+  const g=el("div",{class:"as-chips"});
+  (typeof BADGES!=="undefined"?BADGES:[]).forEach(([id,e,name])=>{ const has=!!got[id]; const b=el("button",{type:"button",class:"as-chip"+(sel.includes(id)?" on":""),style:has?"":"opacity:.4"},e+" "+esc(name)); b.onclick=()=>{ if(!has) return toast("Earn this badge first"); sel=sel.includes(id)?sel.filter(x=>x!==id):sel.concat(id).slice(-3); S.set("showcase",sel); openShowcase(); }; g.appendChild(b); });
+  body.appendChild(g); openSheet("as-showcase");
+}
+A.openShowcase=openShowcase;
+
+/* 59 · seasonal leaderboard */
+function openSeasonBoard(){
+  const mine=S.get("bp_"+mk,0)||0; const r=seeded("season"+mk);
+  const names=["Kemi","Haru","Zara","Leo","Ines","Obi","Yuki","Dami","Sora","Nneka","Aiden","Mei","Tunde","Lia"];
+  const day=new Date().getDate();
+  const rows=names.map(n=>({n,v:Math.round((r()*90+20)*day)})).concat([{n:A.me().name+" (you)",v:mine,me:true}]).sort((a,b)=>b.v-a.v);
+  const body=sheet("as-season","🏆 Season leaderboard","Season points this month (battle-pass XP). Other players are samples.");
+  rows.forEach((x,i)=>body.appendChild(el("div",{class:"lb-row"+(x.me?" me":"")},'<b class="n">'+(i<3?["🥇","🥈","🥉"][i]:i+1)+'</b><div style="flex:1">'+esc(x.n)+'</div><span>'+fmtN(x.v)+' pts</span>')));
+  openSheet("as-season");
+}
+A.openSeasonBoard=openSeasonBoard;
+
+/* 60 · bond-level milestones per character */
+const MILESTONES=[[2,"gems",25,"25💎"],[3,"card",1,"Rare card"],[5,"gems",80,"80💎"],[8,"card",2,"Epic card"],[10,"card",3,"Legendary card + title"]];
+function bondCheck(id){ const lv=aff(id).lvl; const ready=MILESTONES.filter(m=>lv>=m[0]&&!S.get("ms_"+id+"_"+m[0],false)); if(ready.length){ const c=byId(id); setTimeout(()=>toast("💞 Bond reward ready with "+(c?c.short:"them")+" (More ▸ Bond rewards)"),2500); } }
+function openBond(c){
+  c=c||current; if(!c) return; const lv=aff(c.id).lvl;
+  const body=sheet("as-bond","💞 Bond rewards · "+c.short,"You're Lv."+lv+" "+lvlTitle(lv)+". Reach each level to claim its reward.");
+  MILESTONES.forEach(([L,k,v,label])=>{ const got=S.get("ms_"+c.id+"_"+L,false), can=lv>=L&&!got;
+    const r=el("div",{class:"q-row"},'<div class="grow"><b>Lv.'+L+' · '+esc(lvlTitle(L))+'</b><br><small>'+esc(label)+'</small></div>');
+    const b=el("button",{type:"button",class:can?"cta":"as-pill-btn",style:"padding:.3rem .7rem"},got?"✓":can?"Claim":"🔒"); b.disabled=!can;
+    b.onclick=()=>{ S.set("ms_"+c.id+"_"+L,true); if(k==="gems") give(v,"bond Lv."+L); else awardCard(v,c.id); openBond(c); };
+    r.appendChild(b); body.appendChild(r); });
+  openSheet("as-bond");
+}
+A.openBond=openBond;
+A.more("💞","Bond rewards","Level milestones",()=>openBond(current));
+
+/* 61 + 62 · more gifts, and characters react to each gift */
+const NEWGIFTS=[{e:"🍰",n:"Cake",p:14},{e:"🎧",n:"Headphones",p:30},{e:"🌙",n:"Moon charm",p:22},{e:"🧸",n:"Plush",p:16},{e:"📚",n:"Book",p:13},{e:"🍵",n:"Matcha",p:9},{e:"💐",n:"Bouquet",p:20},{e:"💍",n:"Promise ring",p:60}];
+safe("gifts",()=>{ NEWGIFTS.forEach(g=>{ if(!GIFTS.some(x=>x.n===g.n)) GIFTS.push(g); }); });
+const LOVES={Book:/book|library|scholar|archiv|precise|nerd|professor|star/i,Headphones:/dj|music|idol|song|arcade|stage/i,Matcha:/tea|calm|gentle|herb/i,Blade:/duel|fight|blade|warrior|ranger|boxing|battle/i,Ramen:/hotblooded|cheerful|arcade|boxing/i,"Moon charm":/night|moon|mystery|star|smuggl/i,Plush:/gentle|shy|sunny|cat/i,Bouquet:/romantic|flirty|herb|garden|flower/i,Cake:/sunny|cheerful|idol|class clown/i,Star:/star|observ|sky|space|orbital/i};
+const _gl=giftLine;
+giftLine=function(c,g){
+  const hay=((c.tags||[]).join(" ")+" "+(c.blurb||"")+" "+(c.archetype||"")+" "+(c.series||""));
+  const rx=LOVES[g.n]; const loved=rx&&rx.test(hay);
+  const big=g.p>=40;
+  let line;
+  if(loved){ line=pick(["[gasping] *holds the "+g.n.toLowerCase()+" close* How did you know? This is exactly my thing.","[soft, stunned] A "+g.n.toLowerCase()+"… for me? You've been paying attention.","[delighted] *eyes go wide* Okay, you win. Best gift. I'm keeping it forever."]); setTimeout(()=>{ if(current&&current.id===c.id){ addAff(c.id,10); toast("💖 "+c.short+" loved it! +10 bond"); } },600); }
+  else if(big){ line=pick(["[flustered] *turns it over in their hands* This is too much… but I'm not giving it back.","[quietly] You didn't have to. I'm really glad you did."]); }
+  else line=_gl.apply(this,arguments);
+  S.set("giftlog_"+c.id,(S.get("giftlog_"+c.id,[])||[]).concat(g.n).slice(-20));
+  return line;
+};
+
+/* 63 · treasure chest after every 25 messages */
+const CHEST_AT=25;
+function openChest(){
+  const n=S.get("chestCount",0)||0, ready=n>=CHEST_AT;
+  const body=sheet("as-chest","🧰 Treasure chest",ready?"Your chest is ready. Tap it to open!":"A chest unlocks every "+CHEST_AT+" messages. "+(CHEST_AT-n)+" to go.");
+  body.appendChild(el("div",{class:"prog"},'<i style="width:'+Math.min(100,n/CHEST_AT*100)+'%"></i>'));
+  const ch=el("div",{class:"chest",role:"button","aria-label":"Open chest"},ready?"🧰":"🔒"); body.appendChild(ch);
+  ch.onclick=()=>{ if(!ready) return toast("Keep chatting to unlock it"); ch.classList.add("shake"); setTimeout(()=>{ S.set("chestCount",n-CHEST_AT); const roll=Math.random(); if(roll<.55) give(30+Math.floor(Math.random()*50),"chest"); else if(roll<.85) awardCard(1); else { const locked=ITEMS.filter(i=>!owned().includes(i.id)); if(locked.length){ const it=locked[Math.floor(Math.random()*locked.length)]; own(it.id); toast("🎨 Chest: "+it.n+" unlocked"); } else give(100,"chest"); } bpXp(10); openChest(); },1500); };
+  openSheet("as-chest");
+}
+A.openChest=openChest;
+
+/* Rewards hub (Me tab + top bar) */
+function openRewards(){
+  const body=sheet("as-rewards","🎁 Rewards",vipTier().name+" · streak combo x"+comboMult()+" · 💎 "+gems());
+  const g=el("div",{class:"rw-grid"});
+  const items=[["🎡","Spin",openSpin,freeSpins()>0],["🗓️","Calendar",openCalendar,S.get("cal",{}).last!==new Date().toDateString()],["📋","Quests",openQuests,questsReady()>0],["🎟️","Battle pass",openPass,false],["🛍️","Gem shop",openGemShop,false],["🃏","Cards",openAlbum,false],["🔁","Trade",openTrade,false],["🧰","Chest",openChest,(S.get("chestCount",0)||0)>=CHEST_AT],["🏅","Showcase",openShowcase,false],["🏆","Season",openSeasonBoard,false],["👑","VIP",openVip,false],["💞","Bonds",()=>{ const c=(S.get("chats",[])||[]).map(x=>byId(x.id)).filter(Boolean)[0]; if(c) openBond(c); else toast("Chat with someone first"); },false]];
+  items.forEach(([i,t,f,dot])=>{ const b=el("button",{type:"button"},"<i>"+i+"</i>"+t+(dot?'<span class="dot"></span>':"")); b.onclick=f; g.appendChild(b); });
+  body.appendChild(g); openSheet("as-rewards");
+}
+A.openRewards=openRewards;
+function openVip(){
+  const t=vipTier(), spent=S.get("gemsSpent",0)||0;
+  const body=sheet("as-vip","👑 VIP tiers","You're "+t.name+". Tiers rise with gems spent ("+spent+" so far). Premium members are Gold automatically.");
+  VIP.forEach(v=>body.appendChild(el("div",{class:"q-row"},'<div class="grow"><b>'+(v===t?"➤ ":"")+esc(v.name)+'</b><br><small>'+esc(v.perk)+'</small></div><small>'+(v.at?v.at+"💎 spent":"Everyone")+'</small>')));
+  openSheet("as-vip");
+}
+A.openVip=openVip;
+safe("rewardsEntry",()=>{
+  const top=document.getElementById("gems-top");
+  if(top){ const b=el("button",{type:"button",class:"icon-btn",id:"rewards-top","aria-label":"Rewards",title:"Rewards"},"🎁"); top.parentNode.insertBefore(b,top); b.onclick=openRewards; }
+  const wallet=document.querySelector("#checkin-btn"); const card=wallet&&wallet.closest(".wallet");
+  if(card){ const box=el("div",{class:"pay-actions",style:"margin-top:.5rem"}); const b=el("button",{type:"button",class:"cta"},"🎁 Rewards"); b.onclick=openRewards; const s2=el("button",{type:"button",class:"cta"},"🛍️ Gem shop"); s2.onclick=openGemShop; box.appendChild(b); box.appendChild(s2); card.appendChild(box); }
+});
+
+A.whatsNew([
+  "🎡 Daily spin wheel",
+  "🎟️ Monthly battle pass with free and Premium tracks",
+  "🗓️ Login calendar with a big day-7 bonus",
+  "📋 Daily, weekly and monthly quests",
+  "🛍️ Gem shop: wallpapers, bubble styles and chat effects",
+  "🃏 Rare, Epic and Legendary animated cards",
+  "🔁 Card trading",
+  "🏅 Badge showcase for your profile",
+  "🏆 Monthly season leaderboard",
+  "💞 Bond-level rewards with every character",
+  "🎁 8 new gifts, and characters react to each one (some they love!)",
+  "🧰 A treasure chest every 25 messages",
+  "🔥 Streak combos multiply your daily check-in",
+  "👑 VIP tiers with perks"
+],"b4");
+})();
