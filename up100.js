@@ -1898,7 +1898,7 @@ safe("sw",()=>{ if(!("serviceWorker" in navigator)||location.protocol==="file:")
 async function saveOffline(){
   if(!("caches" in window)) return toast("Offline saving isn't supported here");
   const ids=[...new Set([].concat((S.get("chats",[])||[]).map(x=>x.id),S.get("favorites",[])||[]))].map(byId).filter(Boolean);
-  const urls=["./","index.html","characters.json","stories.json","places.json","manifest.json","icon-192.png"].concat(Array.from(document.scripts).map(s=>s.src).filter(s=>s&&s.startsWith(location.origin))).concat(ids.map(c=>portraitFor(c)).filter(u=>u&&!u.startsWith("data:")));
+  const urls=["./","index.html"].concat(typeof AS_CATALOG!=="undefined"?["catalog/core.json?v="+AS_CATALOG_V].concat(Array.from({length:AS_CATALOG.parts||0},(_,i)=>"catalog/rest-"+(i+1)+".json?v="+AS_CATALOG_V)):["characters.json"]).concat(["stories.json","places.json","manifest.json","icon-192.png"]).concat(Array.from(document.scripts).map(s=>s.src).filter(s=>s&&s.startsWith(location.origin))).concat(ids.map(c=>portraitFor(c)).filter(u=>u&&!u.startsWith("data:")));
   toast("Saving "+urls.length+" files for offline…");
   try{ const keys=await caches.keys(); const c=await caches.open(keys.find(k=>k.startsWith("animesoul-"))||"animesoul-offline"); let ok=0; for(const u of urls){ try{ await c.add(new Request(u,{cache:"reload"})); ok++; }catch(_){} } S.set("offlineAt",new Date().toLocaleString()); toast("Saved "+ok+" files · chats work offline"); paintSettings2(); }catch(e){ toast("Couldn't save for offline"); }
 }
