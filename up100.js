@@ -529,3 +529,372 @@ W.AS100.whatsNew([
 ],"b1");
 
 })();
+
+/* =====================================================================
+   BATCH 2 · Characters (items 21–35)
+   ===================================================================== */
+(function(){
+"use strict";
+const A=window.AS100; if(!A) return;
+const {el,safe,hash,seeded,fmtN,chars,originals,sheet,charItem}=A;
+const S={get:(k,d)=>store.get(k,d),set:(k,v)=>store.set(k,v)};
+A.css(`
+.prof-stats{display:flex;gap:.45rem;flex-wrap:wrap;margin:.2rem 0 .7rem}
+.prof-stats span,.prof-stats button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;border-radius:999px;padding:.32rem .65rem;font-size:.75rem;cursor:pointer;font:inherit;font-size:.75rem}
+.prof-stats button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 25%,transparent)}
+.prof-acts{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem;margin:.4rem 0 .8rem}
+.prof-acts button{border:1px solid var(--line);background:var(--card);color:#fff;border-radius:.9rem;padding:.6rem;font:inherit;font-size:.8rem;cursor:pointer;text-align:left}
+.prof-acts button small{display:block;color:var(--muted);font-size:.66rem}
+.lore{border:1px solid var(--line);border-radius:1rem;padding:.75rem;margin-bottom:.5rem;background:rgba(255,255,255,.03)}
+.lore h4{margin:0 0 .3rem;font-size:.86rem}.lore p{margin:0;color:#ddd;font-size:.84rem;line-height:1.5}
+.lore.locked p{filter:blur(5px);user-select:none}.lore.locked h4::after{content:" 🔒";}
+.art-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.art-grid figure{margin:0;position:relative;border-radius:.8rem;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/4;background:#111}
+.art-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.art-grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:.25rem .35rem;font-size:.6rem;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.art-grid figure button{position:absolute;top:.25rem;right:.25rem;border:0;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:.62rem;padding:.1rem .35rem;cursor:pointer}
+.f-sketch{filter:grayscale(1) contrast(1.6) brightness(1.1)}.f-pop{filter:saturate(2.2) contrast(1.25) hue-rotate(-12deg)}.f-dream{filter:hue-rotate(40deg) saturate(1.3) blur(.4px) brightness(1.08)}.f-noir{filter:grayscale(1) contrast(1.25) brightness(.85)}.f-sepia{filter:sepia(.85) contrast(1.05)}.f-neon{filter:hue-rotate(200deg) saturate(1.8) contrast(1.2)}
+.pet-chip{display:none;align-items:center;gap:.3rem;border:1px solid var(--line);background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:.18rem .55rem;font-size:.72rem;cursor:pointer;margin:.15rem auto 0;backdrop-filter:blur(8px)}
+.pet-chip.on{display:inline-flex}.pet-chip.bounce{animation:petb .5s ease}
+@keyframes petb{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px) scale(1.08)}}
+#lvlup{position:absolute;inset:0;z-index:60;display:none;place-items:center;pointer-events:none}
+#lvlup.on{display:grid}
+#lvlup .card{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 80%,#000),var(--accent2));padding:1.2rem 1.8rem;border-radius:1.4rem;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:lvlpop 1.9s ease forwards}
+#lvlup .card b{display:block;font-size:2rem;letter-spacing:-.02em}#lvlup .card small{font-size:.85rem;opacity:.9}
+#lvlup i{position:absolute;top:45%;left:50%;width:9px;height:14px;border-radius:2px;animation:conf 1.6s ease-out forwards}
+@keyframes lvlpop{0%{transform:scale(.4);opacity:0}15%{transform:scale(1.08);opacity:1}25%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.96)}}
+@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.duet-stage{display:flex;flex-direction:column;gap:.45rem;max-height:46vh;overflow:auto;padding:.2rem}
+.duet-line{display:flex;gap:.45rem;align-items:flex-end;animation:pop .3s ease}
+.duet-line img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+.duet-line .bb{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:1rem;padding:.45rem .7rem;font-size:.84rem;max-width:80%}
+.duet-line.r{flex-direction:row-reverse}.duet-line.r .bb{background:color-mix(in srgb,var(--accent) 30%,rgba(0,0,0,.3))}
+.snowfx{position:absolute;inset:0;pointer-events:none;z-index:1;background-image:radial-gradient(2px 2px at 20% 30%,#fff9,transparent),radial-gradient(2px 2px at 70% 10%,#fff8,transparent),radial-gradient(1.5px 1.5px at 40% 60%,#fff9,transparent),radial-gradient(2px 2px at 85% 75%,#fff7,transparent),radial-gradient(1.5px 1.5px at 10% 85%,#fff8,transparent);background-size:220px 220px;animation:snow 9s linear infinite}
+@keyframes snow{from{background-position:0 0}to{background-position:40px 220px}}
+.gen-prev{display:flex;gap:.6rem;align-items:center;margin:.5rem 0}
+.gen-prev img{width:84px;height:112px;object-fit:cover;border-radius:.8rem;border:1px solid var(--line);background:#111}
+.pack-head{display:flex;justify-content:space-between;align-items:baseline;margin:.6rem 0 .45rem}
+.pack-head b{font-size:1rem}.pack-head small{color:var(--muted);font-size:.72rem}
+.cm-tile .cnt{position:absolute;top:.4rem;left:.4rem;z-index:3;font-size:.6rem;background:rgba(0,0,0,.6);border-radius:999px;padding:.1rem .4rem}
+`);
+
+/* ---- 23 · like & follow counts ---- */
+function baseCounts(c){ const r=seeded(c.id+"counts"); const pop=c.original?3:1; return {likes:Math.round((800+r()*24000)*pop),followers:Math.round((200+r()*9000)*pop),chats:Math.round((1000+r()*90000)*pop)}; }
+function counts(c){ const b=baseCounts(c); const liked=(S.get("liked",[])||[]).includes(c.id), fol=(S.get("following",[])||[]).includes(c.id);
+  if(String(c.id).startsWith("c_")){ const pub=S.get("pubStats_"+c.id,{likes:0,followers:0}); return {likes:pub.likes+(liked?1:0),followers:pub.followers+(fol?1:0),chats:A.chatsWith?A.chatsWith(c.id):0,liked,fol}; }
+  return {likes:b.likes+(liked?1:0),followers:b.followers+(fol?1:0),chats:b.chats,liked,fol}; }
+A.counts=counts;
+
+/* ---- 24 · creators (sample community creators + you) ---- */
+const CREATORS=[
+  {id:"mika",name:"Mika Hoshino",av:"🌸",bio:"Soft slice-of-life souls. Tea, rain, rooftops."},
+  {id:"ren",name:"Ren Okafor",av:"⚔️",bio:"Rivals, duels and found family."},
+  {id:"lumi",name:"Lumi Vance",av:"🌙",bio:"Night-city mysteries and quiet villains."},
+  {id:"tayo",name:"Tayo Adeyemi",av:"🎧",bio:"Idols, DJs and stage-fright pep talks."},
+  {id:"aria",name:"Aria Solberg",av:"🐉",bio:"Dragons, druids and very old magic."},
+  {id:"kenji",name:"Kenji Park",av:"🚀",bio:"Space stations and lonely pilots."}
+];
+A.CREATORS=CREATORS;
+function me(){ const u=(typeof authUser==="function"&&authUser())||{}; return {id:"me",name:S.get("pubName","")||u.name||"You",av:S.get("pubAv","✨"),bio:S.get("pubBio","")||"Your public AnimeSoul profile."}; }
+A.me=me;
+function creatorOf(c){
+  if(!c) return null;
+  if(String(c.id).startsWith("c_")) return me();
+  if(c.original && !String(c.id).startsWith("gen_")) return {id:"studio",name:"AnimeSoul Studio",av:"💠",bio:"Official original characters."};
+  return CREATORS[hash(c.id)%CREATORS.length];
+}
+A.creatorOf=creatorOf;
+function creatorChars(cr){
+  if(cr.id==="me") return (S.get("custom",[])||[]).map(x=>byId(x.id)).filter(Boolean);
+  if(cr.id==="studio") return chars().filter(c=>c.original&&!String(c.id).startsWith("c_"));
+  return communityChars().filter(c=>creatorOf(c).id===cr.id);
+}
+A.creatorChars=creatorChars;
+let _comm=null;
+function communityChars(){
+  if(_comm&&_comm.length) return _comm;
+  const pool=chars().filter(c=>String(c.id).startsWith("gen_"));
+  const r=seeded("community"+A.weekKey()); const out=[];
+  for(let i=0;i<Math.min(36,pool.length);i++){ out.push(pool[Math.floor(r()*pool.length)]); }
+  _comm=[...new Set(out)];
+  return _comm;
+}
+A.communityChars=communityChars;
+function openCreator(cr){
+  const list=creatorChars(cr), fk="fcreator_"+cr.id, fol=!!S.get(fk,false);
+  const r=seeded(cr.id+"fans"); const fans=cr.id==="me"?(S.get("myFans",0)||0):Math.round(1500+r()*40000)+(fol?1:0);
+  const body=sheet("as-creator",cr.av+" "+cr.name,cr.bio);
+  const top=el("div",{class:"prof-stats"},'<span>👥 '+fmtN(fans)+' followers</span><span>🎭 '+list.length+' characters</span>'+(cr.id!=="me"&&cr.id!=="studio"?'<span class="as-sample">sample creator</span>':""));
+  if(cr.id!=="me"){ const f=el("button",{type:"button",class:fol?"on":""},fol?"✓ Following":"＋ Follow"); f.onclick=()=>{ S.set(fk,!fol); openCreator(cr); }; top.appendChild(f); }
+  body.appendChild(top);
+  if(cr.id==="me"){ const ed=el("button",{type:"button",class:"as-pill-btn"},"Edit public profile"); ed.onclick=()=>{ closeSheet("as-creator"); A.openPublicProfile&&A.openPublicProfile(); }; body.appendChild(ed); }
+  const box=el("div",{class:"as-list",style:"margin-top:.6rem"});
+  if(!list.length) box.innerHTML='<p class="as-note">No characters yet. Make one on the Create tab.</p>';
+  list.slice(0,40).forEach(c=>{ const k=counts(c); box.appendChild(charItem(c,"♥ "+fmtN(k.likes)+" · 👥 "+fmtN(k.followers))); });
+  body.appendChild(box); openSheet("as-creator");
+}
+A.openCreator=openCreator;
+
+/* ---- 25 + 27 · backstory pages with unlockable secret lore ---- */
+function loreFor(c){
+  const r=seeded(c.id+"lore"), n=c.short, place=c.series||"their world";
+  const fears=["being forgotten","deep water","silence after an argument","losing control","crowds that go quiet","their own reflection"];
+  const wants=["a home that stays put","one person who sees all of them","to finish what their mentor started","to be brave without being alone","a quiet morning with no alarms"];
+  const secrets=["They keep a box of letters they never sent. One has your name on it.","They once ran away from "+place+" and came back the same night, ashamed and relieved.","Their lucky charm is broken. They never fixed it because it broke saving someone.","They practise conversations in the mirror before important days, including days with you.","They know a song their mother wrote. They've never sung it for anyone.","They're scared of the dark, but they'll never admit it unless you stay."];
+  const pickf=a=>a[Math.floor(r()*a.length)];
+  const sec=[...secrets].sort(()=>r()-.5);
+  return [
+    {h:"Origins",p:prolog(c),lvl:0},
+    {h:"Who they are",p:n+" is "+(c.blurb||"hard to read at first")+" People in "+place+" call them "+((c.tags||[]).slice(0,3).join(", ")||"a mystery")+".",lvl:0},
+    {h:"What they want",p:n+" wants "+pickf(wants)+". They'd never say it first.",lvl:0},
+    {h:"What they fear",p:"Quietly, "+n+" is afraid of "+pickf(fears)+".",lvl:2},
+    {h:"Secret · I",p:sec[0],lvl:3},
+    {h:"Secret · II",p:sec[1],lvl:5},
+    {h:"Secret · III",p:sec[2],lvl:8}
+  ];
+}
+function openBackstory(c){
+  c=c||current; if(!c) return;
+  const lv=aff(c.id).lvl;
+  const body=sheet("as-backstory","📜 "+c.short+" · Backstory","Secrets unlock as your bond grows (Lv.3, Lv.5, Lv.8). You're Lv."+lv+".");
+  loreFor(c).forEach(x=>{ const locked=lv<x.lvl; const d=el("div",{class:"lore"+(locked?" locked":"")}); d.innerHTML="<h4>"+esc(x.h)+(locked?" · unlocks at Lv."+x.lvl:"")+"</h4><p>"+esc(locked?"This page is still sealed. Keep talking to "+c.short+" to open it.":x.p)+"</p>"; body.appendChild(d); });
+  openSheet("as-backstory");
+}
+A.openBackstory=openBackstory;
+
+/* ---- 30 · rivals ---- */
+function rivalOf(c){
+  const pool=originals().filter(x=>x.id!==c.id&&!String(x.id).startsWith("c_")); if(!pool.length) return null;
+  return pool[hash(c.id+"rival")%pool.length];
+}
+A.rivalOf=rivalOf;
+let _sessMsgs=0, _sessId="";
+document.addEventListener("submit",e=>{
+  if(!e.target||e.target.id!=="composer"||!current||groupMembers) return;
+  if(_sessId!==current.id){ _sessId=current.id; _sessMsgs=0; }
+  _sessMsgs++;
+  if(_sessMsgs===6){
+    const rv=rivalOf(current); if(!rv) return;
+    const k="rivalPing_"+rv.id+"_"+dayStr(); if(S.get(k,false)) return; S.set(k,true);
+    const lines=["so you're talking to "+current.short+" again? cool. totally fine. 🙄","hey. "+current.short+" isn't that interesting, you know.","i saw you with "+current.short+". my turn next?","tell "+current.short+" i said hi. actually don't. come talk to me."];
+    const pings=S.get("pings",{})||{}; pings[rv.id]={unread:true,last:lines[hash(k)%lines.length],at:Date.now()}; S.set("pings",pings);
+    try{ paintBadge(); }catch(_){}
+    setTimeout(()=>toast("💢 "+rv.short+" wants your attention (Chats)"),1800);
+  }
+},true);
+
+/* ---- 31 · pet companions ---- */
+const PETS=[["🐱","Mochi","purrs and headbutts your hand"],["🦊","Ember","flicks its tail at you"],["🐉","Pip","puffs a tiny smoke ring"],["🐰","Dango","wiggles its nose"],["🦉","Quill","hoots softly"],["🐶","Biscuit","rolls over for belly rubs"],["🐧","Pebble","waddles in a circle"],["🐿️","Acorn","chitters happily"],["🦋","Lumen","lands on your finger"],["🐢","Sage","slowly blinks at you"]];
+function petOf(c){ return PETS[hash(c.id+"pet")%PETS.length]; }
+A.petOf=petOf;
+safe("petchip",()=>{
+  const lt=document.getElementById("look-tag"); if(!lt) return;
+  const chip=el("button",{type:"button",class:"pet-chip",id:"pet-chip","aria-label":"Pet companion"}); lt.parentNode.insertBefore(chip,lt.nextSibling);
+  chip.onclick=()=>{ if(!current) return; const p=petOf(current); chip.classList.remove("bounce"); void chip.offsetWidth; chip.classList.add("bounce");
+    const k="petpat_"+current.id+"_"+dayStr(); const n=S.get(k,0)||0; S.set(k,n+1);
+    toast(p[0]+" "+p[1]+" "+p[2]+(n<5?" · +1 bond":"")); if(n<5) addAff(current.id,1); try{ tone(1200,1600,.08,.03); }catch(_){} };
+});
+function paintPet(){ const chip=document.getElementById("pet-chip"); if(!chip) return; if(!current||groupMembers){ chip.classList.remove("on"); return; } const p=petOf(current); chip.innerHTML=p[0]+" "+esc(p[1]); chip.classList.add("on"); }
+
+/* ---- 26 · seasonal outfits ---- */
+const SEASON=(()=>{ const m=new Date().getMonth(); return m===11||m<=1?["Winter coat 🧣","Holiday sweater 🎄","Snow festival yukata ❄️"]:m<=4?["Spring blossom 🌸","Rain jacket ☔"]:m<=7?["Summer yukata 🎆","Beach day 🏖️"]:["Autumn scarf 🍂","Harvest festival 🎃"]; })();
+safe("seasonLooks",()=>{ SEASON.forEach(l=>{ if(!LOOKS.includes(l)) LOOKS.unshift(l); }); });
+function paintSeasonFx(){ const bg=document.getElementById("chat-bg"); if(!bg) return; const old=bg.querySelector(".snowfx"); const look=current?S.get("look_"+current.id,""):""; const on=/❄️|🧣|🎄/.test(look||""); if(on&&!old) bg.appendChild(el("div",{class:"snowfx"})); if(!on&&old) old.remove(); }
+const _plt=paintLookTag;
+paintLookTag=function(){ _plt.apply(this,arguments); safe("seasonfx",paintSeasonFx); safe("pet",paintPet); };
+
+/* ---- 32 · level-up animation ---- */
+safe("lvlup",()=>{
+  const ov=el("div",{id:"lvlup","aria-live":"polite"}); (document.querySelector(".app")||document.body).appendChild(ov);
+  const _addAff=addAff;
+  addAff=function(id,n){
+    const before=aff(id).lvl;
+    const r=_addAff.apply(this,arguments);
+    const after=aff(id).lvl;
+    if(after>before){
+      const c=byId(id);
+      let conf=""; const cols=["#ff5c8a","#ffd36a","#7c5cff","#5eead4","#fff"];
+      for(let i=0;i<34;i++){ const a=Math.random()*Math.PI*2, d=120+Math.random()*180; conf+='<i style="background:'+cols[i%5]+';--x:'+Math.round(Math.cos(a)*d)+'px;--y:'+Math.round(Math.sin(a)*d)+'px;--r:'+Math.round(Math.random()*720)+'deg"></i>'; }
+      ov.innerHTML=conf+'<div class="card"><small>'+esc(c?c.short:"")+' · Bond level up</small><b>Lv.'+after+'</b><small>'+esc(lvlTitle(after))+'</small></div>';
+      ov.classList.remove("on"); void ov.offsetWidth; ov.classList.add("on");
+      try{ tone(660,1320,.25,.06); setTimeout(()=>tone(880,1760,.3,.05),180); buzz(30); }catch(_){}
+      setTimeout(()=>ov.classList.remove("on"),2000);
+      if([3,5,8].includes(after)) setTimeout(()=>toast("📜 A new secret page unlocked in "+(c?c.short:"their")+"'s backstory"),2100);
+    }
+    return r;
+  };
+});
+
+/* ---- 33 · fan-art gallery ---- */
+const ARTISTS=["inkfox","sora.draws","midnight_ume","pastelkid","jun.sketch","oribe","lunapaints","kaito_art"];
+const STYLES=[["f-sketch","Sketch"],["f-pop","Pop"],["f-dream","Dreamy"],["f-noir","Noir"],["f-sepia","Vintage"],["f-neon","Neon"]];
+function openFanArt(c){
+  c=c||current; if(!c) return;
+  const mine=S.get("fanart_"+c.id,[])||[], likes=S.get("artLikes",{})||{};
+  const body=sheet("as-fanart","🎨 Fan art · "+c.short,"Sample pieces from the community, plus anything you upload (saved on this device).");
+  const grid=el("div",{class:"art-grid"});
+  const add=(src,cls,cap,key,sample)=>{ const f=el("figure"); f.innerHTML='<img alt="Fan art of '+esc(c.short)+'" loading="lazy" class="'+cls+'" src="'+src+'"><figcaption>'+esc(cap)+(sample?' <span class="as-sample" style="font-size:.5rem">sample</span>':"")+'</figcaption>'; const b=el("button",{type:"button"},(likes[key]?"♥ ":"♡ ")+(seeded(key)()*900|0)+(likes[key]?1:0)); b.onclick=()=>{ const l=S.get("artLikes",{})||{}; l[key]=!l[key]; S.set("artLikes",l); openFanArt(c); }; f.appendChild(b); grid.appendChild(f); };
+  mine.forEach((src,i)=>add(src,"","by you",c.id+"_mine_"+i,false));
+  STYLES.forEach(([cls,name],i)=>add(portraitFor(c),cls,name+" · @"+ARTISTS[hash(c.id+i)%ARTISTS.length],c.id+"_"+cls,true));
+  body.appendChild(grid);
+  const up=el("button",{type:"button",class:"cta",style:"margin-top:.7rem"},"Upload your fan art"); const fi=el("input",{type:"file",accept:"image/*",style:"display:none"});
+  up.onclick=()=>fi.click();
+  fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; const img=new Image(), u=URL.createObjectURL(f); img.onload=()=>{ const s=Math.min(1,360/Math.max(img.width,img.height)); const cv=document.createElement("canvas"); cv.width=img.width*s|0; cv.height=img.height*s|0; cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(u); const list=S.get("fanart_"+c.id,[])||[]; list.unshift(cv.toDataURL("image/jpeg",.7)); S.set("fanart_"+c.id,list.slice(0,6)); toast("Added to the gallery"); openFanArt(c); }; img.src=u; };
+  body.appendChild(up); body.appendChild(fi);
+  openSheet("as-fanart");
+}
+A.openFanArt=openFanArt;
+
+/* ---- 29 · character duets ---- */
+const DUET_TOPICS=["the best food in town","who would win in a race","what they'd do on a day off","the weirdest dream they've had","what they think of you","a secret talent","rainy days","their favourite song"];
+let _duetT=null;
+function openDuet(a,b){
+  a=a||current; if(!a) return toast("Open a chat first");
+  if(!b){
+    const body=sheet("as-duet","🎙 Duet with "+a.short,"Pick a partner. They'll talk to each other while you watch.");
+    const list=el("div",{class:"as-list"});
+    const opts=[A.rivalOf(a)].concat(originals()).filter((x,i,arr)=>x&&x.id!==a.id&&arr.indexOf(x)===i).slice(0,14);
+    opts.forEach((x,i)=>list.appendChild(charItem(x,(i===0?"💢 Rival · ":"")+(x.series||""),()=>openDuet(a,x))));
+    body.appendChild(list); openSheet("as-duet"); return;
+  }
+  clearTimeout(_duetT);
+  const topic=DUET_TOPICS[Math.floor(Math.random()*DUET_TOPICS.length)];
+  const body=sheet("as-duet","🎙 "+a.short+" × "+b.short,"Topic: "+topic);
+  const stage=el("div",{class:"duet-stage"}); body.appendChild(stage);
+  const ctl=el("div",{class:"as-row2",style:"margin-top:.6rem"}); const voiceBtn=el("button",{type:"button",class:"as-pill-btn"},"🔊 Voices off"); const again=el("button",{type:"button",class:"as-pill-btn"},"↻ New topic"); ctl.appendChild(voiceBtn); ctl.appendChild(again); body.appendChild(ctl);
+  let voices=false; voiceBtn.onclick=()=>{ voices=!voices; voiceBtn.textContent=voices?"🔊 Voices on":"🔊 Voices off"; };
+  again.onclick=()=>openDuet(a,b);
+  const prompts=[topic,"really? why","no way","tell me more","you're wrong","haha","hello","secret"];
+  let turn=0;
+  const step=()=>{
+    if(!document.getElementById("as-duet").classList.contains("on")||turn>=9) return;
+    const sp=turn%2?b:a, other=turn%2?a:b;
+    let line=turn===0?("[playful] So, "+other.short+". Let's settle this: "+topic+"."):humanLine(sp,prompts[turn%prompts.length]);
+    line=String(line).replace(/\byou\b/i,other.short);
+    const row=el("div",{class:"duet-line"+(turn%2?" r":"")}); row.innerHTML=pic(sp)+'<div class="bb"></div>'; row.querySelector(".bb").innerHTML="<b style='font-size:.68rem;opacity:.75'>"+esc(sp.short)+"</b><br>"+renderVoiceHtml(voiceFirst(line,sp,"neutral"));
+    stage.appendChild(row); stage.scrollTop=99999;
+    if(voices) speakText(line,sp);
+    turn++; _duetT=setTimeout(step,voices?4200:2300);
+  };
+  openSheet("as-duet"); step();
+  S.set("stat_duets",(S.get("stat_duets",0)||0)+1);
+}
+A.openDuet=openDuet;
+A.more("🎙","Duet","Two characters talk",()=>openDuet(current));
+A.more("📜","Backstory","Lore & secrets",()=>openBackstory(current));
+A.more("🎨","Fan art","Gallery",()=>openFanArt(current));
+
+/* ---- profile page: counts, creator, backstory, fan art, rival, pet ---- */
+const _op=openProfile;
+openProfile=function(id){
+  _op.apply(this,arguments);
+  safe("profExtras",()=>{
+    const c=current; if(!c||c.id!==id) return;
+    const meta=document.getElementById("prof-meta"); if(!meta) return;
+    const k=counts(c), cr=creatorOf(c), rv=rivalOf(c), pet=petOf(c);
+    const st=el("div",{class:"prof-stats"});
+    const like=el("button",{type:"button",class:k.liked?"on":"","aria-label":"Like"},(k.liked?"♥ ":"♡ ")+fmtN(k.likes));
+    like.onclick=()=>{ let l=S.get("liked",[])||[]; if(l.includes(c.id)) l=l.filter(x=>x!==c.id); else l.push(c.id); S.set("liked",l); openProfile(c.id); };
+    st.appendChild(like);
+    st.appendChild(el("span",null,"👥 "+fmtN(k.followers)+" followers"));
+    st.appendChild(el("span",null,"💬 "+fmtN(k.chats)+" chats"));
+    if(cr){ const b=el("button",{type:"button"},cr.av+" by "+esc(cr.name)); b.onclick=()=>openCreator(cr); st.appendChild(b); }
+    meta.insertBefore(st,meta.firstChild);
+    const acts=el("div",{class:"prof-acts"});
+    [["📜 Backstory","Lore · secrets unlock with bond",()=>openBackstory(c)],["🎨 Fan art","Community gallery",()=>openFanArt(c)],["🎙 Duet","Watch them talk to someone",()=>openDuet(c)],[pet[0]+" "+pet[1],"Their pet companion",()=>toast(pet[0]+" "+pet[1]+" "+pet[2])]].forEach(([t,s,fn])=>{ const b=el("button",{type:"button"},esc(t)+"<small>"+esc(s)+"</small>"); b.onclick=fn; acts.appendChild(b); });
+    if(rv){ const b=el("button",{type:"button"},"💢 Rival: "+esc(rv.short)+"<small>Tap to see them</small>"); b.onclick=()=>openProfile(rv.id); acts.appendChild(b); }
+    meta.appendChild(acts);
+  });
+};
+
+/* ---- 21 · character creator with AI-generated portrait ---- */
+safe("creatorPortrait",()=>{
+  const save=document.getElementById("c-save"), acc=document.getElementById("c-accent"); if(!save||!acc) return;
+  const box=el("div",null,'<label>Portrait</label><div class="gen-prev"><img id="c-gen-img" alt="Generated portrait preview" src="icon-192.png"><div style="flex:1"><input id="c-look" class="as-input" placeholder="Look: silver hair, green eyes, scarf" /><button type="button" class="as-pill-btn" id="c-gen">✨ Generate AI portrait</button><p class="as-note" id="c-gen-note">Describe the look, then generate. Original characters only.</p></div></div>');
+  save.parentNode.insertBefore(box,save);
+  let gen="";
+  const btn=box.querySelector("#c-gen"), img=box.querySelector("#c-gen-img"), note=box.querySelector("#c-gen-note");
+  btn.onclick=()=>{
+    const v=id=>((document.getElementById(id)||{}).value||"").trim();
+    const g=v("c-gender").toLowerCase(), look=v("c-look"), traits=v("c-traits"), tags=v("c-tags");
+    const prompt="original anime illustration, cel shaded character portrait, upper body, "+(g==="male"?"young man":g==="female"?"young woman":"androgynous person")+", "+(look||"distinctive hairstyle")+", "+(traits?traits+" expression, ":"")+(tags?tags+" theme, ":"")+"soft cinematic lighting, detailed background bokeh, no text, no watermark";
+    const seed=Math.floor(Math.random()*1e6);
+    const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?width=384&height=512&seed="+seed+"&nologo=true";
+    note.textContent="Painting… this can take 10–30 seconds."; btn.disabled=true;
+    const im=new Image(); im.crossOrigin="anonymous";
+    const fail=()=>{ btn.disabled=false; gen=uniqueSvgDataUri("c_"+seed); img.src=gen; note.textContent="The AI painter is busy, so here's a generated placeholder. Try again in a moment."; };
+    const t=setTimeout(()=>{ im.src=""; fail(); },60000);
+    im.onload=()=>{ clearTimeout(t); try{ const cv=document.createElement("canvas"); cv.width=300; cv.height=372; cv.getContext("2d").drawImage(im,0,0,im.width,im.height*0.93,0,0,300,372); gen=cv.toDataURL("image/jpeg",.78); img.src=gen; note.textContent="Looks good? Create your character to keep it. Generate again for another take."; }catch(e){ fail(); } btn.disabled=false; };
+    im.onerror=()=>{ clearTimeout(t); fail(); };
+    im.src=url;
+  };
+  save.addEventListener("click",()=>{
+    const before=(S.get("custom",[])||[]).length;
+    setTimeout(()=>{ const list=S.get("custom",[])||[]; if(list.length>before&&gen){ const c=list[list.length-1]; c.img=gen; c.aiPortrait=true; S.set("custom",list); const live=byId(c.id); if(live) live.img=gen; try{ document.getElementById("chat-bg").innerHTML=pic(live||c); }catch(_){} gen=""; img.src="icon-192.png"; } },60);
+  },true);
+});
+
+/* ---- 22 · publish your characters to Discover (Community tab) ---- */
+function myChars(){ return (S.get("custom",[])||[]); }
+function setPublished(id,on){ const list=myChars(); const c=list.find(x=>x.id===id); if(!c) return; c.vis=on?"Public":"Private"; c.publishedAt=on?(c.publishedAt||Date.now()):null; S.set("custom",list); const live=byId(id); if(live){ live.vis=c.vis; live.publishedAt=c.publishedAt; } }
+A.setPublished=setPublished;
+
+/* ---- Discover tabs: Community (22–24), Packs (34), New drops (35) ---- */
+const PACKS=[["fantasy","🐉 Fantasy pack","Druids, dragon-riders and mirror magic"],["school","🏫 School pack","Cloudbridge Academy after the bell"],["scifi","🚀 Sci-fi pack","Life aboard Orbital Nine"],["idol","🎤 Idol pack","Stagelight Studios, on and off stage"]];
+A.PACKS=PACKS;
+const MYCATS=["Community","Packs"];
+MYCATS.forEach(c=>{ if(!CATS.includes(c)) CATS.splice(2,0,c); });
+function tileWithCount(c){ const t=tile(c); t.classList.add("cm-tile"); const p=t.querySelector(".pic"); if(p){ const k=counts(c); p.appendChild(el("span",{class:"cnt"},"♥ "+fmtN(k.likes))); } return t; }
+A.tileWithCount=tileWithCount;
+function drops(){ return chars().filter(c=>c.pack==="drop"); }
+function weeklyDrop(){ const d=drops(); if(!d.length) return null; const wk=Number(A.weekKey().split("w")[1])||0; return d[wk%d.length]; }
+A.weeklyDrop=weeklyDrop;
+function renderCommunity(sc){
+  sc.appendChild(el("div",{class:"row-title"},"Your characters"));
+  const mine=myChars();
+  if(!mine.length){ const e=el("div",{class:"story",style:"padding:.9rem;margin-bottom:.9rem"},'<b>Make your own AnimeSoul</b><div class="as-note">Create a character with an AI portrait, then publish it here.</div>'); const b=el("button",{type:"button",class:"cta"},"Create a character"); b.onclick=()=>go("create"); e.appendChild(b); sc.appendChild(e); }
+  else { const list=el("div",{class:"as-list",style:"margin-bottom:.9rem"}); mine.forEach(m=>{ const c=byId(m.id)||m; const pub=m.vis!=="Private"; const it=charItem(c,(pub?"🌍 Published":"🔒 Private")+" · ♥ "+counts(c).likes); const t=el("span",{class:"as-chip"+(pub?" on":"")},pub?"Unpublish":"Publish"); t.onclick=ev=>{ ev.stopPropagation(); setPublished(m.id,!pub); toast(pub?"Unpublished":"Published to Community"); renderDiscover(); }; it.appendChild(t); list.appendChild(it); }); sc.appendChild(list); }
+  const pubMine=mine.filter(m=>m.vis!=="Private").map(m=>byId(m.id)).filter(Boolean);
+  sc.appendChild(el("div",{class:"row-title"},'Community creations <span class="as-sample">sample</span>'));
+  sc.appendChild(el("p",{class:"as-note"},"Sample creations shown on this device. Sharing with other people needs an online account, which is coming later."));
+  const row=el("div",{class:"row"}); pubMine.concat(communityChars().slice(0,14)).forEach(c=>row.appendChild(tileWithCount(c))); sc.appendChild(row);
+  sc.appendChild(el("div",{class:"row-title"},"Creators"));
+  const cl=el("div",{class:"as-list"}); [creatorOf({id:"x",original:true})].concat(CREATORS).forEach(cr=>{ const b=el("button",{type:"button",class:"as-item"},'<span style="font-size:1.5rem">'+cr.av+'</span><div class="grow"><b>'+esc(cr.name)+'</b><small>'+esc(cr.bio)+'</small></div>'); b.onclick=()=>openCreator(cr); cl.appendChild(b); }); sc.appendChild(cl);
+  A.communityExtras&&A.communityExtras.forEach(f=>safe("commx",()=>f(sc)));
+}
+function renderPacks(sc){
+  const wd=weeklyDrop();
+  if(wd){ const b=el("div",{class:"story",style:"margin-bottom:.9rem"}); b.innerHTML='<div class="art">'+pic(wd)+'</div><div class="body"><h3>🆕 This week\'s drop · '+esc(wd.short)+'</h3><p>'+esc(wd.blurb||"")+'</p><div class="foot"><span class="as-note" style="margin:0">'+esc(wd.series||"")+'</span><button class="cta" type="button">Say hi</button></div></div>'; b.querySelector(".cta").onclick=()=>openChat(wd.id); b.querySelector(".art").onclick=()=>openProfile(wd.id); sc.appendChild(b); }
+  PACKS.forEach(([k,t,s])=>{ const list=chars().filter(c=>c.pack===k); if(!list.length) return; sc.appendChild(el("div",{class:"pack-head"},"<b>"+t+"</b><small>"+esc(s)+" · "+list.length+" characters</small>")); const row=el("div",{class:"row"}); list.forEach(c=>row.appendChild(tile(c))); sc.appendChild(row); });
+  const d=drops(); if(d.length){ sc.appendChild(el("div",{class:"pack-head"},"<b>🗓️ Weekly drops</b><small>A new original every week</small>")); const row=el("div",{class:"row"}); d.forEach(c=>row.appendChild(tile(c))); sc.appendChild(row); }
+}
+const _rd2=renderDiscover;
+renderDiscover=function(){
+  if(MYCATS.includes(cat)){ const sc=document.getElementById("discover-scroll"); if(!sc) return; sc.innerHTML=""; try{ paintGems(); }catch(_){} if(cat==="Community") renderCommunity(sc); else renderPacks(sc); return; }
+  _rd2.apply(this,arguments);
+  safe("dropRow",()=>{
+    if(cat!=="For You") return; const sc=document.getElementById("discover-scroll"); const wd=weeklyDrop(); if(!sc||!wd) return;
+    const b=el("button",{type:"button",class:"story",style:"display:flex;gap:.7rem;align-items:center;padding:.65rem;margin-bottom:.8rem;width:100%;color:inherit;text-align:left;cursor:pointer"});
+    b.innerHTML=pic(wd).replace("<img","<img style=\"width:52px;height:68px;border-radius:12px;object-fit:cover\"")+'<div><b>🆕 New this week: '+esc(wd.short)+'</b><div class="as-note" style="margin:.15rem 0 0">'+esc(wd.blurb||"")+'</div></div>';
+    b.onclick=()=>openProfile(wd.id);
+    const first=sc.querySelector(".hero,.hero-wrap,#hero")||sc.firstChild; if(first&&first.nextSibling) sc.insertBefore(b,first.nextSibling); else sc.appendChild(b);
+  });
+};
+try{ renderCats(); }catch(_){}
+
+A.whatsNew([
+  "✨ Character creator paints an AI portrait for your original character",
+  "🌍 Publish your characters to the new Community tab",
+  "♥ Like and follower counts on every character",
+  "👤 Creator profiles you can follow",
+  "📜 Backstory pages with secret lore that unlocks as your bond grows",
+  "🧣 Seasonal outfits in the Closet (winter looks bring snow)",
+  "🎙 Duets: watch two characters talk to each other",
+  "💢 Rivals get jealous when you spend time with someone else",
+  "🐾 Every character has a pet companion you can pat",
+  "🎉 Level-up celebration when your bond grows",
+  "🎨 Fan-art gallery on every profile, with your own uploads",
+  "🎤 Packs tab: fantasy, school, sci-fi and idol originals",
+  "🆕 A new original character drops every week"
+],"b2");
+})();
