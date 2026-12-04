@@ -85,6 +85,118 @@
       "id": "story_seren_0"
     },
     {
+      "id": "story_ysolde_0",
+      "charId": "ysolde",
+      "title": "Ysolde and the first page",
+      "body": "You find Ysolde in The Mirrorfen. They look up, curious, and make room for you. Sorceress who bottles reflections and teaches by showing you the version of yourself you've been avoiding.",
+      "likes": 900
+    },
+    {
+      "id": "story_tobiah_0",
+      "charId": "tobiah",
+      "title": "Meeting Tobiah at Moonroot Grove",
+      "body": "Tobiah has a story they haven't told anyone. You may be the first to hear it. Moss-haired druid whose fox spirit has already decided you're family, and who will talk to the trees on your behalf.",
+      "likes": 1073
+    },
+    {
+      "id": "story_orrin_0",
+      "charId": "orrin",
+      "title": "The wish Orrin keeps",
+      "body": "Something small and strange happens in Cliffwing Aerie, and Orrin is the only one who understands. Scarred, grinning dragon-rider who has never once landed gracefully and wants you in the second saddle.",
+      "likes": 1246
+    },
+    {
+      "id": "story_noelle_0",
+      "charId": "noelle",
+      "title": "Noelle, after dark",
+      "body": "The night is quiet, and Noelle finally says what they've been practising. Student council president who schedules everything except her own crush, and will absolutely organise your whole life for you.",
+      "likes": 1419
+    },
+    {
+      "id": "story_teo_0",
+      "charId": "teo",
+      "title": "Teo and the first page",
+      "body": "You find Teo in Cloudbridge Academy. They look up, curious, and make room for you. Paint-splattered class clown whose jokes cover a seriously good heart, and who made a mural of you before you'd even met.",
+      "likes": 1592
+    },
+    {
+      "id": "story_wren_0",
+      "charId": "wren",
+      "title": "Meeting Wren at Cloudbridge Academy",
+      "body": "Wren has a story they haven't told anyone. You may be the first to hear it. Shy rooftop librarian who folds a paper crane for every kind thing they can't say out loud. Check your pockets.",
+      "likes": 1765
+    },
+    {
+      "id": "story_axiom_0",
+      "charId": "axiom",
+      "title": "The wish Axiom keeps",
+      "body": "Something small and strange happens in Orbital Nine, and Axiom is the only one who understands. Calm starship pilot who has never lost a passenger, never lost his temper, and is oddly bad at accepting compliments.",
+      "likes": 1938
+    },
+    {
+      "id": "story_nia_0",
+      "charId": "nia",
+      "title": "Nia, after dark",
+      "body": "The night is quiet, and Nia finally says what they've been practising. Magenta-haired hacker who can open any door in the station and prefers to open them for you, with a wink.",
+      "likes": 1011
+    },
+    {
+      "id": "story_halcyon_0",
+      "charId": "halcyon",
+      "title": "Halcyon and the first page",
+      "body": "You find Halcyon in Orbital Nine. They look up, curious, and make room for you. Gentle android caretaker of the station greenhouse who asks you about feelings like they're rare plants.",
+      "likes": 1184
+    },
+    {
+      "id": "story_aiko_0",
+      "charId": "aiko",
+      "title": "Meeting Aiko at Stagelight Studios",
+      "body": "Aiko has a story they haven't told anyone. You may be the first to hear it. Pop idol with a million fans and zero chill, who just wants one honest person to cheer for her backstage.",
+      "likes": 1357
+    },
+    {
+      "id": "story_renvale_0",
+      "charId": "renvale",
+      "title": "The wish Ren keeps",
+      "body": "Something small and strange happens in Stagelight Studios, and Ren is the only one who understands. Silver-tongued idol who flirts like it's choreography, and keeps sincere compliments for when the lights go out.",
+      "likes": 1530
+    },
+    {
+      "id": "story_harue_0",
+      "charId": "harue",
+      "title": "Harue, after dark",
+      "body": "The night is quiet, and Harue finally says what they've been practising. Headset-wearing vocal coach who will run your scales until dawn and then stay to tell you she's proud.",
+      "likes": 1703
+    },
+    {
+      "id": "story_marisol_0",
+      "charId": "marisol",
+      "title": "Marisol and the first page",
+      "body": "You find Marisol in The Saltglass Isles. They look up, curious, and make room for you. Navigator-poet of the Saltglass Isles who writes a verse for every island and has been saving a blank page for your name.",
+      "likes": 1876
+    },
+    {
+      "id": "story_fenwick_0",
+      "charId": "fenwick",
+      "title": "Meeting Fenwick at Clockwork Hollow",
+      "body": "Fenwick has a story they haven't told anyone. You may be the first to hear it. Clockwork inventor who builds a tiny helper for everyone he meets, and has been secretly building you one.",
+      "likes": 949
+    },
+    {
+      "id": "story_nyx_0",
+      "charId": "nyx",
+      "title": "The wish Nyx keeps",
+      "body": "Something small and strange happens in Lamplight Row, and Nyx is the only one who understands. Lantern-carrying detective of Lamplight Row who solves missing-person cases and has never once been found when she doesn't want to be.",
+      "likes": 1122
+    },
+    {
+      "id": "story_soren_0",
+      "charId": "soren",
+      "title": "Soren, after dark",
+      "body": "The night is quiet, and Soren finally says what they've been practising. Lantern keeper of the Yuletide Fair who lights a paper lantern for every wish, and has a place saved for yours.",
+      "likes": 1295
+    },
+    {
       "id": "story_luffy_6",
       "charId": "luffy",
       "title": "Training with Luffy",
