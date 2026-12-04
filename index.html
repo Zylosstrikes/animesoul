@@ -654,6 +654,112 @@ html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
   html.as-tv{font-size:32px}
 }
 /* ===== as-wide css end ===== */
+/* ===== v2.1: voice, calls, decluttered chat ===== */
+.chat-bar{flex-wrap:nowrap!important;gap:.35rem!important}
+.chat-bar::before{display:none!important}
+.chat-bar .icon-btn{width:44px!important;height:44px!important;min-width:44px;flex:0 0 auto}
+.chat-bar .icon-btn[hidden]{display:none!important}
+#back{order:1!important}#chat-head{order:2!important;flex:1 1 auto!important}#stop-speak{order:3!important}#voice-call{order:4!important}#video-call{order:5!important}#chat-menu-btn{order:6!important}
+.chat-menu-row>*{order:0!important;margin:0!important;width:52px!important;height:52px!important;font-size:1.1rem!important}
+#chat-head .name{flex:0 0 auto!important;max-width:100%;text-align:left}
+#chat-head .mood-chip{margin-left:0;margin-top:.1rem}
+#call .call-btn.hang{background:none;padding:0;border-radius:0;font-weight:600}
+.chat-name-wrap{cursor:pointer;border-radius:.8rem;padding:.15rem .35rem;min-height:44px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.chat-name-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#stop-speak{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent)!important}
+.chat-menu{margin:0 0 .8rem}
+.chat-menu-row{display:flex;justify-content:space-between;gap:.4rem;margin-bottom:.7rem}
+.chat-menu-row .icon-btn{width:52px;height:52px;border-radius:1rem;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#fff;font-size:1.1rem}
+.chat-menu-row .icon-btn svg{width:22px;height:22px}
+.chat-menu #chat-model{display:block;width:100%;max-width:none;min-height:44px;font-size:.88rem;padding:.5rem .8rem;border-radius:.9rem;margin:.25rem 0 .7rem;background:rgba(255,255,255,.05)}
+.chat-menu-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.chat-menu-quick button{min-height:44px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;border-radius:.9rem;font-size:.8rem;font-weight:600;cursor:pointer}
+.quick button{min-height:44px}
+#q-voice.listening,#hold-talk.listening,#hold-talk.holding{background:var(--accent)!important;color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+/* action text sits on its own line, apart from the spoken words */
+.bubble .vf-act{display:block;margin:.12rem 0 .3rem;font-size:.92em}
+.bubble .vf-act:last-of-type{margin-bottom:.15rem}
+/* bubble voice controls: 44px tap targets */
+.bubble{position:relative}
+.bubble-ctl{display:flex;gap:.1rem;margin:.25rem -.4rem -.45rem -.45rem}
+.bubble-ctl button{position:static!important;opacity:1!important;width:44px;height:36px;min-height:36px;border:0;background:transparent;color:#fff;display:inline-grid;place-items:center;cursor:pointer;border-radius:.8rem;padding:0}
+.bubble-ctl button svg{width:16px;height:16px;padding:6px;box-sizing:content-box;border-radius:50%;background:rgba(255,255,255,.12)}
+.bubble-ctl button:hover svg,.bubble-ctl button:focus-visible svg{background:var(--accent)}
+.bubble-ctl .bubble-stop{display:none}
+.bubble.playing .bubble-stop{display:inline-grid}
+.bubble.playing .bubble-play svg{background:var(--accent)}
+.bubble.playing{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent),0 6px 22px color-mix(in srgb,var(--accent) 25%,transparent)}
+@media (pointer:coarse){.bubble-ctl button{height:44px;min-height:44px}}
+.speaking-ind{display:none;align-items:center;gap:.3rem;margin:.2rem auto 0;width:fit-content;max-width:92%;padding:.2rem .3rem .2rem .7rem;border-radius:999px;background:rgba(10,10,18,.7);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);font-size:.74rem;color:#fff;backdrop-filter:blur(10px)}
+.speaking-ind.on{display:flex}
+.speaking-ind i{width:3px;height:12px;border-radius:2px;background:var(--accent);animation:asEq .9s ease-in-out infinite}
+.speaking-ind i:nth-child(2){animation-delay:.15s}.speaking-ind i:nth-child(3){animation-delay:.3s}
+.speaking-ind.paused i{animation-play-state:paused;opacity:.5}
+.speaking-ind span{margin-left:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.speaking-ind button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-height:32px;padding:0 .8rem;font-size:.72rem;font-weight:700;cursor:pointer}
+@keyframes asEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+/* live mic panel */
+.mic-ov{display:none;align-items:center;gap:.7rem;margin:0 .8rem .35rem;padding:.55rem .6rem .55rem .9rem;border-radius:1.1rem;background:rgba(14,14,24,.88);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);backdrop-filter:blur(16px)}
+.mic-ov.on{display:flex}
+.mic-meter,.call-meter{display:flex;align-items:center;gap:3px;height:26px}
+.mic-meter i,.call-meter i{display:block;width:4px;height:100%;border-radius:3px;background:var(--accent);transform:scaleY(.12);transition:transform .08s linear}
+.mic-meter.idle i,.call-meter.idle i{animation:asEq 1s ease-in-out infinite}
+.mic-meter.idle i:nth-child(2n),.call-meter.idle i:nth-child(2n){animation-delay:.2s}
+.mic-txt{flex:1;min-width:0;font-size:.85rem;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mic-cancel{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:999px;min-height:44px;padding:0 1rem;font-weight:600;cursor:pointer}
+/* full-screen call */
+#call{display:none;position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;z-index:1000!important;background:#06060c!important;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(1rem + env(safe-area-inset-top)) 1.2rem calc(1.4rem + env(safe-area-inset-bottom));overflow:hidden;color:#fff;grid-column:auto!important;grid-row:auto!important}
+#call.on{display:flex}
+.call-bg{position:absolute;inset:-40px;z-index:0;filter:blur(38px) brightness(.4) saturate(1.2);transform:scale(1.15)}
+.call-bg img{width:100%;height:100%;object-fit:cover}
+#call>*:not(.call-bg){position:relative;z-index:1}
+.call-top{display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.8rem;color:rgba(255,255,255,.75)}
+#call-timer{font-variant-numeric:tabular-nums;font-size:1rem;font-weight:700;color:#fff}
+.call-center{display:flex;flex-direction:column;align-items:center;gap:.7rem;width:min(520px,100%);text-align:center}
+.call-ring{width:min(46vw,210px);aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(from 0deg,var(--accent),var(--accent2,#8b5cf6),var(--accent));box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 50%,transparent)}
+#call-face{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#111}
+#call-face img{width:100%;height:100%;object-fit:cover;object-position:center 18%;border-radius:0;aspect-ratio:auto}
+#call.speaking .call-ring{animation:asPulse 1.3s ease-out infinite}
+#call[data-phase="ringing"] .call-ring{animation:asPulse 1s ease-out infinite}
+@keyframes asPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 28px transparent}}
+.call-name{font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
+#call-status{font-size:.92rem;color:rgba(255,255,255,.8);min-height:1.3em}
+#call .call-meter{height:30px;opacity:0;transition:opacity .2s}
+#call[data-phase="listening"] .call-meter{opacity:1}
+.call-caption{min-height:3.2em;max-height:9.5em;overflow:auto;font-size:.98rem;line-height:1.45;color:#fff;padding:.7rem 1rem;border-radius:1rem;background:rgba(255,255,255,.07);width:100%}
+.call-caption:empty{background:transparent}
+.call-caption .vf-act{display:block;color:rgba(255,255,255,.65);font-style:italic}
+.call-ctrls{display:flex;gap:1.6rem;align-items:flex-start;justify-content:center}
+.call-btn{display:flex;flex-direction:column;align-items:center;gap:.35rem;border:0;background:none;color:#fff;font-size:.75rem;font-weight:600;cursor:pointer;padding:0;min-width:64px}
+.call-btn svg{width:28px;height:28px;padding:18px;box-sizing:content-box;border-radius:50%;background:rgba(255,255,255,.14);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.call-btn.on svg{background:#fff;color:#111}
+.call-btn.hang svg{background:#e11d48}
+.call-btn:focus-visible svg{outline:3px solid #fff;outline-offset:3px}
+/* comments */
+#prof-comments{padding:.2rem 0 .3rem}
+#prof-comments .comment{padding:.6rem .8rem;margin-bottom:.45rem}
+.comments-empty{padding:1rem;border:1px dashed var(--line);border-radius:1rem;color:var(--muted);font-size:.85rem;text-align:center}
+/* onboarding Continue stays dim until 3 picks */
+#onboard-done:disabled{opacity:.4;filter:grayscale(.5);cursor:not-allowed;box-shadow:none}
+/* readable character-of-the-day card */
+button.story.cotd{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+button.story.cotd h3{color:#fff}
+button.chat-item{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.voice-preview{margin-top:.6rem;min-height:44px}
+.load-more{display:block;margin:.8rem auto 0;min-height:44px}
+.voice-sliders select{width:100%;min-height:44px;margin-top:.3rem}
+/* the floating nav never covers the last row */
+@media (max-width:1023px){
+  .view .scroll,#chat-list,#search-results{padding-bottom:calc(8rem + env(safe-area-inset-bottom))!important}
+  .tabs{scroll-padding-inline:1.1rem;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  .tabs button:last-child{margin-right:1.2rem}
+}
+@media (min-width:1024px){
+  .tabs{flex-wrap:wrap;overflow:visible}
+  .chat-bar{padding-left:1rem!important;padding-right:1rem!important}
+  .call-ring{width:230px}
+}
+/* ===== v2.1 css end ===== */
 </style>
 </head>
 <body>
@@ -671,7 +777,7 @@ html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
     <div class="scroll" id="chat-list"></div>
   </section>
   <section class="view" data-tab="create">
-    <div class="top"><div class="logo">Create AnimeSoul</div></div>
+    <div class="top"><div class="logo">Create a character</div></div>
     <div class="scroll form">
       <label>Visibility</label>
       <select id="c-vis"><option>Public</option><option>Private</option></select>
@@ -691,8 +797,11 @@ html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
       <select id="c-style"><option>Immersive</option><option>Roleplay</option><option>Short</option><option>Story</option></select>
       <label>Voice</label>
       <select id="c-voice"><option>Warm anime</option><option>Cool & dry</option><option>Soft whisper</option><option>Energetic</option><option>Deep calm</option></select>
+      <label for="c-vspeed">Voice speed <span id="c-vspeed-val">1.0×</span></label>
+      <input type="range" id="c-vspeed" min="0.7" max="1.4" step="0.05" value="1" />
+      <button class="cta voice-preview" id="c-preview" type="button">▶ Preview voice</button>
       <label>Accent</label><input id="c-accent" type="color" value="#ff5c8a" />
-      <button class="primary" id="c-save" type="button">Create my AnimeSoul</button>
+      <button class="primary" id="c-save" type="button">Create character</button>
     </div>
   </section>
   <section class="view" data-tab="me">
@@ -731,6 +840,10 @@ html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
           <input type="range" id="voice-speed" min="0.6" max="1.6" step="0.05" value="1" />
           <label>Voice pitch <span id="voice-pitch-val">1.0×</span></label>
           <input type="range" id="voice-pitch" min="0.6" max="1.6" step="0.05" value="1" />
+          <label for="opt-speech-lang">Voice language</label>
+          <select id="opt-speech-lang" class="lang-select"></select>
+          <p class="lang-hint" id="speech-lang-hint">Characters speak and listen in this language.</p>
+          <button class="cta voice-preview" id="voice-preview" type="button">▶ Preview voice</button>
         </div>
       </div>
       <div style="border:1px solid var(--line);border-radius:1rem;padding:1rem;background:var(--card);margin-bottom:.8rem;text-align:center">
@@ -798,65 +911,92 @@ html.as-tv input:focus,html.as-tv textarea:focus,html.as-tv select:focus{
     <div class="chat-ui">
       <div class="chat-bar">
         <button class="icon-btn" id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="icon-btn chat-hop" id="prev-char" type="button" title="Previous">‹</button>
-        <button class="icon-btn" id="follow-btn" type="button">＋</button>
-        <div class="chat-name-wrap"><div class="name" id="chat-name"></div><span class="mood-chip" id="mood-chip" data-mood="neutral">😐 calm</span></div>
-        <button class="icon-btn chat-hop" id="next-char" type="button" title="Next">›</button>
-        <select id="chat-model" title="Chat model">
-          <option value="immersive">Immersive</option>
-          <option value="roleplay">Roleplay</option>
-          <option value="novel">Novel</option>
-          <option value="instant">Instant</option>
-          <option value="romance">Romance</option>
-          <option value="drama">Drama</option>
-          <option value="comedy">Comedy</option>
-          <option value="flirty">Flirty</option>
-          <option value="comfort">Comfort</option>
-          <option value="dark">Dark</option>
-          <option value="slice">Slice of life</option>
-          <option value="action">Action</option>
-          <option value="mystery">Mystery</option>
-        </select>
-        <button class="icon-btn" id="open-profile" type="button" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
-        <button class="icon-btn" id="voice-call" type="button" aria-label="Voice call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></button>
-        <button class="icon-btn" id="video-call" type="button" aria-label="Video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg></button>
-        <button class="icon-btn" id="immersive-btn" type="button" title="Immersive" aria-label="Immersive mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <div class="chat-name-wrap" id="chat-head" role="button" tabindex="0" aria-label="Open profile"><div class="name" id="chat-name"></div><span class="mood-chip" id="mood-chip" data-mood="neutral">😐 calm</span></div>
+        <button class="icon-btn" id="stop-speak" type="button" aria-label="Stop speaking" title="Stop speaking" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg></button>
+        <button class="icon-btn" id="voice-call" type="button" aria-label="Voice call" title="Voice call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></button>
+        <button class="icon-btn" id="video-call" type="button" aria-label="Video call (coming soon)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/></svg></button>
+        <button class="icon-btn" id="chat-menu-btn" type="button" aria-label="More chat options" title="More" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg></button>
       </div>
       <div class="intimacy"><small><span>Intimacy</span><span id="lvl">Lv.1</span></small><div class="track"><div class="fill" id="fill"></div></div></div>
       <div class="look-tag" id="look-tag"></div>
+      <div class="speaking-ind" id="speaking-ind" role="status" aria-live="polite"><i></i><i></i><i></i><span></span><button type="button" id="speaking-stop" aria-label="Stop speaking">Stop</button></div>
       <div class="msgs" id="msgs"></div>
       <div class="typing" id="typing" aria-hidden="true"><i></i><i></i><i></i></div>
       <button type="button" id="continue-btn">Continue ▸</button>
       <div class="suggest" id="suggest"></div>
       <div class="stickers" id="stickers"></div>
+      <div class="mic-ov" id="mic-ov" role="status" aria-live="polite" aria-hidden="true"><div class="mic-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mic-txt" id="mic-txt">Listening…</div><button type="button" id="mic-cancel" aria-label="Cancel voice input">Cancel</button></div>
       <div class="quick">
+        <button type="button" id="q-voice" aria-pressed="false">🎤 Voice</button>
         <button type="button" id="q-gift">Gift</button>
-        <button type="button" id="q-moments">Moments</button>
-        <button type="button" id="q-emote">Emote</button>
-        <button type="button" id="q-continue">Continue</button>
-        <button type="button" id="q-scene">Scenario</button>
-        <button type="button" id="q-voice">Voice</button>
         <button type="button" id="q-photo">Photo</button>
-        <button type="button" id="q-regen">Regen</button>
-        <button type="button" id="q-reset">Reset</button>
-        <button type="button" id="q-mem">Memory</button>
-        <button type="button" id="q-more">More</button>
+        <button type="button" id="q-moments">Moments</button>
+        <button type="button" id="q-more" aria-label="More options">⋯ More</button>
       </div>
       <form class="composer" id="composer">
         <button type="button" class="c-ic" id="emote-btn" title="Emote" aria-label="Emote"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 007 0M9 9.5h.01M15 9.5h.01"/></svg></button>
-        <button type="button" class="hold-talk c-ic" id="hold-talk" title="Hold to talk" aria-label="Hold to talk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+        <button type="button" class="hold-talk c-ic" id="hold-talk" title="Hold to talk, or tap to speak" aria-label="Hold to talk, or tap to speak" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
         <input id="input" placeholder="Say something…" maxlength="400" autocomplete="off" />
         <button type="submit" aria-label="Send" title="Send"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.4 20.4l17.45-7.48a1 1 0 000-1.84L3.4 3.6a.75.75 0 00-1.07.84l2.2 6.56a1 1 0 00.76.66L14 12l-8.71.34a1 1 0 00-.76.66l-2.2 6.56a.75.75 0 001.07.84z"/></svg></button>
       </form>
     </div>
-    <div id="call"><div id="call-face"></div><div id="call-status"></div><button class="hang" id="hang" type="button">End</button></div>
+    <div id="call" role="dialog" aria-modal="true" aria-label="Voice call" aria-hidden="true">
+      <div class="call-bg" id="call-bg" aria-hidden="true"></div>
+      <div class="call-top"><span class="call-kind">Voice call</span><span id="call-timer">00:00</span></div>
+      <div class="call-center">
+        <div class="call-ring"><div id="call-face"></div></div>
+        <div class="call-name" id="call-name"></div>
+        <div id="call-status" aria-live="polite">Calling…</div>
+        <div class="call-meter" id="call-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="call-caption" id="call-caption" aria-live="polite"></div>
+      </div>
+      <div class="call-ctrls">
+        <button type="button" class="call-btn" id="call-mute" aria-pressed="false" aria-label="Mute microphone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span>Mute</span></button>
+        <button type="button" class="call-btn hang" id="hang" aria-label="End call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5c5-4.7 13-4.7 18 0l-2.4 2.4-3.2-1.6v-2.6a12 12 0 00-6.8 0v2.6l-3.2 1.6z" fill="currentColor" stroke="none"/></svg><span>End</span></button>
+        <button type="button" class="call-btn" id="call-talk" aria-label="Talk now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h2M8 8v8M12 5v14M16 8v8M20 11v2"/></svg><span>Talk</span></button>
+      </div>
+    </div>
   </div>
 
   <div class="sheet" id="gift-sheet"><div class="panel"><h3>Gifts</h3><div id="gift-gems" class="gem-pill" style="margin-bottom:.6rem">💎 <span id="gift-gems-n">120</span></div><div id="gifts" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem"></div><button class="icon-btn" id="close-gift" type="button" style="margin-top:.7rem;width:auto;padding:.4rem .8rem;border-radius:999px">Close</button></div></div>
   <div class="sheet" id="moments-sheet"><div class="panel"><h3>Moments</h3><div id="moments-list"></div><button class="icon-btn" id="close-moments" type="button" style="margin-top:.7rem;width:auto;padding:.4rem .8rem;border-radius:999px">Close</button></div></div>
   <div class="sheet" id="onboard-sheet"><div class="panel"><img class="sheet-hero" src="icon-192.png" alt=""><h3>Welcome to AnimeSoul</h3><p style="color:var(--muted);font-size:.88rem;margin:.3rem 0 .5rem">Pick 3 interests to personalize Discover.</p><div class="onboard-tags" id="onboard-tags"></div><button class="primary" id="onboard-done" type="button" disabled>Continue</button><button class="icon-btn close-x" id="onboard-skip" type="button" style="display:block;margin:.6rem auto 0">Skip for now</button></div></div>
 
-  <div class="sheet" id="more-sheet"><div class="panel"><h3>More</h3><div class="more-grid" id="more-grid"></div><button class="icon-btn close-x" id="close-more" type="button">Close</button></div></div>
+  <div class="sheet" id="more-sheet"><div class="panel"><h3>Chat options</h3>
+    <div class="chat-menu">
+      <div class="chat-menu-row">
+        <button class="icon-btn chat-hop" id="prev-char" type="button" aria-label="Previous character"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="icon-btn" id="follow-btn" type="button" aria-label="Follow or unfollow">＋</button>
+        <button class="icon-btn" id="open-profile" type="button" aria-label="Profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+        <button class="icon-btn" id="immersive-btn" type="button" aria-label="Immersive mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button class="icon-btn chat-hop" id="next-char" type="button" aria-label="Next character"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <label class="v2lab" for="chat-model">Chat style</label>
+      <select id="chat-model" title="Chat style">
+        <option value="immersive">Immersive</option>
+        <option value="roleplay">Roleplay</option>
+        <option value="novel">Novel</option>
+        <option value="instant">Instant</option>
+        <option value="romance">Romance</option>
+        <option value="drama">Drama</option>
+        <option value="comedy">Comedy</option>
+        <option value="flirty">Flirty</option>
+        <option value="comfort">Comfort</option>
+        <option value="dark">Dark</option>
+        <option value="slice">Slice of life</option>
+        <option value="action">Action</option>
+        <option value="mystery">Mystery</option>
+      </select>
+      <div class="chat-menu-quick">
+        <button type="button" id="q-continue">Continue</button>
+        <button type="button" id="q-emote">Emote</button>
+        <button type="button" id="q-scene">Scenario</button>
+        <button type="button" id="q-regen">Regenerate</button>
+        <button type="button" id="q-mem">Save memory</button>
+        <button type="button" id="q-reset">Reset chat</button>
+      </div>
+    </div>
+    <div class="more-grid" id="more-grid"></div><button class="icon-btn close-x" id="close-more" type="button">Close</button></div></div>
   <div class="sheet" id="closet-sheet"><div class="panel"><h3>Closet · Looks</h3><p style="color:var(--muted);font-size:.8rem;margin:0 0 .5rem">First change free · then 5💎</p><div class="look-grid" id="look-grid"></div><button class="icon-btn close-x" id="close-closet" type="button">Close</button></div></div>
   <div class="sheet" id="soul-sheet"><div class="panel"><h3>Soul Cards</h3><div id="soul-list"></div><div style="margin:.6rem 0"><input id="soul-pin-title" placeholder="Pin title" style="width:100%;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:.7rem;padding:.55rem .7rem;color:#fff;margin-bottom:.35rem" /><textarea id="soul-pin-text" placeholder="Pin a card…" style="width:100%;border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:.7rem;padding:.55rem .7rem;color:#fff;min-height:56px"></textarea><button class="cta" id="soul-pin-btn" type="button" style="margin-top:.4rem">Pin a card</button></div><button class="icon-btn close-x" id="close-soul" type="button">Close</button></div></div>
   <div class="sheet" id="phone-sheet"><div class="panel"><h3>Their Phone</h3><div class="phone-frame"><div class="phone-status"><span id="phone-time">12:00</span><span id="phone-bat">🔋 84%</span></div><div class="phone-wall" id="phone-wall"></div><div class="phone-tabs" id="phone-tabs"><button type="button" class="on" data-ptab="messages">Messages</button><button type="button" data-ptab="drafts">Drafts</button><button type="button" data-ptab="notes">Notes</button></div><div class="phone-list" id="phone-list"></div></div><button class="icon-btn close-x" id="close-phone" type="button">Close</button></div></div>
@@ -2035,6 +2175,7 @@ function renderVoiceHtml(text){
   let h=vfEsc(text);
   h=h.replace(/\[([^\]\n]{1,24})\]/g,'<span class="vf-tag">$1</span>');
   h=h.replace(/\*([^*\n]{1,80})\*/g,'<i class="vf-act">$1</i>');
+  h=h.replace(/\s*(<i class="vf-act">[^<]*<\/i>)\s*/g,"$1");
   return h;
 }
 function vfParseTag(text){ const m=String(text||"").match(/\[([^\]]{1,24})\]/); return m?m[1].toLowerCase():"" }
@@ -2116,8 +2257,7 @@ function voicePitch(){ const n=Number(store.get("voicePitch",1)); return Number.
 function voicesMuted(){ return !!store.get("voiceMute",false) }
 
 let _ttsAudio=null, _ttsSrc=null, _ttsCtx=null, _ttsProxyOk=null, _ttsProxyAt=0;
-function stopAllSpeech(){
-  try{ if(typeof speechSynthesis!=="undefined") speechSynthesis.cancel(); }catch(_){}
+function _stopStudioAudio(){
   try{ if(_ttsAudio){ _ttsAudio.onended=null; _ttsAudio.onerror=null; _ttsAudio.pause(); _ttsAudio.removeAttribute("src"); _ttsAudio.load(); _ttsAudio=null; } }catch(_){ _ttsAudio=null; }
   try{ if(_ttsSrc){ _ttsSrc.onended=null; _ttsSrc.stop(); _ttsSrc=null; } }catch(_){ _ttsSrc=null; }
   try{ if(_ttsCtx){ _ttsCtx.close(); _ttsCtx=null; } }catch(_){ _ttsCtx=null; }
@@ -2254,53 +2394,268 @@ function ttsBrowserBase(c, vfTag){
   pitch*=voicePitch();
   return {rate:Math.max(.5,Math.min(2,rate)), pitch:Math.max(0,Math.min(2,pitch)), vol, gender:g};
 }
-function pickBrowserVoice(gender){
-  try{
-    const vs=(typeof speechSynthesis!=="undefined" && speechSynthesis.getVoices && speechSynthesis.getVoices())||[];
-    if(!vs.length) return null;
-    const en=vs.filter(v=>/en[-_]?/i.test(v.lang||"")||/english/i.test(v.name||""));
-    const pool=en.length?en:vs;
-    const re=gender==="female"?/female|woman|girl|samantha|victoria|karen|moira|zira|siri|fiona|tessa|veena|susan|hazel|kate|linda|heera/i
-      :gender==="male"?/male|man|boy|daniel|david|alex|fred|tom|james|mark|george|ravi|google us english male/i
-      :null;
-    if(re){ const hit=pool.find(v=>re.test(v.name)||re.test(v.voiceURI||"")); if(hit) return hit; }
-    return pool[Math.min(1, pool.length-1)]||pool[0];
-  }catch(_){ return null; }
+/* ==== AS_VOICE_V2: a distinct browser voice per character, chunked speech, play/pause/stop, device language ==== */
+const AS_SPEECH_LANGS=[["auto","Device language"],["en-US","English (US)"],["en-GB","English (UK)"],["en-NG","English (Nigeria)"],["en-IN","English (India)"],["en-AU","English (Australia)"],["es-ES","Español (España)"],["es-MX","Español (México)"],["fr-FR","Français"],["de-DE","Deutsch"],["it-IT","Italiano"],["pt-BR","Português (Brasil)"],["pt-PT","Português (Portugal)"],["nl-NL","Nederlands"],["pl-PL","Polski"],["tr-TR","Türkçe"],["ru-RU","Русский"],["uk-UA","Українська"],["ar-SA","العربية"],["he-IL","עברית"],["hi-IN","हिन्दी"],["bn-IN","বাংলা"],["id-ID","Bahasa Indonesia"],["ms-MY","Bahasa Melayu"],["fil-PH","Filipino"],["vi-VN","Tiếng Việt"],["th-TH","ไทย"],["ja-JP","日本語"],["ko-KR","한국어"],["zh-CN","中文 (简体)"],["zh-TW","中文 (繁體)"],["sw-KE","Kiswahili"],["yo-NG","Yorùbá"],["ha-NG","Hausa"],["ig-NG","Igbo"],["zu-ZA","isiZulu"],["am-ET","አማርኛ"]];
+function asDeviceLang(){ return (navigator.languages&&navigator.languages[0])||navigator.language||"en-US" }
+function asSpeechLang(){ const o=store.get("speechLang","auto"); return (o&&o!=="auto")?o:asDeviceLang() }
+function asTtsSupported(){ return typeof window!=="undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance!=="undefined" }
+function asAllVoices(){ try{ return (window.speechSynthesis&&speechSynthesis.getVoices())||[] }catch(_){ return [] } }
+const AS_FEM_RE=/female|woman|girl|samantha|victoria|karen|moira|zira|fiona|tessa|veena|susan|hazel|kate|linda|heera|serena|allison|\bava\b|joanna|salli|kimberly|\bivy\b|amelie|\banna\b|paulina|monica|luciana|yuna|kyoko|mei-jia|sin-ji|ting-ting|alice|ellen|\bsara\b|nora|zosia|milena|katya|lekha|damayanti|ioana|laura|mariska|melina|carmit|yelda|amira|kanya|lana|catherine|\baria\b|jenny|sonia|libby|natasha|clara|elsa|denise|hortense|julie|helena|sabina|dalia|nanami|xiaoxiao|xiaoyi|ezinne|neerja|swara|sapna/i;
+const AS_MALE_RE=/\bmale\b|\bman\b|daniel|david|\balex\b|fred|\btom\b|james|\bmark\b|george|ravi|rishi|aaron|arthur|oliver|thomas|jorge|diego|\bjuan\b|luca|xander|yuri|maged|tarik|otoya|hattori|\bguy\b|ryan|\beric\b|christopher|brian|guillaume|henri|conrad|stefan|keita|kangkang|yunxi|yunyang|william|liam|prabhat|\bsean\b|abeo|madhur|hemant/i;
+function asVoiceGender(v){ const n=String((v&&v.name)||"")+" "+String((v&&v.voiceURI)||""); if(/female/i.test(n)||AS_FEM_RE.test(n)) return "female"; if(AS_MALE_RE.test(n)) return "male"; return "" }
+function asVoicePool(lang){
+  const vs=asAllVoices(); if(!vs.length) return [];
+  const norm=x=>String(x||"").toLowerCase().replace(/_/g,"-");
+  const L=norm(lang), base=L.split("-")[0];
+  let pool=vs.filter(v=>norm(v.lang)===L);
+  const same=vs.filter(v=>norm(v.lang).split("-")[0]===base);
+  if(pool.length<4 && same.length>pool.length) pool=same;
+  if(!pool.length) pool=vs.filter(v=>/^en/i.test(v.lang||""));
+  if(!pool.length) pool=vs;
+  return pool.slice().sort((a,b)=>String(a.voiceURI||a.name).localeCompare(String(b.voiceURI||b.name)));
 }
-function speakBrowser(text, c){
-  if(typeof speechSynthesis==="undefined" || !speechSynthesis) return;
-  const vfTag=vfParseTag(text)||(typeof currentMood!=="undefined"?({excited:"excited",happy:"giggles",sad:"sighs",flirty:"teasing",shy:"whispers",scared:"whispers"}[currentMood]||""):"");
-  const raw=vfSpeakable(text);
-  if(!raw) return;
-  const u=new SpeechSynthesisUtterance(raw.slice(0,280));
-  const cfg=ttsBrowserBase(c, vfTag);
-  u.rate=cfg.rate; u.pitch=cfg.pitch; u.volume=cfg.vol;
-  const v=pickBrowserVoice(cfg.gender);
-  if(v) u.voice=v;
-  speechSynthesis.speak(u);
+const AS_ARCH_VOICE={gentle:{p:1.06,r:.93},hotblooded:{p:1.03,r:1.1},stoic:{p:.86,r:.9},mentor:{p:.84,r:.9},coach:{p:.97,r:1.04},flirty:{p:1.05,r:.96}};
+function asAgeHint(c){ const t=((c.blurb||"")+" "+(c.tagline||"")+" "+(c.tags||[]).join(" ")+" "+(c.series||"")).toLowerCase(); if(/\b(elder|old|veteran|captain|ancient|grand\w*|professor|retired|commander|sensei|keeper)\b/.test(t)) return "older"; if(/\b(school|student|academy|high|kid|young|teen|freshman|junior|dorm)\b/.test(t)) return "young"; return "adult" }
+function asVoiceProfile(c){
+  c=c||{};
+  const g=charGender(c); const seed=hashId(String(c.id||c.name||"x"));
+  const lang=asSpeechLang(); const pool=asVoicePool(lang);
+  let cands=pool.filter(v=>asVoiceGender(v)===g);
+  if(!cands.length) cands=pool.filter(v=>!asVoiceGender(v));
+  if(!cands.length) cands=pool;
+  const voice=cands.length?cands[seed%cands.length]:null;
+  const base=AS_ARCH_VOICE[c.archetype]||AS_ARCH_VOICE.gentle;
+  let p=base.p, r=base.r;
+  const label=String(c.voiceLabel||"").toLowerCase();
+  if(/whisper|soft/.test(label)){ p*=1.05; r*=.9 } else if(/energetic/.test(label)){ p*=1.06; r*=1.1 } else if(/deep|calm/.test(label)){ p*=.85; r*=.92 } else if(/cool|dry/.test(label)){ p*=.92; r*=.96 } else if(/warm/.test(label)){ p*=1.02; r*=.98 }
+  if(g==="female") p*=1.06; else if(g==="male") p*=.9;
+  const age=asAgeHint(c); if(age==="young"){ p*=1.05; r*=1.03 } else if(age==="older"){ p*=.9; r*=.93 }
+  // spread pitch and pace per character so two characters on the same voice still sound different
+  const spread=cands.length>2?.06:.13;
+  p*=1-spread+(((seed>>>4)%101)/100)*spread*2;
+  r*=.95+((seed>>>9)%11)/100;
+  if(c.voiceRate) r*=Math.max(.6,Math.min(1.6,Number(c.voiceRate)||1));
+  return {voice, lang:voice?voice.lang:lang, pitch:p, rate:r, gender:g};
 }
-function speakText(text, c){
-  try{
-    if(voicesMuted()) return;
-    const raw=vfSpeakable(text);
-    if(!raw) return;
-    stopAllSpeech();
-    const voice=geminiVoiceFor(c);
-    const style=ttsStyleFor(text, c);
-    fetchGeminiAudio(raw.slice(0,500), voice, style)
-      .then(blob=>playTtsBlob(blob))
-      .catch(()=>{ try{ speakBrowser(text, c); }catch(_){ } });
-  }catch(e){
-    try{ speakBrowser(text, c); }catch(_){ }
-  }
+const AS_EMO=[
+  [/excit|gasp|cheer|thrill|yell|shout|beam/, {p:1.12,r:1.12,v:1}],
+  [/whisper|hush|murmur|quiet/, {p:1,r:.84,v:.55}],
+  [/low voice|\blow\b|grave|serious|cold|firm|stern|flat/, {p:.88,r:.92,v:.95}],
+  [/sigh|sad|sorrow|wistful|tear|sniff|down/, {p:.9,r:.85,v:.82}],
+  [/angry|huff|frown|snap|growl|annoy|glare/, {p:.94,r:1.08,v:1}],
+  [/giggl|laugh|teas|smirk|grin|playful|chuckl/, {p:1.08,r:1.03,v:1}],
+  [/shy|blush|nervous|stammer|fluster|scared/, {p:1.07,r:.9,v:.75}],
+  [/soft|gentle|warm|calm|tender|smil|happy/, {p:1.02,r:.93,v:.9}],
+  [/curious|wonder|tilt|hmm/, {p:1.05,r:.98,v:1}]
+];
+const AS_MOOD_EMO={excited:"excited",happy:"smiles",sad:"sigh",flirty:"teasing",shy:"shy",scared:"whisper",angry:"angry",curious:"curious",neutral:""};
+function asEmotion(tag,mood){ const t=String(tag||"").toLowerCase()||AS_MOOD_EMO[mood]||""; if(t) for(const [re,e] of AS_EMO) if(re.test(t)) return e; return {p:1,r:1,v:1} }
+function asSpeakable(text){
+  let s=String(text==null?"":text);
+  s=s.replace(/<[^>]+>/g," ").replace(/^\s*(?:🎤|💬|📞)\s*/u,"");
+  s=s.replace(/\*[^*]*\*/g," , ").replace(/\[[^\]]*\]/g," ");
+  s=s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,"");
+  s=s.replace(/[“”«»„"]/g,"").replace(/[‘’]/g,"'");
+  s=s.replace(/\s*(…|\.\.\.)\s*/g,"… ").replace(/\s*[—–]\s*/g,", ").replace(/~+/g,"");
+  s=s.replace(/(\s*,\s*){2,}/g,", ").replace(/\s+([,.!?…])/g,"$1").replace(/^[\s,.;:]+/,"").replace(/\s+/g," ").trim();
+  return s;
 }
+function asChunks(s,max){
+  max=max||170;
+  const g=vfAbbrevGuard(s);
+  const parts=(g.match(/[^.!?…。！？]+(?:[.!?…。！？]+['")\]]*|$)/g)||[g]).map(x=>vfAbbrevRestore(x).trim()).filter(Boolean);
+  const out=[];
+  parts.forEach(p=>{
+    while(p.length>max){ let cut=p.lastIndexOf(",",max); if(cut<40) cut=p.lastIndexOf(" ",max); if(cut<40) cut=max; out.push(p.slice(0,cut+1).trim()); p=p.slice(cut+1).trim(); }
+    if(!p) return;
+    // very short bits ride with the previous sentence so the pace stays natural
+    if(out.length && p.length<14 && out[out.length-1].length+p.length<max) out[out.length-1]+=" "+p; else out.push(p);
+  });
+  return out;
+}
+const AS_IC={
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/></svg>',
+  stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg>'
+};
+const ASV={token:0,playing:false,paused:false,bubble:null,who:null,text:"",warned:0};
+function asStopSpeech(){
+  ASV.token++;
+  try{ if(asTtsSupported()) speechSynthesis.cancel() }catch(_){}
+  try{ _stopStudioAudio() }catch(_){}
+  if(ASV.playing||ASV.paused||ASV.bubble){ ASV.playing=false; ASV.paused=false; ASV.bubble=null; asPaintSpeaking() }
+}
+function stopAllSpeech(){ asStopSpeech() }
+function asVoiceUnavailable(){
+  const now=Date.now(); if(now-ASV.warned>6000){ ASV.warned=now; toast("Voice isn't available on this device") }
+}
+function speakText(text,c,opts){
+  opts=opts||{};
+  if(voicesMuted() && !opts.force){ if(opts.bubble) toast("Character voices are muted. Turn them on in Me."); return Promise.resolve(false) }
+  c=c||current||{};
+  let raw=String(text==null?"":text);
+  if(c.short && raw.startsWith(c.short+": ")) raw=raw.slice(c.short.length+2);
+  const spoken=asSpeakable(raw); if(!spoken) return Promise.resolve(false);
+  if(!asTtsSupported()){ asVoiceUnavailable(); return Promise.resolve(false) }
+  asStopSpeech();
+  const tok=ASV.token; const prof=asVoiceProfile(c);
+  const emo=asEmotion(vfParseTag(raw), typeof currentMood!=="undefined"?currentMood:"");
+  const chunks=asChunks(spoken);
+  ASV.playing=true; ASV.paused=false; ASV.bubble=opts.bubble||null; ASV.who=c; ASV.text=spoken;
+  asPaintSpeaking();
+  return new Promise(res=>{
+    let i=0, started=false, done=false;
+    const finish=ok=>{ if(done) return; done=true; clearTimeout(watchdog); if(tok===ASV.token){ ASV.playing=false; ASV.paused=false; ASV.bubble=null; asPaintSpeaking() } res(ok) };
+    const watchdog=setTimeout(()=>{ if(tok===ASV.token && !started && !(window.speechSynthesis&&speechSynthesis.speaking)){ asVoiceUnavailable(); try{ speechSynthesis.cancel() }catch(_){} finish(false) } }, 5000);
+    const next=()=>{
+      if(tok!==ASV.token) return finish(false);
+      if(i>=chunks.length) return finish(true);
+      const u=new SpeechSynthesisUtterance(chunks[i++]);
+      u.lang=prof.lang; if(prof.voice) u.voice=prof.voice;
+      u.pitch=Math.max(.1,Math.min(2,prof.pitch*emo.p*voicePitch()));
+      u.rate=Math.max(.5,Math.min(2,prof.rate*emo.r*voiceSpeed()));
+      u.volume=Math.max(0,Math.min(1,emo.v));
+      u.onstart=()=>{ started=true };
+      u.onend=()=>{ if(tok!==ASV.token) return finish(false); setTimeout(next, /[?!]$/.test(u.text)?160:90) };
+      u.onerror=e=>{ const er=e&&e.error; if(er==="interrupted"||er==="canceled"){ if(tok!==ASV.token) finish(false); return } if(!started) asVoiceUnavailable(); finish(false) };
+      try{ speechSynthesis.speak(u) }catch(_){ asVoiceUnavailable(); finish(false) }
+    };
+    setTimeout(next,40); // Chrome can drop an utterance queued in the same tick as cancel()
+  });
+}
+function asPauseSpeech(){ if(!ASV.playing||ASV.paused) return; try{ speechSynthesis.pause() }catch(_){} ASV.paused=true; asPaintSpeaking() }
+function asResumeSpeech(){ if(!ASV.paused) return; try{ speechSynthesis.resume() }catch(_){} ASV.paused=false; asPaintSpeaking() }
+function asBubbleToggle(b,text,who){
+  if(b && ASV.bubble===b && ASV.playing){ if(ASV.paused) asResumeSpeech(); else asPauseSpeech(); return }
+  speakText(text, who||current, {bubble:b});
+}
+function asBubbleControls(d,text,who){
+  const box=document.createElement("span"); box.className="bubble-ctl";
+  const play=document.createElement("button"); play.type="button"; play.className="bubble-play"; play.innerHTML=AS_IC.play; play.setAttribute("aria-label","Play voice"); play.title="Play voice";
+  const stop=document.createElement("button"); stop.type="button"; stop.className="bubble-stop"; stop.innerHTML=AS_IC.stop; stop.setAttribute("aria-label","Stop voice"); stop.title="Stop voice";
+  play.onclick=ev=>{ ev.stopPropagation(); asBubbleToggle(d, d.dataset.say||text, who) };
+  stop.onclick=ev=>{ ev.stopPropagation(); stopAllSpeech() };
+  box.appendChild(play); box.appendChild(stop);
+  return box;
+}
+function asPaintSpeaking(){
+  document.querySelectorAll(".bubble.playing").forEach(b=>{ if(b!==ASV.bubble){ b.classList.remove("playing","paused"); asSetPlayBtn(b,false) } });
+  if(ASV.bubble && ASV.playing){ ASV.bubble.classList.add("playing"); ASV.bubble.classList.toggle("paused",ASV.paused); asSetPlayBtn(ASV.bubble,!ASV.paused) }
+  const on=ASV.playing;
+  const st=document.getElementById("stop-speak"); if(st) st.hidden=!on;
+  const ind=document.getElementById("speaking-ind");
+  if(ind){ ind.classList.toggle("on",on); ind.classList.toggle("paused",ASV.paused); const sp=ind.querySelector("span"); if(sp) sp.textContent=on?(((ASV.who&&ASV.who.short)||"")+(ASV.paused?" · paused":" is speaking…")):"" }
+  try{ asCallSpeaking(on) }catch(_){}
+}
+function asSetPlayBtn(b,playing){ const p=b.querySelector(".bubble-play"); if(!p) return; p.innerHTML=playing?AS_IC.pause:AS_IC.play; const l=playing?"Pause voice":"Play voice"; p.setAttribute("aria-label",l); p.title=l }
 function maybeAutoVoice(text){
   if(!store.get("autoVoice",false)) return;
   if(voicesMuted()) return;
   if(!current) return;
-  speakText(text, current);
+  if(typeof ASC!=="undefined" && ASC.on) return;
+  const b=[...document.querySelectorAll("#msgs .bubble.them")].pop();
+  speakText(text, current, {bubble:b||null});
 }
-try{ if(typeof speechSynthesis!=="undefined" && speechSynthesis.getVoices){ speechSynthesis.getVoices(); speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>speechSynthesis.getVoices()); } }catch(_){}
+try{ if(asTtsSupported() && speechSynthesis.getVoices){ speechSynthesis.getVoices(); speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>speechSynthesis.getVoices()); } }catch(_){}
+// release speech if the page is hidden or closed mid-sentence
+window.addEventListener("pagehide",()=>{ try{ stopAllSpeech() }catch(_){} });
+
+/* ---- Listening: Web Speech recognition with a live mic level meter ---- */
+const AS_SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+function asMicMsg(code){
+  return ({
+    denied:"Microphone is blocked. Allow mic access for this site in your browser settings, then try again.",
+    unsupported:"Voice input isn't supported in this browser. Try Chrome, Edge or Safari, or type instead.",
+    nomic:"No microphone found. Connect one, or type instead.",
+    network:"Voice input needs an internet connection. Check your connection and try again.",
+    nospeech:"I didn't catch that. Try again a little closer to the mic.",
+    insecure:"Voice input needs a secure (https) page."
+  })[code]||"The mic stopped. Try again.";
+}
+async function asOpenMic(){
+  if(window.isSecureContext===false) throw {code:"insecure"};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw {code:AS_SR?"nometer":"unsupported"};
+  try{ return await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}) }
+  catch(e){ const n=e&&e.name; throw {code:(n==="NotAllowedError"||n==="SecurityError"||n==="PermissionDeniedError")?"denied":(n==="NotFoundError"||n==="DevicesNotFoundError"||n==="OverconstrainedError")?"nomic":"nometer"} }
+}
+function asMeter(stream,onLevel){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC||!stream) return ()=>{};
+    const ctx=new AC(); const src=ctx.createMediaStreamSource(stream); const an=ctx.createAnalyser(); an.fftSize=512; src.connect(an);
+    const buf=new Uint8Array(an.fftSize); let raf=0, alive=true;
+    const tick=()=>{ if(!alive) return; an.getByteTimeDomainData(buf); let sum=0; for(let i=0;i<buf.length;i++){ const v=(buf[i]-128)/128; sum+=v*v } onLevel(Math.min(1,Math.sqrt(sum/buf.length)*5)); raf=requestAnimationFrame(tick) };
+    tick();
+    return ()=>{ alive=false; cancelAnimationFrame(raf); try{ ctx.close() }catch(_){} };
+  }catch(_){ return ()=>{} }
+}
+function asListen(o){
+  o=o||{};
+  const ctl={done:false,rec:null,stream:null,stopMeter:()=>{},final:"",interim:"",err:"",userStop:false,retried:false};
+  const cleanup=()=>{ try{ ctl.stopMeter() }catch(_){} ctl.stopMeter=()=>{}; if(ctl.stream){ try{ ctl.stream.getTracks().forEach(t=>t.stop()) }catch(_){} ctl.stream=null } };
+  const finish=reason=>{ if(ctl.done) return; ctl.done=true; cleanup(); let t=ctl.final.trim(); if(!t && ctl.userStop && !ctl.aborted) t=ctl.interim.trim(); if(t && !ctl.aborted) o.onFinal&&o.onFinal(t); o.onEnd&&o.onEnd(ctl.aborted?"aborted":(t?"ok":reason||"nospeech")) };
+  ctl.stop=()=>{ ctl.userStop=true; if(ctl.rec){ try{ ctl.rec.stop() }catch(_){ finish() } } else finish("aborted") };
+  ctl.abort=()=>{ ctl.aborted=true; if(ctl.rec){ try{ ctl.rec.abort() }catch(_){} } finish("aborted") };
+  if(!o.keepSpeech) stopAllSpeech(); // barge-in: talking always cuts the character off
+  if(!AS_SR){ setTimeout(()=>finish("unsupported"),0); return ctl }
+  const startRec=()=>{
+    if(ctl.done) return;
+    let rec;
+    try{ rec=new AS_SR() }catch(_){ return finish("unsupported") }
+    ctl.rec=rec;
+    rec.lang=asSpeechLang(); rec.interimResults=true; rec.continuous=!!o.continuous; rec.maxAlternatives=1;
+    rec.onstart=()=>{ o.onStart&&o.onStart() };
+    rec.onresult=e=>{
+      let interim="";
+      for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i]; const tx=r[0]&&r[0].transcript||""; if(r.isFinal){ ctl.final+=(ctl.final?" ":"")+tx.trim(); o.onFinalPart&&o.onFinalPart(tx.trim(), ctl) } else interim+=tx }
+      ctl.interim=interim; o.onInterim&&o.onInterim((ctl.final+" "+interim).trim());
+    };
+    rec.onerror=e=>{ ctl.err=e&&e.error||"error" };
+    rec.onend=()=>{
+      if(ctl.done) return;
+      // some phones can't share the mic between the level meter and recognition: drop the meter and retry once
+      if(ctl.err==="audio-capture" && ctl.stream && !ctl.retried){ ctl.retried=true; ctl.err=""; cleanup(); o.onLevel&&o.onLevel(-1); return startRec() }
+      const m={"not-allowed":"denied","service-not-allowed":"denied","no-speech":"nospeech","audio-capture":"nomic","network":"network","aborted":"aborted","language-not-supported":"unsupported"};
+      finish(m[ctl.err]||(ctl.err?"error":"nospeech"));
+    };
+    try{ rec.start() }catch(_){ finish("error") }
+  };
+  if(o.meter===false){ startRec(); return ctl }
+  asOpenMic().then(stream=>{ if(ctl.done){ try{ stream.getTracks().forEach(t=>t.stop()) }catch(_){} return } ctl.stream=stream; ctl.stopMeter=asMeter(stream,l=>o.onLevel&&o.onLevel(l)); startRec() })
+    .catch(e=>{ const code=e&&e.code; if(code==="denied"||code==="nomic"||code==="insecure"||code==="unsupported") return finish(code); o.onLevel&&o.onLevel(-1); startRec() });
+  return ctl;
+}
+function asPaintMeter(boxSel,l){
+  const bars=document.querySelectorAll(boxSel+" i"); if(!bars.length) return;
+  const box=bars[0].parentNode; box.classList.toggle("idle",l<0);
+  bars.forEach((b,i)=>{ const k=l<0?0:Math.max(.12,Math.min(1,l*(.55+.45*Math.abs(Math.sin(Date.now()/140+i*1.7))))); b.style.transform="scaleY("+k.toFixed(2)+")" });
+}
+/* one mic session at a time for Hold to talk and the Voice chip */
+const ASM={ctl:null,src:null};
+function asMicStop(){ if(ASM.ctl){ ASM.ctl.abort(); ASM.ctl=null } }
+function asMicSession(srcBtn){
+  if(ASM.ctl){ ASM.ctl.stop(); return null }
+  if(!current){ toast("Open a chat first"); return null }
+  if(!AS_SR){ toast(asMicMsg((navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?"unsupported":"unsupported")); return null }
+  const ov=document.getElementById("mic-ov"), txt=document.getElementById("mic-txt");
+  ASM.src=srcBtn||null; if(srcBtn){ srcBtn.classList.add("listening"); srcBtn.setAttribute("aria-pressed","true") }
+  if(ov){ ov.classList.add("on"); ov.setAttribute("aria-hidden","false") } if(txt) txt.textContent="Allow the microphone if asked…";
+  const ctl=asListen({
+    onStart:()=>{ if(txt&&!ctl.final&&!ctl.interim) txt.textContent="Listening… speak now" },
+    onLevel:l=>asPaintMeter("#mic-ov .mic-meter",l),
+    onInterim:t=>{ if(txt) txt.textContent=t||"Listening…" },
+    onFinal:t=>{ const inp=document.getElementById("input"); if(inp&&current){ inp.value=t.slice(0,400); document.getElementById("composer").requestSubmit() } },
+    onEnd:r=>{
+      if(ASM.ctl===ctl) ASM.ctl=null;
+      if(ov){ ov.classList.remove("on"); ov.setAttribute("aria-hidden","true") }
+      if(ASM.src){ ASM.src.classList.remove("listening","holding"); ASM.src.setAttribute("aria-pressed","false") } ASM.src=null;
+      if(r!=="ok" && r!=="aborted") toast(asMicMsg(r));
+    }
+  });
+  ASM.ctl=ctl;
+  return ctl;
+}
+/* ==== end AS_VOICE_V2 ==== */
+
 /* ==== end GEMINI_TTS_V1 ==== */
 
 
@@ -2709,11 +3064,9 @@ function openProfile(id){
   $("#profile").classList.add("on"); $("#nav").style.display="none";
 }
 function renderComments(){
-  const list=store.get("comments_"+current.id, [
-    {user:"Mika", text:"This intro hits so hard"},
-    {user:"Ken", text:"Voice vibe is perfect"},
-  ]);
+  const list=store.get("comments_"+current.id, []);
   const el=$("#prof-comments"); el.innerHTML="";
+  if(!list.length){ el.innerHTML='<div class="comments-empty">No comments yet. Be the first to say something nice.</div>'; return; }
   list.forEach(c=>{const d=document.createElement("div"); d.className="comment"; d.innerHTML=`<b>${esc(c.user)}</b>${esc(c.text)}`; el.appendChild(d)});
 }
 $("#prof-back").onclick=()=>{$("#profile").classList.remove("on"); go("discover")};
@@ -2883,11 +3236,9 @@ function addMsg(text,who,html,opts){
   const heart=document.createElement("span"); heart.className="heart"; heart.textContent="♡"; heart.title="Like";
   heart.onclick=ev=>{ev.stopPropagation(); heart.classList.toggle("on"); heart.textContent=heart.classList.contains("on")?"♥":"♡"; if(heart.classList.contains("on")&&current&&!groupMembers) addAff(current.id,1)};
   d.appendChild(heart);
-  if(who==="them"){
-    const play=document.createElement("button"); play.type="button"; play.className="bubble-play"; play.textContent="▶"; play.title="Play voice";
-    const speakWho=current; const speakTxt=String(text||"").replace(/<[^>]+>/g,"");
-    play.onclick=ev=>{ev.stopPropagation(); speakText(speakTxt, speakWho||current)};
-    d.appendChild(play);
+  if(who==="them" && !(opts&&opts.noVoice)){
+    const speakWho=current; d.dataset.say=String(text||"").replace(/<[^>]+>/g,"");
+    d.appendChild(asBubbleControls(d, d.dataset.say, speakWho));
   }
   $("#msgs").appendChild(d); $("#msgs").scrollTop=99999;
   try{ v2AfterMsg(d,who,!!html,opts); }catch(e){ console.error(e); }
@@ -2990,15 +3341,7 @@ $("#q-gift").onclick=()=>{
 };
 $("#close-gift").onclick=()=>$("#gift-sheet").classList.remove("on");
 $("#q-scene").onclick=()=>{const s=SCENES[Math.floor(Math.random()*SCENES.length)]; addMsg("Scenario: "+s.t,"me"); lastBot=s.p; addMsg(lastBot,"them"); addAff(current.id,6)};
-$("#q-voice").onclick=()=>{
-  addMsg("🎤 Voice message","me");
-  setTimeout(()=>{
-    lastBot=humanLine(current,"hello");
-    addMsg("🎤 "+lastBot,"them");
-    speakText(lastBot, current);
-  },400);
-  addAff(current.id,5);
-};
+$("#q-voice").onclick=()=>{ asMicSession($("#q-voice")) };
 $("#q-photo").onclick=()=>{
   addMsg(pick(["Send a pic?","Can I see you?","Photo?"]),"me");
   setTimeout(()=>{
@@ -3021,16 +3364,148 @@ $("#q-regen").onclick=()=>{
   const photoCap=_b.querySelector(".photo-cap");
   if(photoCap){ photoCap.innerHTML=renderVoiceHtml(lastBot); }
   else {
-    const _k=[..._b.querySelectorAll(".heart,.bubble-play")]; _b.innerHTML=renderVoiceHtml(lastBot); _k.forEach(x=>_b.appendChild(x));
-    const _p=_b.querySelector(".bubble-play"); if(_p){ const _t=lastBot,_w=current; _p.onclick=ev=>{ev.stopPropagation(); speakText(_t,_w)} }
+    const _k=[..._b.querySelectorAll(".heart,.bubble-ctl")]; if(ASV.bubble===_b) stopAllSpeech(); _b.innerHTML=renderVoiceHtml(lastBot); _k.forEach(x=>_b.appendChild(x));
+    _b.dataset.say=String(lastBot);
   }
   toast("Regenerated");
 };
 $("#q-reset").onclick=()=>{ if(!current) return toast("Open a chat first"); if(!confirm("Reset this chat?")) return; $("#msgs").innerHTML=""; if(current&&!(groupMembers&&groupMembers.length)) clearHist(current.id); setMood("neutral"); lastUserMsg=""; if(groupMembers&&groupMembers.length){ lastBot="Group chat · "+groupMembers.map(m=>m.short).join(", "); addMsg(lastBot,"them",null,{plain:true}); } else { lastBot=voice(current).hi; addMsg(lastBot,"them"); } toast("Chat reset")};
 $("#q-mem").onclick=()=>{if(!current) return toast("Open a chat first"); const t=cleanText(prompt("Save a memory?"),200); if(!t)return; const m=store.get("memories",[]); m.push({who:current.short,t}); store.set("memories",m.slice(-40)); toast("Memory saved")};
 
-function call(kind){ if(!current) return toast("Open a chat first"); $("#call").classList.add("on"); $("#call-face").innerHTML=pic(current,"face"); $("#call-status").textContent=`${kind} calling ${current.short}…`; setTimeout(()=>{if($("#call").classList.contains("on")){$("#call-status").textContent=`${current.short} · connected (sandbox)`; const hi=(voice(current).hi||("Hey — it's "+current.short)); speakText(hi, current)}},900); addAff(current.id,7)}
-$("#voice-call").onclick=()=>call("Voice"); $("#video-call").onclick=()=>call("Video"); $("#hang").onclick=()=>{try{stopAllSpeech()}catch(_){}$("#call").classList.remove("on")};
+/* ==== AS_CALL_V2: a real voice call loop: listen, reply, speak, with barge-in, mute, timer and End ==== */
+const ASC={on:false,muted:false,t0:0,timer:null,ctl:null,barge:null,barged:false,silent:0,turn:0,who:null,phase:"",line:""};
+function asCallSpeaking(on){ const el=document.getElementById("call"); if(el) el.classList.toggle("speaking",!!on&&ASC.on) }
+function callSet(status,phase){ if(phase) ASC.phase=phase; const s=document.getElementById("call-status"); if(s) s.textContent=status; const el=document.getElementById("call"); if(el) el.dataset.phase=ASC.phase }
+function callFmt(ms){ const t=Math.max(0,Math.floor(ms/1000)); const h=Math.floor(t/3600), m=Math.floor(t/60)%60, s=t%60; return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(s).padStart(2,"0") }
+function callPaintTimer(){ const t=document.getElementById("call-timer"); if(t) t.textContent=ASC.t0?callFmt(Date.now()-ASC.t0):"00:00" }
+function callPaintMute(){ const b=document.getElementById("call-mute"); if(!b) return; b.setAttribute("aria-pressed",ASC.muted?"true":"false"); b.setAttribute("aria-label",ASC.muted?"Unmute microphone":"Mute microphone"); const sp=b.querySelector("span"); if(sp) sp.textContent=ASC.muted?"Unmute":"Mute"; b.classList.toggle("on",ASC.muted) }
+function callStopListening(){ [ASC.ctl,ASC.barge].forEach(c=>{ try{ c&&c.abort() }catch(_){} }); ASC.ctl=null; ASC.barge=null; ASC.barged=false; asPaintMeter("#call-meter",0) }
+function call(kind){
+  if(!current) return toast("Open a chat first");
+  if(kind==="Video") return toast("Video calls are coming soon");
+  if(groupMembers&&groupMembers.length) return toast("Calls work in one-to-one chats");
+  if(ASC.on) return;
+  stopAllSpeech(); asMicStop();
+  Object.assign(ASC,{on:true,muted:false,t0:0,silent:0,turn:0,who:current,line:"",barged:false});
+  const el=document.getElementById("call"); el.classList.add("on"); el.setAttribute("aria-hidden","false");
+  document.getElementById("call-bg").innerHTML=pic(current,"",true);
+  document.getElementById("call-face").innerHTML=pic(current,"face",true);
+  document.getElementById("call-name").textContent=current.short;
+  document.getElementById("call-caption").textContent="";
+  callPaintTimer(); callPaintMute();
+  callSet("Calling "+current.short+"…","ringing");
+  try{ tone(660,660,.25,.04); setTimeout(()=>{ if(ASC.on&&!ASC.t0) tone(660,660,.25,.04) },700) }catch(_){}
+  setTimeout(()=>{
+    if(!ASC.on) return;
+    ASC.t0=Date.now(); clearInterval(ASC.timer); ASC.timer=setInterval(callPaintTimer,1000); callPaintTimer();
+    callSet("Connected","speaking");
+    const hi=voiceFirst(voice(ASC.who).hi||("Hey, it's "+ASC.who.short+"."), ASC.who, currentMood);
+    callSpeak(hi);
+  },1400);
+}
+function callSpeak(line){
+  if(!ASC.on) return;
+  ASC.line=line;
+  document.getElementById("call-caption").innerHTML=renderVoiceHtml(line);
+  callSet(ASC.who.short+" is speaking…","speaking");
+  callStartBarge(line);
+  speakText(line, ASC.who, {force:true}).then(()=>{
+    if(!ASC.on || ASC.barged) return;
+    const b=ASC.barge; ASC.barge=null; try{ b&&b.abort() }catch(_){}
+    if(ASC.phase==="speaking") setTimeout(()=>{ if(ASC.on&&ASC.phase==="speaking"&&!ASC.ctl) callListen() },220);
+  });
+}
+function callListen(){
+  if(!ASC.on) return;
+  if(ASC.muted){ callSet("You're muted · tap Unmute to talk","muted"); return }
+  if(!AS_SR){ callSet("Voice input isn't supported in this browser. Type in the chat instead.","error"); return }
+  if(ASC.ctl) return;
+  callSet("Listening…","listening");
+  const ctl=asListen({
+    onStart:()=>{ if(ASC.on&&ASC.phase==="listening") callSet("Listening… go ahead","listening") },
+    onLevel:l=>asPaintMeter("#call-meter",l),
+    onInterim:t=>{ if(t) document.getElementById("call-caption").textContent=t },
+    onFinal:t=>{ ASC.ctl=null; callHeard(t) },
+    onEnd:r=>{
+      if(ASC.ctl===ctl) ASC.ctl=null;
+      asPaintMeter("#call-meter",0);
+      if(!ASC.on||ASC.muted||r==="ok"||r==="aborted") return;
+      if(r==="denied"||r==="nomic"||r==="unsupported"||r==="insecure"||r==="network"){ callSet(asMicMsg(r),"error"); return }
+      ASC.silent++;
+      if(ASC.silent>=6){ callSet("Still there? Tap Talk when you're ready.","idle"); return }
+      if(ASC.silent>=3) callSet("I'm still here. Say something…","listening");
+      setTimeout(()=>{ if(ASC.on&&!ASC.muted&&!ASC.ctl&&(ASC.phase==="listening")) callListen() }, 300);
+    }
+  });
+  ASC.ctl=ctl;
+}
+function callHeard(t){
+  if(!ASC.on) return;
+  ASC.silent=0;
+  callSet("Thinking…","thinking");
+  document.getElementById("call-caption").textContent="“"+t+"”";
+  const c=ASC.who; current=c;
+  lastUserMsg=t; try{ setMood(detectEmotion(t)) }catch(_){}
+  addMsg(t,"me"); touchChat(c.id,t);
+  Promise.resolve(localizeReply(reply(t), replyLang(t), t)).then(line=>{
+    if(!ASC.on) return;
+    lastBot=line; addMsg(lastBot,"them"); touchChat(c.id,lastBot);
+    ASC.turn++; if(ASC.turn<=12) addAff(c.id,2); // intimacy comes from talking, not from just starting a call
+    setTimeout(()=>callSpeak(lastBot),250);
+  }).catch(()=>{ if(ASC.on) callListen() });
+}
+/* barge-in: while the character speaks, listen quietly; real speech (not the character's own echo) cuts it off */
+function callStartBarge(line){
+  if(ASC.muted||!AS_SR) return;
+  const words=new Set(asSpeakable(line).toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(w=>w.length>2));
+  const isUser=t=>{ const ws=String(t||"").toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(w=>w.length>1); if(ws.length<2) return false; const echo=ws.filter(w=>words.has(w)).length/ws.length; return echo<.5 };
+  const ctl=asListen({meter:false,keepSpeech:true,continuous:true,
+    onInterim:t=>{
+      if(!ASC.on||ASC.barge!==ctl) return;
+      if(!ASC.barged && ASC.phase==="speaking" && isUser(t)){ ASC.barged=true; stopAllSpeech(); callSet("Listening…","listening") }
+      if(ASC.barged && t) document.getElementById("call-caption").textContent=t;
+    },
+    onFinalPart:(t,c)=>{ if(ASC.barged && ASC.barge===ctl && t && isUser(t)){ ASC.barge=null; ASC.barged=false; const said=t; try{ c.abort() }catch(_){} callHeard(said) } },
+    onEnd:()=>{
+      if(ASC.barge!==ctl) return;
+      ASC.barge=null;
+      if(ASC.barged){ ASC.barged=false; const t=(ctl.final||ctl.interim||"").trim(); if(t) callHeard(t); else callListen() }
+    }
+  });
+  ASC.barge=ctl;
+}
+function endCall(){
+  if(!ASC.on) return;
+  ASC.on=false; clearInterval(ASC.timer); ASC.timer=null;
+  const dur=ASC.t0?Date.now()-ASC.t0:0;
+  callStopListening(); stopAllSpeech();
+  const el=document.getElementById("call"); el.classList.remove("on","speaking"); el.setAttribute("aria-hidden","true");
+  ASC.phase="";
+  if(dur>0){ const d=callFmt(dur); addMsg("📞 Voice call · "+d,"me",null,{plain:true}); toast("Call ended · "+d) } else toast("Call cancelled");
+}
+(function wireCallV2(){
+  const el=document.getElementById("call"); if(!el) return;
+  if(el.parentNode!==document.body) document.body.appendChild(el); // truly full screen, above every layout column
+  document.getElementById("voice-call").onclick=()=>call("Voice");
+  const vc=document.getElementById("video-call"); if(vc){ vc.hidden=true; vc.onclick=()=>call("Video") }
+  document.getElementById("hang").onclick=()=>endCall();
+  document.getElementById("call-mute").onclick=()=>{
+    if(!ASC.on) return;
+    ASC.muted=!ASC.muted; callPaintMute();
+    if(ASC.muted){ callStopListening(); if(ASC.phase!=="speaking"&&ASC.phase!=="thinking") callSet("You're muted · tap Unmute to talk","muted"); }
+    else if(ASC.phase==="speaking"){ callStartBarge(ASC.line) } else if(ASC.phase!=="thinking"){ ASC.silent=0; callListen() }
+  };
+  document.getElementById("call-talk").onclick=()=>{
+    if(!ASC.on) return;
+    if(ASC.muted){ ASC.muted=false; callPaintMute() }
+    stopAllSpeech(); callStopListening(); ASC.silent=0; ASC.phase="listening"; callListen();
+  };
+  // any other way the overlay closes (back button, Escape) ends the call cleanly
+  try{ new MutationObserver(()=>{ if(ASC.on && !el.classList.contains("on")) { el.classList.add("on"); endCall() } }).observe(el,{attributes:true,attributeFilter:["class"]}) }catch(_){}
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&ASC.on){ e.preventDefault(); endCall() } });
+})();
+/* ==== end AS_CALL_V2 ==== */
+
 
 $("#c-save").onclick=()=>{
   const name=cleanText($("#c-name").value,40); if(!name) return toast("Name required");
@@ -3041,7 +3516,7 @@ $("#c-save").onclick=()=>{
   const quirks=($("#c-quirks")&&$("#c-quirks").value.trim())||"";
   const rel=($("#c-rel")&&$("#c-rel").value)||"friend";
   const archMap={friend:"gentle",rival:"hotblooded",lover:"flirty",mentor:"mentor"};
-  const c={id,name:cleanText(name,40),short:cleanText(name,16)||"Hero",series:"Original",accent:$("#c-accent").value,img:null,polished:false,custom:true,vis:$("#c-vis").value,gender:$("#c-gender").value,voiceLabel:$("#c-voice").value,tags:($("#c-tags").value||"original").split(",").map(s=>s.trim()).filter(Boolean),prolog:$("#c-desc").value.trim()||intro,blurb:intro,archetype:archMap[rel]||"gentle",traits,speakingStyle:speak,quirks,relationship:rel,greeting:greet,customVoice:{hi:greet,rep:[{k:["hi","hello","hey"],t:greet},{k:["photo","pic"],t:"Here's a look at me."},{k:["quirk","habit"],t:quirks||"I have my little habits…"},{k:["trait","personality"],t:traits||"That's just how I am."}],fb:["Tell me more.","I'm listening."]}};
+  const c={id,name:cleanText(name,40),short:cleanText(name,16)||"Hero",series:"Original",accent:$("#c-accent").value,img:null,polished:false,custom:true,vis:$("#c-vis").value,gender:$("#c-gender").value,voiceLabel:$("#c-voice").value,voiceRate:Number(($("#c-vspeed")||{}).value)||1,tags:($("#c-tags").value||"original").split(",").map(s=>s.trim()).filter(Boolean),prolog:$("#c-desc").value.trim()||intro,blurb:intro,archetype:archMap[rel]||"gentle",traits,speakingStyle:speak,quirks,relationship:rel,greeting:greet,customVoice:{hi:greet,rep:[{k:["hi","hello","hey"],t:greet},{k:["photo","pic"],t:"Here's a look at me."},{k:["quirk","habit"],t:quirks||"I have my little habits…"},{k:["trait","personality"],t:traits||"That's just how I am."}],fb:["Tell me more.","I'm listening."]}};
   portraitFor(c);
   const list=store.get("custom",[]); list.push(c); store.set("custom",list); toast("Created · "+$("#c-vis").value); openChat(id);
 };
@@ -3093,9 +3568,8 @@ function paintAdmin(){
   if(slot){ slot.style.display=admin?"flex":"none"; }
   const meNote=document.getElementById("admin-note");
   if(meNote){
-    if(admin) meNote.textContent="Admin · "+(authUser()&&authUser().email||"");
-    else if(authUser()) meNote.textContent="Signed in · not an admin account";
-    else meNote.textContent="Sign in with the owner Google account for admin";
+    meNote.textContent=admin?("Admin · "+(authUser()&&authUser().email||"")):"";
+    meNote.style.display=admin?"":"none";
   }
 }
 
@@ -3373,7 +3847,7 @@ function showOnboard(){
 }
 
 
-/* ---- Lantern Yoru–parity sandbox features ---- */
+/* ---- Lantern Yoru–parity extra features ---- */
 const LOOKS=["Night coat","Rain","Indoor","Street","Evening","Home","On shift","Soft"];
 const THEATER_SCENES=[
   {t:"Tonight",p:"Night settles. We're alone with the city hum."},
@@ -3775,37 +4249,15 @@ function openGroupPicker(){
 
 function wireHoldTalk(){
   const btn=document.getElementById("hold-talk"); if(!btn) return;
-  let holding=false;
-  const start=e=>{ e.preventDefault(); holding=true; btn.classList.add("holding"); };
-  const end=e=>{
-    e.preventDefault();
-    if(!holding) return;
-    holding=false; btn.classList.remove("holding");
-    if(!current){ toast("Open a chat first"); return; }
-    addMsg("🎤 Voice note","me");
-    bumpActivity(); clearNudge();
-    showTyping(true);
-    setTimeout(()=>{
-      showTyping(false);
-      if(groupMembers && groupMembers.length){
-        const speaker=groupMembers[groupTurn%groupMembers.length]; groupTurn++;
-        current=speaker;
-        lastBot=humanLine(speaker,"hello");
-        addMsg(speaker.short+": 🎤 "+lastBot,"them");
-        speakText(lastBot, speaker);
-      } else {
-        lastBot=humanLine(current,"hello");
-        addMsg("🎤 "+lastBot,"them");
-        speakText(lastBot, current);
-        addAff(current.id,5); touchChat(current.id, lastBot);
-      }
-      bumpActivity(); scheduleNudge();
-    }, 400);
-  };
+  let t0=0, tap=false, session=null;
+  // hold to talk, release to send; a quick tap keeps listening until you pause (tap again to stop)
+  const start=e=>{ e.preventDefault(); if(ASM.ctl){ ASM.ctl.stop(); session=null; tap=false; return } t0=Date.now(); tap=false; btn.classList.add("holding"); session=asMicSession(btn); };
+  const end=e=>{ e.preventDefault(); btn.classList.remove("holding"); if(!session) return; if(Date.now()-t0<350){ tap=true; return } if(ASM.ctl===session) session.stop(); session=null; };
   btn.addEventListener("pointerdown", start);
   btn.addEventListener("pointerup", end);
-  btn.addEventListener("pointerleave", e=>{ if(holding) end(e); });
-  btn.addEventListener("pointercancel", e=>{ if(holding) end(e); });
+  btn.addEventListener("pointercancel", e=>{ if(session&&!tap) end(e) });
+  btn.addEventListener("contextmenu", e=>e.preventDefault());
+  btn.addEventListener("keydown", e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); if(ASM.ctl) ASM.ctl.stop(); else asMicSession(btn) } });
 }
 
 (function wireLanternFeatures(){
@@ -3891,6 +4343,15 @@ function wireHoldTalk(){
   17 share card          18 vibe filter 19 recently viewed + continue 20 offline bar + install app
    ===================================================================== */
 const V2_NEW=[
+  "Every character now has its own voice",
+  "Hold the mic or tap Voice to really talk. Your words are sent as a message",
+  "Real voice calls: talk, they listen and answer out loud. Mute, timer and End",
+  "Talk over a character to interrupt them",
+  "Play, pause and stop on every message, plus a stop button in the chat bar",
+  "Long replies are read in full",
+  "Voice speed, voice language and a voice preview in Me and Create",
+  "Cleaner chat bar with a ⋯ menu",
+  "Faster start: the catalog loads in the background",
   "Chats are saved and come back when you reopen them",
   "React to any message (long-press or double-tap)",
   "Copy or delete a message; tap a bubble for its time",
@@ -4022,7 +4483,7 @@ function openMsgSheet(b){
   const box=$("#msgs"); if(!box) return;
   let t=null;
   const stop=()=>{ if(t){ clearTimeout(t); t=null } };
-  const target=e=>{ const b=e.target.closest&&e.target.closest(".bubble"); if(!b||e.target.closest(".heart,.bubble-play")||b.classList.contains("media-bubble")||!b.dataset.mid) return null; return b };
+  const target=e=>{ const b=e.target.closest&&e.target.closest(".bubble"); if(!b||e.target.closest(".heart,.bubble-ctl")||b.classList.contains("media-bubble")||!b.dataset.mid) return null; return b };
   box.addEventListener("pointerdown",e=>{ const b=target(e); if(!b) return; stop(); t=setTimeout(()=>{ t=null; b._lp=true; openMsgSheet(b) },520) });
   ["pointerup","pointercancel","pointerleave"].forEach(ev=>box.addEventListener(ev,stop));
   box.addEventListener("scroll",stop,{passive:true});
@@ -4273,7 +4734,8 @@ renderMe=function(){ _renderMe(); try{ checkAch(); paintSettings(); paintStreak(
 
 /* ---- 15 daily mood ---- */
 const DAILY_MOODS=[["happy","😄","in a great mood today"],["shy","😳","feeling shy today"],["flirty","😏","feeling playful"],["excited","🤩","buzzing with energy"],["curious","🤔","full of questions"],["neutral","😌","calm and quiet"],["sad","🥺","a little down — be gentle"],["happy","🌸","soft and sweet today"]];
-function dailyMood(c){ return DAILY_MOODS[hashId(String(c.id)+dayStr())%DAILY_MOODS.length] }
+const AS_ARCH_MOODS={gentle:[0,1,5,7,6],hotblooded:[3,0,4,3],stoic:[5,4,6,5],mentor:[5,4,0],coach:[3,0,4],flirty:[2,0,3,1]};
+function dailyMood(c){ const idx=AS_ARCH_MOODS[c&&c.archetype]||[0,1,2,3,4,5,6,7]; return DAILY_MOODS[idx[hashId(String(c&&c.id)+dayStr())%idx.length]] }
 
 /* ---- 16 smart quick replies ---- */
 const QR_BANK={
@@ -4444,6 +4906,42 @@ wireSheetClose("new-sheet","close-new");
     store.set("seenV2","2.1");
     if(store.get("onboarded",false)) setTimeout(()=>{ if(!document.querySelector(".sheet.on")) openSheet("new-sheet") },1400);
   }
+})();
+
+/* ---- v2.1 chat + voice wiring ---- */
+(function wireV21(){
+  const head=document.getElementById("chat-head");
+  if(head){ const open=()=>{ if(current&&!(groupMembers&&groupMembers.length)) openProfile(current.id) }; head.onclick=open; head.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open() } } }
+  const mb=document.getElementById("chat-menu-btn"); if(mb) mb.onclick=()=>openMoreDrawer();
+  ["prev-char","next-char","open-profile","immersive-btn","q-continue","q-emote","q-scene","q-regen","q-mem","q-reset"].forEach(id=>{ const b=document.getElementById(id); if(b) b.addEventListener("click",()=>{ try{ closeSheet("more-sheet") }catch(_){ const sh=document.getElementById("more-sheet"); sh&&sh.classList.remove("on") } },true) });
+  const ss=document.getElementById("stop-speak"); if(ss) ss.onclick=()=>stopAllSpeech();
+  const ss2=document.getElementById("speaking-stop"); if(ss2) ss2.onclick=()=>stopAllSpeech();
+  const mc=document.getElementById("mic-cancel"); if(mc) mc.onclick=()=>asMicStop();
+  // leaving the chat stops speech and the mic
+  const bk=document.getElementById("back"); if(bk) bk.addEventListener("click",()=>{ stopAllSpeech(); asMicStop() });
+  // voice language
+  const sel=document.getElementById("opt-speech-lang");
+  if(sel){
+    const dev=asDeviceLang();
+    sel.innerHTML=AS_SPEECH_LANGS.map(([v,l])=>'<option value="'+v+'">'+esc(v==="auto"?l+" ("+dev+")":l)+'</option>').join("");
+    sel.value=store.get("speechLang","auto"); if(!sel.value) sel.value="auto";
+    sel.onchange=()=>{ store.set("speechLang",sel.value); toast("Voice language: "+sel.options[sel.selectedIndex].text) };
+  }
+  const sample=()=>{ const c=(current&&!(groupMembers&&groupMembers.length))?current:(pub().find(x=>x.original)||all()[0]); return c };
+  const vp=document.getElementById("voice-preview");
+  if(vp) vp.onclick=()=>{ const c=sample(); if(!c) return; speakText(voiceFirst(voice(c).hi||("Hi, I'm "+c.short+"."),c,"happy"), c, {force:true}); toast("Previewing "+c.short) };
+  // Create: speed + preview
+  const cs=document.getElementById("c-vspeed"), csv=document.getElementById("c-vspeed-val");
+  if(cs){ const paint=()=>{ if(csv) csv.textContent=Number(cs.value).toFixed(2).replace(/0$/,"")+"×" }; cs.oninput=paint; paint() }
+  const cp=document.getElementById("c-preview");
+  if(cp) cp.onclick=()=>{
+    const name=cleanText(($("#c-name")||{}).value,40)||"Your character";
+    const rel=($("#c-rel")&&$("#c-rel").value)||"friend";
+    const archMap={friend:"gentle",rival:"hotblooded",lover:"flirty",mentor:"mentor"};
+    const tmp={id:"preview_"+name.toLowerCase(),name,short:name.split(/\s+/)[0],gender:$("#c-gender").value,voiceLabel:$("#c-voice").value,archetype:archMap[rel]||"gentle",voiceRate:Number(cs&&cs.value)||1};
+    const line=(($("#c-greet")&&$("#c-greet").value.trim())||("Hi, I'm "+tmp.short+". It's nice to finally hear each other."));
+    speakText(line,tmp,{force:true});
+  };
 })();
 
 /* ---- cleanup: drop saved references to characters that no longer exist (older versions) ---- */
@@ -4890,7 +5388,7 @@ renderDiscover=function(){
   const el=document.getElementById("discover-scroll");
   if(!el||!c) return;
   const ban=document.createElement("button");
-  ban.type="button"; ban.className="story"; ban.style.marginBottom=".8rem";
+  ban.type="button"; ban.className="story cotd"; ban.style.marginBottom=".8rem";
   ban.innerHTML='<div class="body"><h3>Character of the day</h3><p>'+esc(c.short)+" · "+esc(c.series||"AnimeSoul")+"</p></div>";
   ban.onclick=()=>openProfile(c.id);
   el.insertBefore(ban, el.firstChild);
