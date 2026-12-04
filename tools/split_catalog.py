@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = json.load(open(os.path.join(ROOT, "characters.json"), encoding="utf-8"))["characters"]
 stories = json.load(open(os.path.join(ROOT, "stories.json"), encoding="utf-8")).get("stories", [])
 story_ids = {s.get("charId") for s in stories}
-PER_PLACE = 36
+PER_PLACE = 14
 core, rest, per_place = [], [], collections.Counter()
 for i, c in enumerate(src):
     c = dict(c); c["o"] = i

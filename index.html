@@ -29,7 +29,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/manifest.json" />
-<link rel="preload" href="characters.json" as="fetch" crossorigin="anonymous" />
+<link rel="preload" href="catalog/core.json?v=20261204b" as="fetch" crossorigin="anonymous" fetchpriority="high" />
+<link rel="preconnect" href="https://open.er-api.com" crossorigin />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- Non-blocking web font: the page renders instantly with the system font stack and swaps to Outfit if it loads (works offline). -->
@@ -2396,7 +2397,10 @@ const AS_SPEECH_LANGS=[["auto","Device language"],["en-US","English (US)"],["en-
 function asDeviceLang(){ return (navigator.languages&&navigator.languages[0])||navigator.language||"en-US" }
 function asSpeechLang(){ const o=store.get("speechLang","auto"); return (o&&o!=="auto")?o:asDeviceLang() }
 function asTtsSupported(){ return typeof window!=="undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance!=="undefined" }
-function asAllVoices(){ try{ return (window.speechSynthesis&&speechSynthesis.getVoices())||[] }catch(_){ return [] } }
+const AS_VOICES={list:[],ready:false,waiters:[]};
+function asLoadVoices(){ try{ const v=(window.speechSynthesis&&speechSynthesis.getVoices())||[]; if(v.length){ AS_VOICES.list=v; if(!AS_VOICES.ready){ AS_VOICES.ready=true; AS_VOICES.waiters.splice(0).forEach(f=>{ try{f()}catch(_){} }) } } }catch(_){} return AS_VOICES.list }
+function asVoicesReady(ms){ if(AS_VOICES.ready||asLoadVoices().length||!asTtsSupported()) return Promise.resolve(); return new Promise(r=>{ let d=false; const f=()=>{ if(!d){ d=true; r() } }; AS_VOICES.waiters.push(f); setTimeout(f,ms||1500) }) }
+function asAllVoices(){ return AS_VOICES.list.length?AS_VOICES.list:asLoadVoices() }
 const AS_FEM_RE=/female|woman|girl|samantha|victoria|karen|moira|zira|fiona|tessa|veena|susan|hazel|kate|linda|heera|serena|allison|\bava\b|joanna|salli|kimberly|\bivy\b|amelie|\banna\b|paulina|monica|luciana|yuna|kyoko|mei-jia|sin-ji|ting-ting|alice|ellen|\bsara\b|nora|zosia|milena|katya|lekha|damayanti|ioana|laura|mariska|melina|carmit|yelda|amira|kanya|lana|catherine|\baria\b|jenny|sonia|libby|natasha|clara|elsa|denise|hortense|julie|helena|sabina|dalia|nanami|xiaoxiao|xiaoyi|ezinne|neerja|swara|sapna/i;
 const AS_MALE_RE=/\bmale\b|\bman\b|daniel|david|\balex\b|fred|\btom\b|james|\bmark\b|george|ravi|rishi|aaron|arthur|oliver|thomas|jorge|diego|\bjuan\b|luca|xander|yuri|maged|tarik|otoya|hattori|\bguy\b|ryan|\beric\b|christopher|brian|guillaume|henri|conrad|stefan|keita|kangkang|yunxi|yunyang|william|liam|prabhat|\bsean\b|abeo|madhur|hemant/i;
 function asVoiceGender(v){ const n=String((v&&v.name)||"")+" "+String((v&&v.voiceURI)||""); if(/female/i.test(n)||AS_FEM_RE.test(n)) return "female"; if(AS_MALE_RE.test(n)) return "male"; return "" }
@@ -2457,16 +2461,27 @@ function asSpeakable(text){
   s=s.replace(/(\s*,\s*){2,}/g,", ").replace(/\s+([,.!?…])/g,"$1").replace(/^[\s,.;:]+/,"").replace(/\s+/g," ").trim();
   return s;
 }
+function asSplitLong(p,max){
+  const out=[];
+  while(p.length>max){
+    let cut=-1;
+    for(const re of [/[,;:،、，；：](?=\s|$)/g, /\s/g]){ let m, best=-1; re.lastIndex=0; while((m=re.exec(p)) && m.index<max) best=m.index; if(best>=Math.min(30,max*.35)){ cut=best; break } }
+    if(cut<0) cut=max-1;
+    out.push(p.slice(0,cut+1).trim()); p=p.slice(cut+1).trim();
+  }
+  if(p) out.push(p);
+  return out;
+}
 function asChunks(s,max){
-  max=max||170;
+  max=Math.min(max||160,160);
   const g=vfAbbrevGuard(s);
   const parts=(g.match(/[^.!?…。！？]+(?:[.!?…。！？]+['")\]]*|$)/g)||[g]).map(x=>vfAbbrevRestore(x).trim()).filter(Boolean);
   const out=[];
   parts.forEach(p=>{
-    while(p.length>max){ let cut=p.lastIndexOf(",",max); if(cut<40) cut=p.lastIndexOf(" ",max); if(cut<40) cut=max; out.push(p.slice(0,cut+1).trim()); p=p.slice(cut+1).trim(); }
-    if(!p) return;
-    // very short bits ride with the previous sentence so the pace stays natural
-    if(out.length && p.length<14 && out[out.length-1].length+p.length<max) out[out.length-1]+=" "+p; else out.push(p);
+    // the first chunk is kept short so the voice starts right away
+    asSplitLong(p,out.length?max:90).forEach(q=>{
+      if(out.length>1 && q.length<14 && out[out.length-1].length+q.length<max) out[out.length-1]+=" "+q; else out.push(q);
+    });
   });
   return out;
 }
@@ -2475,16 +2490,85 @@ const AS_IC={
   pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/></svg>',
   stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/></svg>'
 };
-const ASV={token:0,playing:false,paused:false,bubble:null,who:null,text:"",warned:0};
-function asStopSpeech(){
+/* AS_VOICE_V3 — Android-safe speech engine. Same voice/pitch/rate choice as v2 (asVoiceProfile);
+   only the delivery changed: voices cached at boot, engine warmed on first tap, short first chunk,
+   whole message queued at once with references kept, stall/interrupt recovery, desktop keepalive. */
+const AS_ANDROID=/Android/i.test(navigator.userAgent||"");
+const ASV={token:0,playing:false,paused:false,bubble:null,who:null,text:"",warned:0,run:null,utts:[],queue:[]};
+function asStopSpeech(keepQueue){
   ASV.token++;
-  try{ if(asTtsSupported()) speechSynthesis.cancel() }catch(_){}
+  if(!keepQueue) ASV.queue=[];
+  const r=ASV.run; ASV.run=null;
+  if(r){ r.gen++; clearInterval(r.mon); if(!r.done){ r.done=true; try{ r.res(false) }catch(_){} } }
+  // cancel() only when something is actually queued: on Android a needless cancel delays the next speak()
+  try{ if(asTtsSupported() && (speechSynthesis.speaking||speechSynthesis.pending||ASV.playing)) speechSynthesis.cancel() }catch(_){}
+  ASV.utts=[];
   try{ _stopStudioAudio() }catch(_){}
   if(ASV.playing||ASV.paused||ASV.bubble){ ASV.playing=false; ASV.paused=false; ASV.bubble=null; asPaintSpeaking() }
 }
 function stopAllSpeech(){ asStopSpeech() }
 function asVoiceUnavailable(){
   const now=Date.now(); if(now-ASV.warned>6000){ ASV.warned=now; toast("Voice isn't available on this device") }
+}
+function asMakeUtt(text,prof,emo){
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=prof.lang; if(prof.voice) u.voice=prof.voice;
+  u.pitch=Math.max(.1,Math.min(2,prof.pitch*emo.p*voicePitch()));
+  u.rate=Math.max(.5,Math.min(2,prof.rate*emo.r*voiceSpeed()));
+  u.volume=Math.max(0,Math.min(1,emo.v));
+  return u;
+}
+function asFinishRun(r,ok){
+  if(r.done) return; r.done=true; r.gen++; clearInterval(r.mon);
+  if(r.tok===ASV.token){ ASV.run=null; ASV.utts=[]; ASV.playing=false; ASV.paused=false; ASV.bubble=null; asPaintSpeaking() }
+  try{ r.res(ok) }catch(_){}
+  if(r.tok===ASV.token && ASV.queue.length){ const q=ASV.queue.shift(); setTimeout(()=>{ if(!ASV.playing) speakText(q.text,q.c,Object.assign({},q.opts,{fromQueue:true})) },120) }
+}
+function asQueueFrom(r,from){
+  r.gen++; const gen=r.gen; const utts=[];
+  r.idx=from; r.last=Date.now(); r.endedIdx=from-1;
+  for(let i=from;i<r.chunks.length;i++){
+    const u=asMakeUtt(r.chunks[i],r.prof,r.emo);
+    u.onstart=()=>{ if(gen!==r.gen) return; r.started=true; r.idx=i; r.last=Date.now() };
+    u.onend=()=>{ if(gen!==r.gen) return; r.endedIdx=i; r.idx=i+1; r.last=Date.now(); if(i>=r.chunks.length-1) asFinishRun(r,true) };
+    u.onerror=e=>{
+      if(gen!==r.gen) return;
+      const er=e&&e.error; r.last=Date.now();
+      if(er==="interrupted"||er==="canceled"){
+        // not stopped by the user (that bumps the token/gen): carry on from this chunk
+        if(r.tok!==ASV.token||ASV.paused) return;
+        if(++r.retries>4) return asFinishRun(r,false);
+        r.gen++; setTimeout(()=>{ if(r.tok===ASV.token && !r.done && !ASV.paused){ try{ if(speechSynthesis.speaking||speechSynthesis.pending) speechSynthesis.cancel() }catch(_){} asQueueFrom(r,i) } },150);
+        return;
+      }
+      if(!r.started) asVoiceUnavailable();
+      asFinishRun(r,false);
+    };
+    utts.push(u);
+  }
+  r.utts=utts; ASV.utts=utts; // hold references until onend: Chrome can garbage-collect queued utterances and go silent
+  try{ utts.forEach(u=>speechSynthesis.speak(u)) }catch(_){ asVoiceUnavailable(); asFinishRun(r,false) }
+}
+function asMonitor(r){
+  const t0=Date.now(); let lastKeep=Date.now();
+  r.mon=setInterval(()=>{
+    if(r.done||r.tok!==ASV.token){ clearInterval(r.mon); return }
+    if(ASV.paused) { r.last=Date.now(); return }
+    const ss=window.speechSynthesis, busy=ss&&(ss.speaking||ss.pending), now=Date.now();
+    // desktop Chrome cuts long speech at ~15s: nudge it every 10s (pause() acts like cancel on Android, so not there)
+    if(!AS_ANDROID && busy && now-lastKeep>10000){ lastKeep=now; try{ ss.pause(); ss.resume() }catch(_){} }
+    if(!r.started){
+      if(!busy && now-t0>8000){ asVoiceUnavailable(); asFinishRun(r,false) }
+      return;
+    }
+    // engine went quiet without telling us (lost onend / dropped queue)
+    if(!busy && now-r.last>1200){
+      const from=Math.max(r.endedIdx+1, 0);
+      if(from>=r.chunks.length) return asFinishRun(r,true);
+      if(++r.retries>4) return asFinishRun(r,false);
+      asQueueFrom(r,from);
+    }
+  },400);
 }
 function speakText(text,c,opts){
   opts=opts||{};
@@ -2494,34 +2578,38 @@ function speakText(text,c,opts){
   if(c.short && raw.startsWith(c.short+": ")) raw=raw.slice(c.short.length+2);
   const spoken=asSpeakable(raw); if(!spoken) return Promise.resolve(false);
   if(!asTtsSupported()){ asVoiceUnavailable(); return Promise.resolve(false) }
-  asStopSpeech();
-  const tok=ASV.token; const prof=asVoiceProfile(c);
-  const emo=asEmotion(vfParseTag(raw), typeof currentMood!=="undefined"?currentMood:"");
-  const chunks=asChunks(spoken);
+  const hadSpeech=!!(speechSynthesis.speaking||speechSynthesis.pending);
+  asStopSpeech(!!opts.fromQueue);
+  const tok=ASV.token;
   ASV.playing=true; ASV.paused=false; ASV.bubble=opts.bubble||null; ASV.who=c; ASV.text=spoken;
   asPaintSpeaking();
   return new Promise(res=>{
-    let i=0, started=false, done=false;
-    const finish=ok=>{ if(done) return; done=true; clearTimeout(watchdog); if(tok===ASV.token){ ASV.playing=false; ASV.paused=false; ASV.bubble=null; asPaintSpeaking() } res(ok) };
-    const watchdog=setTimeout(()=>{ if(tok===ASV.token && !started && !(window.speechSynthesis&&speechSynthesis.speaking)){ asVoiceUnavailable(); try{ speechSynthesis.cancel() }catch(_){} finish(false) } }, 5000);
-    const next=()=>{
-      if(tok!==ASV.token) return finish(false);
-      if(i>=chunks.length) return finish(true);
-      const u=new SpeechSynthesisUtterance(chunks[i++]);
-      u.lang=prof.lang; if(prof.voice) u.voice=prof.voice;
-      u.pitch=Math.max(.1,Math.min(2,prof.pitch*emo.p*voicePitch()));
-      u.rate=Math.max(.5,Math.min(2,prof.rate*emo.r*voiceSpeed()));
-      u.volume=Math.max(0,Math.min(1,emo.v));
-      u.onstart=()=>{ started=true };
-      u.onend=()=>{ if(tok!==ASV.token) return finish(false); setTimeout(next, /[?!]$/.test(u.text)?160:90) };
-      u.onerror=e=>{ const er=e&&e.error; if(er==="interrupted"||er==="canceled"){ if(tok!==ASV.token) finish(false); return } if(!started) asVoiceUnavailable(); finish(false) };
-      try{ speechSynthesis.speak(u) }catch(_){ asVoiceUnavailable(); finish(false) }
+    const r={tok,res,done:false,gen:0,idx:0,endedIdx:-1,started:false,retries:0,chunks:asChunks(spoken),prof:null,emo:asEmotion(vfParseTag(raw), typeof currentMood!=="undefined"?currentMood:""),utts:[]};
+    ASV.run=r;
+    const go=()=>{
+      if(tok!==ASV.token||r.done) return;
+      r.prof=asVoiceProfile(c); // same per-character voice as before, now with the voice list ready
+      asQueueFrom(r,0); asMonitor(r);
     };
-    setTimeout(next,40); // Chrome can drop an utterance queued in the same tick as cancel()
+    // fast path: voices cached at boot. Otherwise wait briefly so the character keeps its own voice.
+    asVoicesReady(1500).then(()=>{ if(hadSpeech) setTimeout(go,60); else go() });
   });
 }
-function asPauseSpeech(){ if(!ASV.playing||ASV.paused) return; try{ speechSynthesis.pause() }catch(_){} ASV.paused=true; asPaintSpeaking() }
-function asResumeSpeech(){ if(!ASV.paused) return; try{ speechSynthesis.resume() }catch(_){} ASV.paused=false; asPaintSpeaking() }
+function asSoftPause(){ const r=ASV.run; if(r){ r.gen++; try{ speechSynthesis.cancel() }catch(_){} } }
+function asPauseSpeech(){
+  if(!ASV.playing||ASV.paused) return;
+  ASV.paused=true;
+  if(AS_ANDROID) asSoftPause(); else { try{ speechSynthesis.pause() }catch(_){} }
+  asPaintSpeaking();
+}
+function asResumeSpeech(){
+  if(!ASV.paused) return;
+  ASV.paused=false;
+  const r=ASV.run;
+  if(AS_ANDROID){ if(r&&!r.done){ r.retries=0; asQueueFrom(r,Math.max(r.idx,r.endedIdx+1)) } }
+  else { try{ speechSynthesis.resume() }catch(_){} }
+  asPaintSpeaking();
+}
 function asBubbleToggle(b,text,who){
   if(b && ASV.bubble===b && ASV.playing){ if(ASV.paused) asResumeSpeech(); else asPauseSpeech(); return }
   speakText(text, who||current, {bubble:b});
@@ -2551,9 +2639,28 @@ function maybeAutoVoice(text){
   if(!current) return;
   if(typeof ASC!=="undefined" && ASC.on) return;
   const b=[...document.querySelectorAll("#msgs .bubble.them")].pop();
+  if(ASV.playing && !ASV.paused && ASV.who===current){ ASV.queue.push({text,c:current,opts:{bubble:b||null}}); return }
   speakText(text, current, {bubble:b||null});
 }
-try{ if(asTtsSupported() && speechSynthesis.getVoices){ speechSynthesis.getVoices(); speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>speechSynthesis.getVoices()); } }catch(_){}
+/* voices: cache once at boot (Android returns [] until voiceschanged) and warm the engine on the first tap */
+function asOnVoices(){ asLoadVoices() }
+try{
+  if(asTtsSupported()){
+    asLoadVoices();
+    speechSynthesis.addEventListener ? speechSynthesis.addEventListener("voiceschanged",asOnVoices) : (speechSynthesis.onvoiceschanged=asOnVoices);
+    let n=0; const poll=setInterval(()=>{ if(AS_VOICES.ready||++n>40) clearInterval(poll); else asLoadVoices() },250);
+    const warm=()=>{
+      ["pointerdown","keydown","touchstart"].forEach(t=>window.removeEventListener(t,warm,true));
+      try{
+        asLoadVoices();
+        if(speechSynthesis.speaking||speechSynthesis.pending) return;
+        const u=new SpeechSynthesisUtterance(" "); u.volume=0; u.rate=2; ASV.warmU=u; u.onend=u.onerror=()=>{ ASV.warmU=null };
+        speechSynthesis.speak(u);
+      }catch(_){}
+    };
+    ["pointerdown","keydown","touchstart"].forEach(t=>window.addEventListener(t,warm,{capture:true,passive:true}));
+  }
+}catch(_){}
 // release speech if the page is hidden or closed mid-sentence
 window.addEventListener("pagehide",()=>{ try{ stopAllSpeech() }catch(_){} });
 
@@ -2811,10 +2918,15 @@ function portraitFor(c){
   c.img = slim ? PORTRAIT_POOL[hashId(c.id)%PORTRAIT_POOL.length] : namedTalkiePath(c.id);
   return c.img;
 }
-function pic(c,cls="",eager){
-  const src=portraitFor(c);
+/* small 320px thumbnails (img/t/*.webp, made by tools/make_thumbs.py) for avatars and tiles */
+const AS_THUMBS=new Set(["aiko.webp", "anya.png", "axiom.webp", "bakugo.png", "bram.jpg", "bulma.png", "caspian.jpg", "dorian.jpg", "emilia.png", "eren.png", "fenwick.webp", "frieren.png", "gojo.png", "goku.png", "halcyon.webp", "harue.webp", "juno.jpg", "kiri.jpg", "levi.png", "lioren.jpg", "luffy.png", "marisol.webp", "megumi.png", "midoriya.png", "mikasa.png", "mirelle.jpg", "nami.png", "nezuko.png", "nia.webp", "nobara.png", "noelle.webp", "nyx.webp", "oc-01.png", "oc-02.png", "oc-03.png", "oc-04.png", "oc-05.png", "oc-06.png", "oc-07.png", "oc-08.png", "oc-09.png", "oc-10.png", "oc-11.png", "oc-12.png", "orrin.webp", "pool-01.png", "pool-02.png", "pool-03.png", "pool-04.png", "pool-05.png", "pool-06.png", "rem.png", "renvale.webp", "riven.jpg", "sanji.png", "seren.jpg", "soren.webp", "talkie-01.png", "talkie-02.png", "talkie-03.png", "talkie-04.png", "talkie-05.png", "talkie-06.png", "talkie-07.png", "talkie-08.png", "talkie-09.png", "talkie-10.png", "talkie-11.png", "talkie-12.png", "tanjiro.png", "teo.webp", "thessaly.jpg", "tobiah.webp", "vegeta.png", "vesper.jpg", "wren.webp", "ysolde.webp", "yuji.png", "zephyra.jpg", "zoro.png"]);
+function thumbFor(src){ const m=/^img\/([^\/]+)$/.exec(String(src||"")); return (m&&AS_THUMBS.has(m[1]))?"img/t/"+m[1].replace(/\.(png|jpe?g|webp)$/i,".webp"):null }
+function pic(c,cls="",eager,small){
+  const full=portraitFor(c);
+  const th=(small===true||cls==="av")?thumbFor(full):null;
+  const src=th||full;
   const id=String((c&&c.id)||"x").replace(/"/g,"");
-  const fb=PORTRAIT_POOL[hashId(id)%PORTRAIT_POOL.length];
+  const fb=th?full:PORTRAIT_POOL[hashId(id)%PORTRAIT_POOL.length];
   const onerr="if(this.dataset.fb){var f=this.dataset.fb;this.removeAttribute('data-fb');this.src=f;}else{this.onerror=null;this.src=uniqueSvgDataUri(this.dataset.id||'x')}";
   const load=eager?'fetchpriority="high" decoding="async"':'loading="lazy" decoding="async"';
   return '<img class="'+cls+'" src="'+src+'" alt="" '+load+' data-id="'+id+'" data-fb="'+fb+'" onerror="'+onerr+'">';
@@ -2881,7 +2993,7 @@ function placeChars(placeId){
 }
 const VIBE_LABEL={hotblooded:"Hot-blooded",stoic:"Stoic",coach:"Coach",mentor:"Mentor",gentle:"Gentle",flirty:"Flirty"};
 function vibeOf(c){ return VIBE_LABEL[c.archetype]||(c.series&&c.series!=="Original"?c.series:"Original") }
-function tile(c){const b=document.createElement("button");b.className="tile";b.type="button";b.setAttribute("aria-label",c.short);b.innerHTML=`<div class="pic">${pic(c)}<div class="ov"><span class="nm">${esc(c.short)}</span><span class="vb">${esc(vibeOf(c))}</span></div></div><span>${esc(c.short)}</span>`;b.onclick=()=>openProfile(c.id);return b}
+function tile(c){const b=document.createElement("button");b.className="tile";b.type="button";b.setAttribute("aria-label",c.short);b.innerHTML=`<div class="pic">${pic(c,"",false,true)}<div class="ov"><span class="nm">${esc(c.short)}</span><span class="vb">${esc(vibeOf(c))}</span></div></div><span>${esc(c.short)}</span>`;b.onclick=()=>openProfile(c.id);return b}
 function storyCard(s){
   const c=byId(s.charId); if(!c||isThirdParty(c)) return document.createElement("div");
   const d=document.createElement("div"); d.className="story";
@@ -2960,7 +3072,7 @@ function renderDiscover(){
       }
       feat.forEach(c=>{
         const b=document.createElement("button"); b.type="button"; b.className="feat-av";
-        b.innerHTML=pic(c)+"<span>"+esc(c.short)+"</span>";
+        b.innerHTML=pic(c,"",false,true)+"<span>"+esc(c.short)+"</span>";
         b.onclick=()=>openProfile(c.id); strip.appendChild(b);
       });
       el.appendChild(strip);
@@ -3385,7 +3497,7 @@ function call(kind){
   stopAllSpeech(); asMicStop();
   Object.assign(ASC,{on:true,muted:false,t0:0,silent:0,turn:0,who:current,line:"",barged:false});
   const el=document.getElementById("call"); el.classList.add("on"); el.setAttribute("aria-hidden","false");
-  document.getElementById("call-bg").innerHTML=pic(current,"",true);
+  document.getElementById("call-bg").innerHTML=pic(current,"",true,true);
   document.getElementById("call-face").innerHTML=pic(current,"face",true);
   document.getElementById("call-name").textContent=current.short;
   document.getElementById("call-caption").textContent="";
@@ -3451,15 +3563,25 @@ function callHeard(t){
     setTimeout(()=>callSpeak(lastBot),250);
   }).catch(()=>{ if(ASC.on) callListen() });
 }
-/* barge-in: while the character speaks, listen quietly; real speech (not the character's own echo) cuts it off */
+/* barge-in: while the character speaks, listen quietly; only real, sustained speech (not the character's own echo) cuts it off.
+   On Android, starting the recognizer during speech grabs audio focus and kills the voice, so there you interrupt with Talk. */
 function callStartBarge(line){
-  if(ASC.muted||!AS_SR) return;
+  if(ASC.muted||!AS_SR||AS_ANDROID) return;
   const words=new Set(asSpeakable(line).toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(w=>w.length>2));
-  const isUser=t=>{ const ws=String(t||"").toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(w=>w.length>1); if(ws.length<2) return false; const echo=ws.filter(w=>words.has(w)).length/ws.length; return echo<.5 };
-  const ctl=asListen({meter:false,keepSpeech:true,continuous:true,
+  const isUser=t=>{ const ws=String(t||"").toLowerCase().split(/[^\p{L}\p{N}']+/u).filter(w=>w.length>1); if(ws.length<3) return false; const echo=ws.filter(w=>words.has(w)).length/ws.length; return echo<.4 };
+  const lv={seen:false,hotSince:0,hotAt:0};
+  let firstAt=0, firstLen=0;
+  const sustained=t=>{
+    const now=Date.now();
+    if(lv.seen && now-lv.hotAt>700) return false; // mic level says nobody is talking
+    if(!firstAt){ firstAt=now; firstLen=t.length; return false }
+    return now-firstAt>=450 && t.length>firstLen;
+  };
+  const ctl=asListen({meter:true,keepSpeech:true,continuous:true,
+    onLevel:l=>{ if(l<0) return; lv.seen=true; const now=Date.now(); if(l>.22){ if(!lv.hotSince) lv.hotSince=now; if(now-lv.hotSince>=300) lv.hotAt=now } else lv.hotSince=0 },
     onInterim:t=>{
       if(!ASC.on||ASC.barge!==ctl) return;
-      if(!ASC.barged && ASC.phase==="speaking" && isUser(t)){ ASC.barged=true; stopAllSpeech(); callSet("Listening…","listening") }
+      if(!ASC.barged && ASC.phase==="speaking"){ if(isUser(t)){ if(sustained(t)){ ASC.barged=true; stopAllSpeech(); callSet("Listening…","listening") } } else { firstAt=0 } }
       if(ASC.barged && t) document.getElementById("call-caption").textContent=t;
     },
     onFinalPart:(t,c)=>{ if(ASC.barged && ASC.barge===ctl && t && isUser(t)){ ASC.barge=null; ASC.barged=false; const said=t; try{ c.abort() }catch(_){} callHeard(said) } },
@@ -4966,7 +5088,7 @@ function pruneOrphans(){
 
 let PLACES=[];
 /* Catalog loads in chunks: a small core file paints Discover fast, the rest streams in when the browser is idle. */
-const AS_CATALOG_V="20261204a";
+const AS_CATALOG_V="20261204b";
 const AS_CATALOG={full:false,total:0,parts:0,ready:null,_res:null};
 AS_CATALOG.ready=new Promise(r=>AS_CATALOG._res=r);
 function _prepChars(list){ assignUniquePortraits(list); list.forEach(ch=>portraitFor(ch)); return list }
@@ -5020,7 +5142,7 @@ Promise.all([
     if(dirty) store.set("custom",customs);
     console.log("[AnimeSoul] unique portraits:", CHARS.length, "genSlots:", GEN_PORTRAIT_COUNT);
     gems(); paintGems(); renderCats(); renderDiscover(); showOnboard();
-    if(!AS_CATALOG.full){ const kick=()=>loadRestOfCatalog(); if("requestIdleCallback" in window) requestIdleCallback(kick,{timeout:4000}); else setTimeout(kick,1800); }
+    if(!AS_CATALOG.full){ const kick=()=>loadRestOfCatalog(); const later=()=>setTimeout(()=>{ if("requestIdleCallback" in window) requestIdleCallback(kick,{timeout:6000}); else kick() },2500); if(document.readyState==="complete") later(); else window.addEventListener("load",later,{once:true}); }
   }catch(err){
     console.error(err);
     const el=document.getElementById("discover-scroll");
