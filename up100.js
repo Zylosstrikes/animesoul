@@ -62,6 +62,12 @@ css.textContent=`
 .story-choices button{border:1px solid var(--line);background:var(--card);color:#fff;border-radius:.9rem;padding:.65rem .8rem;text-align:left;cursor:pointer;font:inherit;font-size:.86rem}
 .story-choices button:hover{border-color:var(--accent)}
 .composer .c-attach{font-size:1rem}
+.as-attach-wrap{position:relative;flex-shrink:0;display:inline-flex}
+.as-attach-menu{display:none;position:fixed;z-index:80;min-width:13.5rem;max-width:min(18rem,calc(100vw - 1.2rem));padding:.35rem;border:1px solid rgba(255,255,255,.16);border-radius:1rem;background:rgba(16,16,28,.96);backdrop-filter:blur(18px);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.as-attach-menu.on{display:flex;flex-direction:column;gap:.15rem}
+.composer .as-attach-menu button,.as-attach-menu button{width:100%!important;height:auto!important;min-height:44px;border-radius:.75rem!important;border:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;display:block;text-align:left;padding:.58rem .75rem;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;line-height:1.2}
+.composer .as-attach-menu button:hover,.composer .as-attach-menu button:focus,.as-attach-menu button:hover,.as-attach-menu button:focus{background:rgba(255,255,255,.1)!important;outline:none}
+html.as-tv .composer .as-attach-menu button,html.as-tv .as-attach-menu button{min-width:3rem;min-height:3rem;font-size:.95rem}
 `;
 document.head.appendChild(css);
 W.AS100.css=t=>{ css.textContent+=t; };
@@ -277,10 +283,42 @@ safe("stt",()=>{
 /* 6 · characters react to photos you send */
 safe("photo",()=>{
   const form=$1("#composer"), inp=$1("#input"); if(!form||!inp) return;
+  if(form.querySelector(".c-attach")||$1("#attach-menu")) return;
   const file=el("input",{type:"file",accept:"image/*",style:"display:none","aria-hidden":"true"});
-  const btn=el("button",{type:"button",class:"c-ic c-attach",title:"Send a photo","aria-label":"Send a photo"},"📎");
-  form.insertBefore(btn,inp); form.appendChild(file);
-  btn.onclick=()=>{ if(!current) return toast("Open a chat first"); file.click(); };
+  const wrap=el("div",{class:"as-attach-wrap"});
+  const btn=el("button",{type:"button",class:"c-ic c-attach",title:"Attach","aria-label":"Attach","aria-haspopup":"menu","aria-expanded":"false","aria-controls":"attach-menu"});
+  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 11.2l-8.5 8.5a6 6 0 01-8.5-8.5l8.5-8.5a4 4 0 015.7 5.7l-8.6 8.5a2 2 0 01-2.8-2.8l7.8-7.8"/></svg>';
+  const menu=el("div",{id:"attach-menu",class:"as-attach-menu",role:"menu","aria-label":"Attach"},
+    '<button type="button" role="menuitem" data-act="voice">🎤 Voice</button>'+
+    '<button type="button" role="menuitem" data-act="gift">Gift</button>'+
+    '<button type="button" role="menuitem" data-act="send-photo">Send a photo</button>'+
+    '<button type="button" role="menuitem" data-act="photo">Ask for a photo</button>'+
+    '<button type="button" role="menuitem" data-act="moments">Moments</button>'+
+    '<button type="button" role="menuitem" data-act="more">⋯ More</button>');
+  wrap.appendChild(btn); wrap.appendChild(menu);
+  form.insertBefore(wrap,inp); form.appendChild(file);
+  const closeMenu=()=>{ menu.classList.remove("on"); btn.setAttribute("aria-expanded","false"); };
+  const placeMenu=()=>{
+    const r=btn.getBoundingClientRect();
+    const pad=10; const mw=Math.min(216, window.innerWidth-pad*2);
+    let left=r.left; if(left+mw>window.innerWidth-pad) left=window.innerWidth-pad-mw; if(left<pad) left=pad;
+    menu.style.left=left+"px"; menu.style.bottom=(window.innerHeight-r.top+8)+"px"; menu.style.top="auto";
+  };
+  btn.onclick=e=>{ e.preventDefault(); e.stopPropagation(); if(!current) return toast("Open a chat first"); if(menu.classList.contains("on")){ closeMenu(); return; } placeMenu(); menu.classList.add("on"); btn.setAttribute("aria-expanded","true"); };
+  menu.addEventListener("click",e=>{
+    const a=e.target.closest("[data-act]"); if(!a) return;
+    e.preventDefault(); e.stopPropagation(); closeMenu();
+    const act=a.getAttribute("data-act");
+    if(act==="send-photo"){ file.click(); return; }
+    if(act==="voice"){ if(typeof asMicSession==="function") asMicSession($1("#hold-talk")||btn); else { const q=$1("#q-voice"); if(q) q.click(); } return; }
+    if(act==="gift"){ const q=$1("#q-gift"); if(q) q.click(); return; }
+    if(act==="photo"){ const q=$1("#q-photo"); if(q) q.click(); return; }
+    if(act==="moments"){ const q=$1("#q-moments"); if(q) q.click(); return; }
+    if(act==="more" && typeof openMoreDrawer==="function") openMoreDrawer();
+  });
+  document.addEventListener("click",e=>{ if(menu.classList.contains("on")&&!wrap.contains(e.target)&&e.target!==menu) closeMenu(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&menu.classList.contains("on")) closeMenu(); });
+  window.addEventListener("resize",()=>{ if(menu.classList.contains("on")) placeMenu(); });
   file.onchange=()=>{
     const f=file.files&&file.files[0]; file.value=""; if(!f) return;
     const img=new Image(); const url=URL.createObjectURL(f);
