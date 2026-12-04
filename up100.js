@@ -97,7 +97,7 @@ const _more=openMoreDrawer;
 openMoreDrawer=function(){
   _more.apply(this,arguments);
   const grid=document.getElementById("more-grid"); if(!grid||!current) return;
-  MORE.forEach(([e,t,s,fn])=>{ const b=el("button",{type:"button"}); b.innerHTML=e+" "+esc(t)+"<span>"+esc(s)+"</span>"; b.onclick=()=>{ closeSheet("more-sheet"); fn(); }; grid.appendChild(b); });
+  MORE.forEach(([e,t,s,fn])=>{ const b=el("button",{type:"button"}); b.innerHTML=e+" "+esc(t)+"<span>"+esc(typeof s==="function"?s():s)+"</span>"; b.onclick=()=>{ closeSheet("more-sheet"); fn(); }; grid.appendChild(b); });
 };
 
 /* ---------- extra message-sheet actions ---------- */
@@ -1576,7 +1576,7 @@ function openSeasonBoard(){
   const mine=S.get("bp_"+mk,0)||0; const r=seeded("season"+mk);
   const names=["Kemi","Haru","Zara","Leo","Ines","Obi","Yuki","Dami","Sora","Nneka","Aiden","Mei","Tunde","Lia"];
   const day=new Date().getDate();
-  const rows=names.map(n=>({n,v:Math.round((r()*90+20)*day)})).concat([{n:A.me().name+" (you)",v:mine,me:true}]).sort((a,b)=>b.v-a.v);
+  const rows=names.map(n=>({n,v:Math.round((r()*90+20)*day)})).concat([{n:(S.get("privHideBoard",false)?"Anonymous":A.me().name)+" (you)",v:mine,me:true}]).sort((a,b)=>b.v-a.v);
   const body=sheet("as-season","🏆 Season leaderboard","Season points this month (battle-pass XP). Other players are samples.");
   rows.forEach((x,i)=>body.appendChild(el("div",{class:"lb-row"+(x.me?" me":"")},'<b class="n">'+(i<3?["🥇","🥈","🥉"][i]:i+1)+'</b><div style="flex:1">'+esc(x.n)+'</div><span>'+fmtN(x.v)+' pts</span>')));
   openSheet("as-season");
@@ -1926,4 +1926,334 @@ A.whatsNew([
   "⚡ Faster start and offline saving for chats and portraits",
   "📐 Better tablet and landscape layouts"
 ],"b5");
+})();
+
+/* =====================================================================
+   BATCH 6 · Voice & media (81–90) and Account & business (91–100)
+   ===================================================================== */
+(function(){
+"use strict";
+const A=window.AS100; if(!A) return;
+const {el,safe,hash,seeded,fmtN,chars,originals,sheet}=A;
+const S={get:(k,d)=>store.get(k,d),set:(k,v)=>store.set(k,v)};
+A.css(`
+.gif-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
+.gif-grid button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:1rem;font-size:2rem;cursor:pointer;overflow:hidden}
+.agif{display:inline-block;font-size:3.2rem;line-height:1}
+.agif.bounce{animation:gb .6s ease-in-out infinite alternate}.agif.shake{animation:gs .35s ease-in-out infinite}.agif.spin{animation:gr 1.2s linear infinite}.agif.beat{animation:gh .8s ease-in-out infinite}.agif.float{animation:gf 2s ease-in-out infinite}.agif.wiggle{animation:gw .5s ease-in-out infinite alternate}
+@keyframes gb{to{transform:translateY(-12px) scale(1.06)}}@keyframes gs{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px) rotate(-6deg)}75%{transform:translateX(5px) rotate(6deg)}}@keyframes gr{to{transform:rotate(360deg)}}@keyframes gh{0%,100%{transform:scale(1)}30%{transform:scale(1.25)}60%{transform:scale(.95)}}@keyframes gf{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@keyframes gw{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.gif-bubble{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.3rem .6rem}.gif-bubble small{font-size:.62rem;opacity:.75;letter-spacing:.06em}
+.kara-line{padding:.35rem .5rem;border-radius:.6rem;font-size:.95rem;color:var(--muted);transition:all .3s}
+.kara-line.now{color:#fff;background:color-mix(in srgb,var(--accent) 28%,transparent);transform:scale(1.03);font-weight:700}
+.kara-line.you{font-style:italic}.kara-line.you::before{content:"🎤 You: ";font-style:normal;font-size:.7rem;opacity:.8}
+.feed-post{border:1px solid var(--line);border-radius:1.1rem;overflow:hidden;margin-bottom:.7rem;background:var(--card)}
+.feed-post .hd{display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem}.feed-post .hd img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.feed-post .ph{aspect-ratio:4/5;overflow:hidden;position:relative}.feed-post .ph img{width:100%;height:100%;object-fit:cover}
+.feed-post .ft{padding:.5rem .7rem;font-size:.84rem}.feed-post .ft button{border:0;background:none;color:#fff;font-size:1.1rem;cursor:pointer;padding:0 .4rem 0 0}
+.sleep-txt{font-size:1rem;line-height:1.7;color:#e8e6f5;max-height:38vh;overflow:auto;padding:.4rem .2rem}
+.sleep-txt p{margin:.0 0 .8rem;opacity:.45;transition:opacity .6s}.sleep-txt p.now{opacity:1}
+.upd-banner{position:absolute;left:.7rem;right:.7rem;top:calc(.6rem + env(safe-area-inset-top));z-index:62;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:1rem;padding:.7rem .8rem;display:flex;gap:.6rem;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.5);font-size:.82rem}
+.upd-banner b{display:block}.upd-banner button{border:0;border-radius:999px;padding:.35rem .7rem;font-weight:700;cursor:pointer}
+.dash-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.45rem}.dash-grid div{border:1px solid var(--line);border-radius:.9rem;padding:.6rem;background:var(--card)}.dash-grid b{display:block;font-size:1.25rem}.dash-grid small{color:var(--muted);font-size:.7rem}
+`);
+
+/* shared WebAudio */
+let ac=null; function ctx(){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==="suspended") ac.resume(); }catch(_){ ac=null; } return ac; }
+A.ctx=ctx;
+
+/* 84 · background music per character theme (generated live, no recorded tracks) */
+const THEMES={fantasy:{root:220,scale:[0,2,4,6,7,9,11],wave:"triangle",bpm:72},scifi:{root:110,scale:[0,3,5,7,10],wave:"sawtooth",bpm:84},idol:{root:262,scale:[0,2,4,7,9],wave:"square",bpm:118},school:{root:196,scale:[0,2,4,5,7,9,11],wave:"sine",bpm:80},night:{root:147,scale:[0,3,5,7,10],wave:"sine",bpm:64},default:{root:174,scale:[0,2,3,7,9],wave:"triangle",bpm:70}};
+function themeOf(c){ if(!c) return "default"; if(c.pack&&THEMES[c.pack]) return c.pack; const h=((c.tags||[]).join(" ")+" "+(c.series||"")+" "+(c.place||"")).toLowerCase(); if(/fantasy|dragon|magic|library|druid/.test(h)) return "fantasy"; if(/space|orbital|sci|neon|cyber/.test(h)) return "scifi"; if(/idol|stage|dj|music|arcade/.test(h)) return "idol"; if(/school|academy|class/.test(h)) return "school"; if(/night|dark|mystery/.test(h)) return "night"; return "default"; }
+let music=null;
+function stopMusic(){ if(!music) return; try{ clearInterval(music.t); music.g.gain.setTargetAtTime(0.0001,ac.currentTime,.4); const g=music.g; setTimeout(()=>{ try{ g.disconnect(); }catch(_){} },1500); }catch(_){} music=null; }
+function startMusic(c){
+  stopMusic(); const a=ctx(); if(!a) return; const th=THEMES[themeOf(c)];
+  const g=a.createGain(); g.gain.value=0.0001; g.connect(a.destination); g.gain.setTargetAtTime((S.get("musicVol",0.35)||0.35)*0.12,a.currentTime,1.2);
+  const r=seeded((c&&c.id)||"x"); const prog=[0,5,3,4].map(i=>th.scale[i%th.scale.length]);
+  let step=0; const beat=60/th.bpm;
+  const note=(semi,t,dur,type,vol)=>{ const o=a.createOscillator(), e=a.createGain(), f=a.createBiquadFilter(); o.type=type; o.frequency.value=th.root*Math.pow(2,semi/12); f.type="lowpass"; f.frequency.value=type==="sawtooth"||type==="square"?1400:2600; e.gain.setValueAtTime(0.0001,t); e.gain.exponentialRampToValueAtTime(vol,t+0.04); e.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(f); f.connect(e); e.connect(g); o.start(t); o.stop(t+dur+.05); };
+  const tick=()=>{ const t=a.currentTime+.05; const chord=prog[Math.floor(step/8)%prog.length];
+    if(step%8===0){ [0,4,7].forEach(iv=>note(chord+iv-12,t,beat*8,"sine",.25)); }
+    const sc=th.scale; const n=sc[Math.floor(r()*sc.length)]+(r()<.3?12:0); if(r()<.75) note(chord+n,t,beat*1.6,th.wave,.18);
+    step++; };
+  tick(); const t=setInterval(tick,beat*1000/2);
+  music={g,t,id:c&&c.id};
+}
+A.startMusic=startMusic; A.stopMusic=stopMusic;
+function musicOn(){ return !!S.get("bgMusic",false); }
+const _oc6=openChat; openChat=function(){ _oc6.apply(this,arguments); if(musicOn()&&current&&!groupMembers) startMusic(current); else stopMusic(); };
+safe("musicStop",()=>{ const back=document.getElementById("back"); if(back) back.addEventListener("click",stopMusic); document.addEventListener("visibilitychange",()=>{ if(document.hidden) stopMusic(); else if(musicOn()&&current&&document.getElementById("chat").classList.contains("on")) startMusic(current); }); });
+A.more("🎵","Music",()=>musicOn()?"Theme music on":"Theme music off",()=>{ S.set("bgMusic",!musicOn()); if(musicOn()){ startMusic(current); toast("🎵 "+themeOf(current)+" theme"); } else { stopMusic(); toast("Music off"); } });
+
+/* 85 · emotion sound effects */
+const SFX={happy:[[660,990,.12],[990,1320,.12]],excited:[[880,1760,.08],[1320,2000,.08],[1760,2400,.08]],shy:[[700,560,.1]],flirty:[[520,780,.16]],sad:[[392,262,.35]],angry:[[140,90,.22]],scared:[[600,1200,.05],[600,1200,.05]],curious:[[500,760,.14]]};
+let _lastMood="";
+const _setMood=setMood;
+setMood=function(m){
+  const r=_setMood.apply(this,arguments);
+  if(m&&m!==_lastMood&&m!=="neutral"&&S.get("emoSfx",true)&&S.get("snd",true)&&document.getElementById("chat").classList.contains("on")){
+    const a=ctx(); const seq=SFX[m]; if(a&&seq){ let t=a.currentTime+.02; seq.forEach(([f1,f2,d])=>{ const o=a.createOscillator(), g=a.createGain(); o.type=m==="angry"?"square":"sine"; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+d); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.045,t+.01); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+.02); t+=d*.8; }); }
+  }
+  _lastMood=m; return r;
+};
+
+/* 86 · AI character selfies (original characters only) */
+function selfiePrompt(c){
+  const g=String(c.gender||"").toLowerCase(); const h=new Date().getHours(); const tod=h<6||h>=20?"at night, warm lamp light":h<12?"in soft morning light":"in golden afternoon light";
+  const look=(c.blurb||c.tagline||"").replace(/[^a-z0-9 ,.'-]/gi," ").slice(0,140);
+  return "original anime illustration, selfie of a "+(g==="male"?"young man":g==="female"?"young woman":"young person")+", "+look+", setting: "+(c.series||"city")+", "+tod+", smiling at camera, cel shaded, detailed, no text, no watermark";
+}
+function sendSelfie(){
+  const c=current; if(!c) return;
+  if(!(c.original||String(c.id).startsWith("c_"))) return toast("AI selfies are for AnimeSoul original characters");
+  const k="selfie_"+c.id+"_"+dayStr(); const cached=S.get(k,"");
+  addMsg(pick(["Send me a selfie?","Selfie please 📸","What are you up to? Pic?"]),"me");
+  showTyping(true);
+  const done=src=>{ showTyping(false); const cap=pick(["[shy] Okay, okay. Just this once.","[playful] *holds the phone up* How's the lighting?","[soft] Here. Don't laugh."]); lastBot=cap; addMsg(cap,"them",'<div class="photo-bubble"><div class="photo-cap">'+renderVoiceHtml(voiceFirst(cap,c,"happy"))+'</div><img alt="Selfie from '+esc(c.short)+'" src="'+src+'" style="width:100%;max-width:260px;border-radius:12px;margin-top:6px;display:block;object-fit:cover;aspect-ratio:3/4"></div>'); addAff(c.id,6); touchChat(c.id,"🤳 sent a selfie"); };
+  if(cached) return setTimeout(()=>done(cached),700);
+  const im=new Image(); im.crossOrigin="anonymous"; const seed=hash(c.id+dayStr())%100000;
+  const t=setTimeout(()=>{ im.src=""; showTyping(false); done(portraitFor(c)); },45000);
+  im.onload=()=>{ clearTimeout(t); try{ const cv=document.createElement("canvas"); cv.width=300; cv.height=372; cv.getContext("2d").drawImage(im,0,0,im.width,im.height*.93,0,0,300,372); const d=cv.toDataURL("image/jpeg",.75); try{ S.set(k,d); }catch(_){} done(d); }catch(_){ done(portraitFor(c)); } };
+  im.onerror=()=>{ clearTimeout(t); done(portraitFor(c)); };
+  im.src="https://image.pollinations.ai/prompt/"+encodeURIComponent(selfiePrompt(c))+"?width=384&height=512&seed="+seed+"&nologo=true";
+}
+A.sendSelfie=sendSelfie;
+A.more("🤳","AI selfie","A fresh picture from them",sendSelfie);
+
+/* 87 · character photo feed */
+const CAPS=["Morning light hit different today.","Guess where I am. Wrong. Try again.","Made something. Don't judge.","Couldn't sleep, so here's the view.","Today's mood, in one picture.","Someone asked for proof I was here.","If you were here you'd laugh.","Saving this one for you."];
+const FILT=["","f-dream","f-sepia","f-pop","f-noir","f-neon"];
+function feedPosts(){
+  const pool=originals().filter(c=>!String(c.id).startsWith("c_")); const out=[]; const now=Date.now();
+  for(let i=0;i<18&&pool.length;i++){ const r=seeded("feed"+dayStr()+i); const c=pool[Math.floor(r()*pool.length)]; out.push({id:"p"+dayStr()+i,c,cap:CAPS[Math.floor(r()*CAPS.length)],f:FILT[Math.floor(r()*FILT.length)],at:now-Math.floor(r()*36e6),likes:Math.floor(200+r()*9000)}); }
+  return out.sort((a,b)=>b.at-a.at);
+}
+function openFeed(){
+  const body=sheet("as-feed","📷 Feed","What the characters posted today. Tap a picture to reply in chat.");
+  const liked=S.get("feedLikes",{})||{};
+  feedPosts().forEach(p=>{ const d=el("div",{class:"feed-post"}); d.innerHTML='<div class="hd">'+pic(p.c)+'<div><b>'+esc(p.c.short)+'</b><div class="as-note" style="margin:0">'+esc(relTime(p.at))+'</div></div></div><div class="ph"><img loading="lazy" alt="'+esc(p.c.short)+'\'s post" class="'+p.f+'" src="'+portraitFor(p.c)+'"></div><div class="ft"><button type="button" aria-label="Like">'+(liked[p.id]?"♥":"♡")+'</button><button type="button" aria-label="Reply">💬</button> <b>'+fmtN(p.likes+(liked[p.id]?1:0))+'</b> likes<br><b>'+esc(p.c.short)+'</b> '+esc(p.cap)+'</div>';
+    const [lb,rb]=d.querySelectorAll(".ft button"); lb.onclick=()=>{ const l=S.get("feedLikes",{})||{}; l[p.id]=!l[p.id]; S.set("feedLikes",l); if(l[p.id]) addAff(p.c.id,1); openFeed(); };
+    const reply=()=>{ closeSheet("as-feed"); openChat(p.c.id); setTimeout(()=>{ const i=document.getElementById("input"); if(i){ i.value="Saw your post: “"+p.cap+"”"; i.focus(); } },500); };
+    rb.onclick=reply; d.querySelector(".ph").onclick=reply; body.appendChild(d); });
+  openSheet("as-feed");
+}
+A.openFeed=openFeed;
+(A.communityExtras=A.communityExtras||[]).push(sc=>{ const g=sc.querySelector(".soc-grid"); if(!g) return; [["📷","Feed",openFeed],["🎤","Karaoke",()=>openKaraoke()],["🌙","Sleep story",()=>openSleep()]].forEach(([i,t,f])=>{ const b=el("button",{type:"button"},"<i>"+i+"</i>"+t); b.onclick=f; g.appendChild(b); }); });
+
+/* 88 · animated GIF-style reactions */
+const GIFS=[["🥰","beat","LOVE IT"],["😂","shake","LMAO"],["😭","float","CRYING"],["🤯","shake","MIND BLOWN"],["🔥","wiggle","FIRE"],["👏","bounce","CLAP CLAP"],["💃","wiggle","DANCE"],["😤","shake","HMPH"],["🫶","beat","HEART"],["😴","float","SLEEPY"],["🌀","spin","DIZZY"],["🎉","bounce","PARTY"]];
+const GIF_BACK={LOVE:"🫶",LMAO:"😂",CRYING:"🥺",MIND:"🤯",FIRE:"🔥",CLAP:"🎉",DANCE:"💃",HMPH:"😏",HEART:"🥰",SLEEPY:"🌙",DIZZY:"😵",PARTY:"🥳"};
+function gifHtml(g){ return '<div class="gif-bubble"><span class="agif '+g[1]+'">'+g[0]+'</span><small>'+esc(g[2])+'</small></div>'; }
+function openGifs(){
+  if(!current) return;
+  const body=sheet("as-gifs","✨ Animated reactions","Send one. They might send one back.");
+  const g=el("div",{class:"gif-grid"});
+  GIFS.forEach(x=>{ const b=el("button",{type:"button","aria-label":x[2]},'<span class="agif '+x[1]+'" style="font-size:2rem">'+x[0]+'</span>'); b.onclick=()=>{ closeSheet("as-gifs"); addMsg("GIF "+x[2],"me",gifHtml(x)); addAff(current.id,2);
+    const back=GIF_BACK[x[2].split(" ")[0]]||"✨"; const g2=GIFS.find(y=>y[0]===back)||[back,"bounce","SAME"];
+    showTyping(true); setTimeout(()=>{ showTyping(false); addMsg("GIF","them",gifHtml(g2)); const line=pick(["[laughing] Okay, that one got me.","[grinning] You're ridiculous. I love it.","[soft] Same energy, honestly."]); setTimeout(()=>{ lastBot=line; addMsg(line,"them"); },500); },800); }; g.appendChild(b); });
+  body.appendChild(g); openSheet("as-gifs");
+}
+A.openGifs=openGifs;
+A.more("✨","GIF reactions","Animated reactions",openGifs);
+
+/* 89 · karaoke / singing mode (original songs) */
+const SONGS=[
+  {t:"Paper Lanterns",l:["Paper lanterns on the river","carry every wish we made","if the night forgets our names","I'll remember, I'll stay","[you] and if the wind blows them away","[you] we'll fold another one","Paper lanterns, paper hearts","burning softer than the sun"]},
+  {t:"Static Love (Orbital Nine)",l:["Ten thousand miles of quiet","and your voice cuts through the static","every satellite is spinning","just to bring you back to me","[you] signal's weak but I can hear you","[you] count down from three, two, one","Static love, don't fade away","you're my favourite frequency"]},
+  {t:"Rooftop After Class",l:["The bell rang out an hour ago","but nobody wants to leave","we're drawing clouds with chalk and dreams","on the last day of the week","[you] tell me what you're scared of","[you] I'll tell you mine too","Rooftop after class","is where I found you"]},
+  {t:"One More Song",l:["Lights go down, the crowd goes quiet","I can hear my heartbeat loud","count to four and close my eyes","then I find you in the crowd","[you] one more song, one more chorus","[you] sing it like it's only us","One more song before we go","stay until the very last note"]}
+];
+let _kT=null;
+function openKaraoke(si){
+  const c=current||originals()[0]; if(!c) return;
+  clearTimeout(_kT);
+  if(si==null){ const body=sheet("as-kara","🎤 Karaoke with "+c.short,"Original songs. "+c.short+" sings, and the lines marked “You” are yours."); const l=el("div",{class:"as-list"}); SONGS.forEach((s,i)=>{ const b=el("button",{type:"button",class:"as-item"},'<span style="font-size:1.4rem">🎵</span><div class="grow"><b>'+esc(s.t)+'</b><small>'+s.l.length+' lines · duet</small></div>'); b.onclick=()=>openKaraoke(i); l.appendChild(b); }); body.appendChild(l); openSheet("as-kara"); return; }
+  const s=SONGS[si]; const body=sheet("as-kara","🎤 "+s.t,c.short+" is singing. Read your lines out loud!");
+  const box=el("div"); s.l.forEach(x=>{ const you=x.startsWith("[you]"); box.appendChild(el("div",{class:"kara-line"+(you?" you":"")},esc(x.replace("[you] ","")))); }); body.appendChild(box);
+  const back=el("button",{type:"button",class:"as-pill-btn",style:"margin-top:.6rem"},"‹ Songs"); back.onclick=()=>openKaraoke(); body.appendChild(back);
+  openSheet("as-kara");
+  let i=0; const lines=[...box.children];
+  const step=()=>{ if(!document.getElementById("as-kara").classList.contains("on")) return; lines.forEach((n,j)=>n.classList.toggle("now",j===i)); if(i>=lines.length){ toast("👏 Encore! +5 bond with "+c.short); addAff(c.id,5); return; } const x=s.l[i]; const you=x.startsWith("[you]"); if(!you) speakText("[singing softly] "+x+"…",c); lines[i].scrollIntoView({block:"nearest",behavior:"smooth"}); i++; _kT=setTimeout(step,you?3600:Math.max(3200,x.split(" ").length*620)); };
+  step();
+}
+A.openKaraoke=openKaraoke;
+A.more("🎤","Karaoke","Sing a duet",()=>openKaraoke());
+
+/* 90 · ASMR / sleep story mode with ambient rain and a sleep timer */
+let sleep=null;
+function noise(){ const a=ctx(); if(!a) return null; const len=a.sampleRate*2, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0); let last=0; for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.2; } const src=a.createBufferSource(); src.buffer=buf; src.loop=true; const f=a.createBiquadFilter(); f.type="lowpass"; f.frequency.value=900; const g=a.createGain(); g.gain.value=0.0001; src.connect(f); f.connect(g); g.connect(a.destination); src.start(); g.gain.setTargetAtTime(.22,a.currentTime,2); return {src,g}; }
+function stopSleep(){ if(!sleep) return; clearTimeout(sleep.t); clearTimeout(sleep.timer); try{ sleep.n.g.gain.setTargetAtTime(0.0001,ac.currentTime,1.5); const s=sleep.n.src; setTimeout(()=>{ try{ s.stop(); }catch(_){} },4000); }catch(_){} try{ stopAllSpeech(); }catch(_){} sleep=null; }
+function sleepStory(c){ const place=c.series||"the quiet town", n=c.short; return [
+  "[whispering] Close your eyes. Breathe in slowly… and out. I'm right here. Tonight I'll tell you a small story about "+place+".",
+  "[whispering] The streets are empty now. Rain taps softly on the roofs, the same steady rhythm, over and over, like a clock that never hurries.",
+  "[whispering] We walk together, slowly. There's nowhere we need to be. Every lantern we pass is a little dimmer than the last, as if the whole world is getting sleepy with you.",
+  "[whispering] We find a bench under a wide awning. You sit, and I put a warm blanket around your shoulders. Feel how heavy and warm it is.",
+  "[whispering] Somewhere far away, a bell rings once. Then the rain again. Soft, soft, soft. Let your shoulders drop. Let your hands rest.",
+  "[whispering] I'll keep watch tonight. You don't have to remember anything, or plan anything. Just listen to the rain, and to me.",
+  "[whispering] The lanterns go out one by one… and "+place+" goes quiet… and so do you. Goodnight. I'll be here when you wake up. — "+n ]; }
+function openSleep(){
+  const c=current||originals()[0]; if(!c) return;
+  stopSleep();
+  const body=sheet("as-sleep","🌙 Sleep story · "+c.short,"A whispered story with soft rain. Pick a timer and dim your screen.");
+  const parts=sleepStory(c); const txt=el("div",{class:"sleep-txt"}); parts.forEach(p=>txt.appendChild(el("p",null,esc(p.replace(/^\[[^\]]+\]\s*/,""))))); body.appendChild(txt);
+  const row=el("div",{class:"as-chips"}); let mins=20;
+  [10,20,30,60].forEach(m=>{ const b=el("button",{type:"button",class:"as-chip"+(m===mins?" on":"")},m+" min"); b.onclick=()=>{ mins=m; [...row.children].forEach(x=>x.classList.toggle("on",x===b)); }; row.appendChild(b); }); body.appendChild(row);
+  const go2=el("button",{type:"button",class:"cta"},"▶ Start"); const st=el("button",{type:"button",class:"as-pill-btn",style:"margin-left:.4rem"},"■ Stop");
+  st.onclick=()=>{ stopSleep(); toast("Sleep story stopped"); };
+  go2.onclick=()=>{
+    stopSleep(); stopMusic(); sleep={n:noise(),i:0};
+    sleep.timer=setTimeout(()=>{ stopSleep(); },mins*60000);
+    const ps=[...txt.children];
+    const next=()=>{ if(!sleep) return; if(sleep.i>=parts.length){ return; } ps.forEach((p,j)=>p.classList.toggle("now",j===sleep.i)); ps[sleep.i].scrollIntoView({block:"nearest",behavior:"smooth"}); const p=parts[sleep.i]; speakText(p,c); const words=p.split(/\s+/).length; sleep.i++;
+      const wait=()=>{ if(!sleep) return; const busy=(typeof _ttsAudio!=="undefined"&&_ttsAudio&&!_ttsAudio.paused&&!_ttsAudio.ended)||(window.speechSynthesis&&speechSynthesis.speaking); if(busy) sleep.t=setTimeout(wait,700); else sleep.t=setTimeout(next,2600); };
+      sleep.t=setTimeout(wait,Math.max(3500,words*330)); };
+    next(); toast("🌙 Sleep timer · "+mins+" min");
+  };
+  body.appendChild(go2); body.appendChild(st);
+  openSheet("as-sleep");
+}
+A.openSleep=openSleep; A.stopSleep=stopSleep;
+A.more("🌙","Sleep story","ASMR + rain timer",openSleep);
+
+/* =================== Account & business =================== */
+
+/* 91 + 92 · move to another device / backup & restore (file) */
+function allData(){ const o={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("as_")) o[k]=localStorage.getItem(k); } }catch(_){} return o; }
+function exportData(name){ const d={app:"AnimeSoul",v:1,at:new Date().toISOString(),data:allData()}; dl(name||("animesoul-backup-"+dayStr()+".json"),new Blob([JSON.stringify(d)],{type:"application/json"})); S.set("lastBackup",new Date().toLocaleString()); toast("Backup saved"); }
+function importData(){ const fi=el("input",{type:"file",accept:"application/json,.json"}); fi.onchange=()=>{ const f=fi.files&&fi.files[0]; if(!f) return; f.text().then(t=>{ const d=JSON.parse(t); if(!d||d.app!=="AnimeSoul"||!d.data) throw new Error("bad"); if(!confirm("Restore this backup from "+(d.at||"")+"? It replaces the data on this device.")) return; Object.keys(d.data).forEach(k=>{ if(k.startsWith("as_")) localStorage.setItem(k,d.data[k]); }); toast("Restored · reloading"); setTimeout(()=>location.reload(),900); }).catch(()=>toast("That isn't an AnimeSoul backup")); }; fi.click(); }
+A.exportData=exportData; A.importData=importData;
+function openAccount(){
+  const u=(typeof authUser==="function"&&authUser())||null;
+  const body=sheet("as-account","☁️ Account, sync & backup",u?"Signed in as "+(u.email||u.name||"you")+".":"Sign in with Google from the Me tab to link your account.");
+  body.appendChild(el("div",{class:"hl-card"},"<b>Backup & restore</b><div class='as-note' style='margin:.2rem 0 .5rem'>Saves every chat, memory, card and setting to a file. Restore it on any phone or computer to carry on where you left off.</div>"+(S.get("lastBackup","")?"<small>Last backup: "+esc(S.get("lastBackup",""))+"</small>":"")));
+  const row=el("div",{class:"as-row2"}); const e=el("button",{type:"button",class:"cta"},"⬇️ Back up now"); e.onclick=()=>exportData(); const i=el("button",{type:"button",class:"as-pill-btn"},"⬆️ Restore"); i.onclick=importData; row.appendChild(e); row.appendChild(i); body.appendChild(row);
+  body.appendChild(el("div",{class:"hl-card",style:"margin-top:.7rem"},"<b>Automatic cloud sync</b><div class='as-note' style='margin:.2rem 0 0'>Coming soon: automatic sync between your devices once AnimeSoul accounts go online.</div>"));
+  const rem=el("div",{class:"me-row"},"<span>Weekly backup reminder</span>"); const t=el("input",{type:"checkbox","aria-label":"Weekly backup reminder"}); t.checked=S.get("backupRemind",true)!==false; t.onchange=()=>S.set("backupRemind",t.checked); rem.appendChild(t); body.appendChild(rem);
+  openSheet("as-account");
+}
+A.openAccount=openAccount;
+setTimeout(()=>safe("backupRemind",()=>{ if(S.get("backupRemind",true)===false) return; const last=S.get("lastBackupTs",0)||0; const msgs=statGet("msgs"); if(msgs<40) return; if(Date.now()-last>7*864e5){ S.set("lastBackupTs",Date.now()); toast("💾 Tip: back up your chats in Me ▸ Account & backup"); } }),9000);
+
+/* 96 · creator dashboard with revenue share (tips on your characters) */
+const _ot=openTips;
+openTips=function(){ _ot.apply(this,arguments); safe("tipshare",()=>{ document.querySelectorAll("#tip-row button").forEach(b=>{ if(b._as) return; b._as=true; b.addEventListener("click",()=>{ const c=current; if(!c||!String(c.id).startsWith("c_")) return; const m=String(b.textContent).match(/(\d+)/); const p=m?Number(m[1]):0; if(!p) return; const e=S.get("earn_"+c.id,{tips:0,gems:0}); e.tips++; e.gems+=Math.floor(p*0.7); S.set("earn_"+c.id,e); }); }); }); };
+function openCreatorDash(){
+  const mine=(S.get("custom",[])||[]);
+  const body=sheet("as-cdash","💼 Creator dashboard","Creators keep 70% of the gems tipped to their characters. Cash payouts need online accounts and will come later.");
+  let tot=0,tips=0; mine.forEach(m=>{ const e=S.get("earn_"+m.id,{tips:0,gems:0}); tot+=e.gems; tips+=e.tips; });
+  body.appendChild(el("div",{class:"dash-grid"},'<div><b>'+mine.length+'</b><small>characters</small></div><div><b>'+mine.filter(m=>m.vis!=="Private").length+'</b><small>published</small></div><div><b>'+tips+'</b><small>tips received</small></div><div><b>💎 '+tot+'</b><small>your 70% share</small></div>'));
+  mine.forEach(m=>{ const c=byId(m.id)||m; const e=S.get("earn_"+m.id,{tips:0,gems:0}); const h=(S.get("hist_"+m.id,[])||[]).length; body.appendChild(el("div",{class:"q-row"},'<div class="grow"><b>'+esc(c.short||c.name)+'</b><br><small>'+(m.vis!=="Private"?"🌍 published":"🔒 private")+' · '+h+' messages · '+e.tips+' tips</small></div><b>💎 '+e.gems+'</b>')); });
+  if(!mine.length) body.appendChild(el("p",{class:"as-note"},"Create a character on the Create tab to start earning."));
+  if(tot>0){ const w=el("button",{type:"button",class:"cta",style:"margin-top:.6rem"},"Move "+tot+"💎 to my wallet"); w.onclick=()=>{ mine.forEach(m=>{ const e=S.get("earn_"+m.id,{tips:0,gems:0}); e.paid=(e.paid||0)+e.gems; e.gems=0; S.set("earn_"+m.id,e); }); setGems(gems()+tot); toast("💎 +"+tot+" creator earnings"); openCreatorDash(); }; body.appendChild(w); }
+  openSheet("as-cdash");
+}
+A.openCreatorDash=openCreatorDash;
+A.communityExtras.push(sc=>{ const g=sc.querySelector(".soc-grid"); if(!g) return; const b=el("button",{type:"button"},"<i>💼</i>Creator hub"); b.onclick=openCreatorDash; g.appendChild(b); });
+
+/* 98 · report (plus the existing block) */
+const REASONS=["Inappropriate content","Copyright problem","Hateful or harassing","Spam or scam","Something else"];
+function reports(){ return S.get("reports",[])||[]; }
+function openReport(c,msg){
+  c=c||current; if(!c) return;
+  const body=sheet("as-report","🚩 Report "+c.short,"Reports are saved and reviewed by the AnimeSoul team. You can also block this character.");
+  let reason=REASONS[0]; const chips=el("div",{class:"as-chips"}); REASONS.forEach(r=>{ const b=el("button",{type:"button",class:"as-chip"+(r===reason?" on":"")},esc(r)); b.onclick=()=>{ reason=r; [...chips.children].forEach(x=>x.classList.toggle("on",x===b)); }; chips.appendChild(b); }); body.appendChild(chips);
+  const note=el("textarea",{class:"as-input",rows:"3",maxlength:"300",placeholder:"Add details (optional)"}); body.appendChild(note);
+  const row=el("div",{class:"as-row2"}); const send=el("button",{type:"button",class:"cta"},"Send report"); const blk=el("button",{type:"button",class:"as-pill-btn"},"🚫 Block too");
+  const save=()=>{ const l=reports(); l.unshift({id:c.id,name:c.short,reason,note:cleanText(note.value,300),msg:msg?String(msg).slice(0,200):"",at:Date.now()}); S.set("reports",l.slice(0,100)); };
+  send.onclick=()=>{ save(); closeSheet("as-report"); toast("Thanks. Report saved."); };
+  blk.onclick=()=>{ save(); const b=S.get("blocked",[])||[]; if(!b.includes(c.id)) b.push(c.id); S.set("blocked",b); closeSheet("as-report"); toast("Reported and blocked "+c.short); if(document.getElementById("chat").classList.contains("on")) document.getElementById("back").click(); else { document.getElementById("profile").classList.remove("on"); go("discover"); } };
+  row.appendChild(send); row.appendChild(blk); body.appendChild(row); openSheet("as-report");
+}
+A.openReport=openReport;
+A.more("🚩","Report","Flag a problem",()=>openReport(current));
+A.msgAction("🚩 Report",b=>b.dataset.w==="them",b=>openReport(current,b.dataset.raw||b.textContent));
+const _op6=openProfile; openProfile=function(id){ _op6.apply(this,arguments); safe("profReport",()=>{ const acts=document.querySelector("#prof-meta .prof-acts"); if(!acts) return; const b=el("button",{type:"button"},"🚩 Report<small>Flag or block</small>"); b.onclick=()=>openReport(current); acts.appendChild(b); }); };
+
+/* 99 · privacy controls and data export */
+function openPrivacy(){
+  const body=sheet("as-privacy","🔒 Privacy & data","Everything is stored on this device unless you back it up.");
+  const tg=(label,key,inv)=>{ const r=el("div",{class:"me-row"},"<span>"+esc(label)+"</span>"); const i=el("input",{type:"checkbox","aria-label":label}); const v=!!S.get(key,false); i.checked=inv?!v:v; i.onchange=()=>S.set(key,inv?!i.checked:i.checked); r.appendChild(i); return r; };
+  body.appendChild(tg("Let characters remember facts about me","privNoMemory",true));
+  body.appendChild(tg("Characters may text me first","privNoPings",true));
+  body.appendChild(tg("Show my name on leaderboards","privHideBoard",true));
+  const f=A.facts?A.facts():[];
+  body.appendChild(el("div",{class:"row-title",style:"margin-top:.7rem"},"What characters remember ("+f.length+")"));
+  f.slice().reverse().forEach((x,ri)=>{ const idx=f.length-1-ri; const r=el("div",{class:"q-row"},'<div class="grow">'+esc(x.k)+': <b>'+esc(x.v)+'</b></div>'); const d=el("button",{type:"button",class:"as-pill-btn"},"Forget"); d.onclick=()=>{ const l=A.facts(); l.splice(idx,1); S.set("facts",l); openPrivacy(); }; r.appendChild(d); body.appendChild(r); });
+  const bl=(S.get("blocked",[])||[]).map(byId).filter(Boolean);
+  body.appendChild(el("div",{class:"row-title",style:"margin-top:.7rem"},"Blocked characters ("+bl.length+")"));
+  bl.forEach(c=>{ const r=el("div",{class:"q-row"},'<div class="grow">'+esc(c.short)+'</div>'); const u=el("button",{type:"button",class:"as-pill-btn"},"Unblock"); u.onclick=()=>{ S.set("blocked",(S.get("blocked",[])||[]).filter(x=>x!==c.id)); openPrivacy(); }; r.appendChild(u); body.appendChild(r); });
+  const row=el("div",{class:"as-row2",style:"margin-top:.8rem;flex-wrap:wrap"});
+  const ex=el("button",{type:"button",class:"cta"},"⬇️ Export my data"); ex.onclick=()=>exportData("animesoul-my-data-"+dayStr()+".json");
+  const fm=el("button",{type:"button",class:"as-pill-btn"},"Forget all memories"); fm.onclick=()=>{ if(!confirm("Forget everything characters remember about you?")) return; S.set("facts",[]); Object.keys(localStorage).filter(k=>k.startsWith("as_book_")).forEach(k=>localStorage.removeItem(k)); S.set("memories",[]); toast("Memories cleared"); openPrivacy(); };
+  const del=el("button",{type:"button",class:"as-pill-btn",style:"border-color:#f87171;color:#fca5a5"},"Delete all my data"); del.onclick=()=>{ if(!confirm("Delete ALL AnimeSoul data on this device? This can't be undone.")) return; Object.keys(localStorage).filter(k=>k.startsWith("as_")).forEach(k=>localStorage.removeItem(k)); toast("All data deleted"); setTimeout(()=>location.reload(),800); };
+  row.appendChild(ex); row.appendChild(fm); row.appendChild(del); body.appendChild(row);
+  openSheet("as-privacy");
+}
+A.openPrivacy=openPrivacy;
+safe("privPings",()=>{ const _mp=markPing; markPing=function(id,last,unread){ if(unread&&S.get("privNoPings",false)) return; return _mp.apply(this,arguments); }; });
+
+/* 97 · admin dashboard (admin only) */
+function openAdminDash(){
+  if(typeof isAdmin==="function"&&!isAdmin()) return toast("Admin only");
+  const custom=S.get("custom",[])||[], rep=reports();
+  const body=sheet("as-admin","📊 Admin dashboard","Stats from this device. Totals across all users need the analytics backend.");
+  const sw=navigator.serviceWorker&&navigator.serviceWorker.controller?"active":"off";
+  body.appendChild(el("div",{class:"dash-grid"},[["💬",statGet("msgs"),"messages sent"],["🎭",(S.get("stat_chatted",[])||[]).length,"characters chatted"],["💎",gems(),"gem balance"],["🛒",S.get("gemsSpent",0)||0,"gems spent"],["🃏",(A.cards?A.cards().length:0),"cards"],["✨",custom.length,"custom characters"],["🚩",rep.length,"reports"],["⚙️",sw,"offline worker"],["📦",chars().length,"catalog size"],["🧩",V2_NEW.length,"features listed"]].map(([i,v,l])=>'<div><b>'+i+' '+esc(String(v))+'</b><small>'+esc(l)+'</small></div>').join("")));
+  body.appendChild(el("div",{class:"row-title",style:"margin-top:.7rem"},"Report queue"));
+  if(!rep.length) body.appendChild(el("p",{class:"as-note"},"No reports."));
+  rep.slice(0,30).forEach(r=>body.appendChild(el("div",{class:"hl-card"},'<b>'+esc(r.name)+'</b> · '+esc(r.reason)+'<br><small>'+esc(new Date(r.at).toLocaleString())+(r.note?" · "+esc(r.note):"")+'</small>'+(r.msg?'<div class="as-note" style="margin:.2rem 0 0">“'+esc(r.msg.slice(0,120))+'”</div>':""))));
+  const ex=el("button",{type:"button",class:"as-pill-btn"},"Export reports"); ex.onclick=()=>dl("animesoul-reports.json",new Blob([JSON.stringify(rep,null,1)],{type:"application/json"})); body.appendChild(ex);
+  openSheet("as-admin");
+}
+A.openAdminDash=openAdminDash;
+safe("adminBtn",()=>{ const slot=document.getElementById("admin-slot"); if(!slot) return; const b=el("button",{type:"button",class:"icon-btn",style:"width:auto;padding:.35rem .7rem;border-radius:999px;font-size:.72rem"},"📊 Dashboard"); b.onclick=openAdminDash; slot.appendChild(b); });
+
+/* Me tab: Account / Privacy / Creator entries */
+const _rm6=renderMe;
+renderMe=function(){ _rm6.apply(this,arguments); safe("meCard6",()=>{ let card=document.getElementById("as-acct-card"); const ui=document.getElementById("as-ui-card"); const host=ui||document.querySelector("#whats-new")&&document.querySelector("#whats-new").closest(".v2card"); if(!host) return; if(!card){ card=el("div",{class:"v2card",id:"as-acct-card"}); host.parentNode.insertBefore(card,host.nextSibling); }
+  card.innerHTML='<div class="v2h">Account & privacy</div>'; const g=el("div",{class:"rw-grid"});
+  [["☁️","Backup",openAccount],["🔒","Privacy",openPrivacy],["👤","Profile",()=>A.openPublicProfile&&A.openPublicProfile()],["💼","Creator",openCreatorDash]].concat(typeof isAdmin==="function"&&isAdmin()?[["📊","Admin",openAdminDash]]:[]).forEach(([i,t,f])=>{ const b=el("button",{type:"button"},"<i>"+i+"</i>"+t); b.onclick=f; g.appendChild(b); });
+  card.appendChild(g);
+  card.appendChild(el("div",{class:"me-row",style:"margin-top:.5rem"},"<span>Background music in chats</span>")); const m=el("input",{type:"checkbox","aria-label":"Background music"}); m.checked=musicOn(); m.onchange=()=>S.set("bgMusic",m.checked); card.lastChild.appendChild(m);
+  card.appendChild(el("div",{class:"me-row"},"<span>Emotion sound effects</span>")); const s=el("input",{type:"checkbox","aria-label":"Emotion sound effects"}); s.checked=S.get("emoSfx",true)!==false; s.onchange=()=>S.set("emoSfx",s.checked); card.lastChild.appendChild(s);
+}); };
+
+/* 100 · app update notice (Android app) using version.json */
+function isApk(){ return /; wv\)|AnimeSoulApp\//.test(navigator.userAgent||""); }
+function cmpVer(a,b){ const x=String(a).split(".").map(Number), y=String(b).split(".").map(Number); for(let i=0;i<3;i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d; } return 0; }
+A.cmpVer=cmpVer;
+async function checkAppUpdate(force){
+  try{
+    const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=await r.json(); const latest=v.version||v.versionName; if(!latest) return;
+    const m=(navigator.userAgent||"").match(/AnimeSoulApp\/([\d.]+)/); const installed=m?m[1]:S.get("apkVerSeen","");
+    if(!force && !isApk()) return;
+    if(installed && cmpVer(latest,installed)<=0 && !force) return;
+    if(S.get("apkNoticeDismissed","")===latest && !force) return;
+    const app=document.querySelector(".app")||document.body; const old=document.getElementById("upd-banner"); if(old) old.remove();
+    const url=v.apkUrl||v.url||"";
+    const b=el("div",{class:"upd-banner",id:"upd-banner",role:"status"},'<span style="font-size:1.6rem">⬆️</span><div style="flex:1"><b>AnimeSoul app '+esc(latest)+' is available</b>'+(url?"Download it to get the newest features.":"New in-app features already work. Get the new app version from AnimeSoul when it's shared with you.")+'</div>');
+    if(url){ const d=el("button",{type:"button",style:"background:#fff;color:#111"},"Update"); d.onclick=()=>{ window.open(url,"_blank"); }; b.appendChild(d); }
+    const x=el("button",{type:"button",style:"background:rgba(255,255,255,.2);color:#fff","aria-label":"Dismiss"},"✕"); x.onclick=()=>{ S.set("apkNoticeDismissed",latest); S.set("apkVerSeen",latest); b.remove(); }; b.appendChild(x);
+    app.appendChild(b);
+  }catch(_){}
+}
+A.checkAppUpdate=checkAppUpdate;
+setTimeout(()=>checkAppUpdate(false),5000); setInterval(()=>checkAppUpdate(false),6*3600e3);
+
+A.whatsNew([
+  "📞 Real-time voice calls with each character's own Gemini voice",
+  "🎵 Theme music for each character, generated live",
+  "🔊 Little sound effects when a character's mood changes",
+  "🤳 AI selfies from original characters",
+  "📷 A photo feed of what characters posted today",
+  "✨ Animated GIF-style reactions",
+  "🎤 Karaoke duets with original songs",
+  "🌙 Sleep stories with whispering, rain and a sleep timer",
+  "☁️ Back up and restore everything, to move to a new device",
+  "💼 Creator dashboard: keep 70% of tips to your characters",
+  "🚩 Report a character or message",
+  "🔒 Privacy controls: see and delete memories, export or delete your data",
+  "📊 Admin dashboard with a report queue",
+  "⬆️ App update notice for the Android app"
+],"b6");
 })();
