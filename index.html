@@ -993,6 +993,7 @@ button.chat-item{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
         <button type="button" id="q-scene">Scenario</button>
         <button type="button" id="q-regen">Regenerate</button>
         <button type="button" id="q-mem">Save memory</button>
+        <button type="button" id="q-vnote">Ask for a voice note</button>
         <button type="button" id="q-reset">Reset chat</button>
       </div>
     </div>
@@ -4343,15 +4344,6 @@ function wireHoldTalk(){
   17 share card          18 vibe filter 19 recently viewed + continue 20 offline bar + install app
    ===================================================================== */
 const V2_NEW=[
-  "Every character now has its own voice",
-  "Hold the mic or tap Voice to really talk. Your words are sent as a message",
-  "Real voice calls: talk, they listen and answer out loud. Mute, timer and End",
-  "Talk over a character to interrupt them",
-  "Play, pause and stop on every message, plus a stop button in the chat bar",
-  "Long replies are read in full",
-  "Voice speed, voice language and a voice preview in Me and Create",
-  "Cleaner chat bar with a ⋯ menu",
-  "Faster start: the catalog loads in the background",
   "Chats are saved and come back when you reopen them",
   "React to any message (long-press or double-tap)",
   "Copy or delete a message; tap a bubble for its time",
@@ -4373,6 +4365,17 @@ const V2_NEW=[
   "Recently viewed and Continue chatting rows",
   "Offline banner and an Install app button"
 ];
+V2_NEW.push(
+  "Every character now has its own voice",
+  "Hold the mic or tap Voice to really talk. Your words are sent as a message",
+  "Real voice calls: talk, they listen and answer out loud. Mute, timer and End",
+  "Talk over a character to interrupt them",
+  "Play, pause and stop on every message, plus a stop button in the chat bar",
+  "Long replies are read in full",
+  "Voice speed, voice language and a voice preview in Me and Create",
+  "Cleaner chat bar with a ⋯ menu",
+  "Faster start: the catalog loads in the background"
+);
 let _noRec=false, _vibe="", _msgTarget=null;
 const HIST_MAX=80;
 const fmtTime=ts=>new Date(Number(ts)||Date.now()).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
@@ -4913,7 +4916,7 @@ wireSheetClose("new-sheet","close-new");
   const head=document.getElementById("chat-head");
   if(head){ const open=()=>{ if(current&&!(groupMembers&&groupMembers.length)) openProfile(current.id) }; head.onclick=open; head.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open() } } }
   const mb=document.getElementById("chat-menu-btn"); if(mb) mb.onclick=()=>openMoreDrawer();
-  ["prev-char","next-char","open-profile","immersive-btn","q-continue","q-emote","q-scene","q-regen","q-mem","q-reset"].forEach(id=>{ const b=document.getElementById(id); if(b) b.addEventListener("click",()=>{ try{ closeSheet("more-sheet") }catch(_){ const sh=document.getElementById("more-sheet"); sh&&sh.classList.remove("on") } },true) });
+  ["prev-char","next-char","open-profile","immersive-btn","q-vnote","q-continue","q-emote","q-scene","q-regen","q-mem","q-reset"].forEach(id=>{ const b=document.getElementById(id); if(b) b.addEventListener("click",()=>{ try{ closeSheet("more-sheet") }catch(_){ const sh=document.getElementById("more-sheet"); sh&&sh.classList.remove("on") } },true) });
   const ss=document.getElementById("stop-speak"); if(ss) ss.onclick=()=>stopAllSpeech();
   const ss2=document.getElementById("speaking-stop"); if(ss2) ss2.onclick=()=>stopAllSpeech();
   const mc=document.getElementById("mic-cancel"); if(mc) mc.onclick=()=>asMicStop();

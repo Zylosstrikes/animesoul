@@ -16,7 +16,7 @@ const weekKey=()=>{ const d=new Date(); const j=new Date(d.getFullYear(),0,1); r
 const monthKey=()=>{ const d=new Date(); return d.getFullYear()+"m"+(d.getMonth()+1); };
 const today=()=>dayStr();
 const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"k":String(n);
-const chars=()=>{ try{ return all(); }catch(_){ return []; } };
+const chars=()=>{ try{ return typeof pub==="function"?pub():all(); }catch(_){ return []; } }; /* public lists skip third-party franchise characters */
 const originals=()=>chars().filter(c=>c.original||String(c.id).startsWith("c_"));
 W.AS100={ el, safe, hash, seeded, weekKey, fmtN, chars, originals, NEW:[] };
 
@@ -247,11 +247,12 @@ function sendVoiceNote(){
   },700);
 }
 W.AS100.sendVoiceNote=sendVoiceNote;
-safe("qvoice",()=>{ const q=$1("#q-voice"); if(q) q.onclick=()=>{ if(!current) return toast("Open a chat first"); addMsg("🎤 Send me a voice note?","me"); sendVoiceNote(); }; });
+safe("qvoice",()=>{ const q=$1("#q-vnote")||(typeof asMicSession==="function"?null:$1("#q-voice")); if(q) q.onclick=()=>{ if(!current) return toast("Open a chat first"); addMsg("🎤 Send me a voice note?","me"); sendVoiceNote(); }; });
 
 /* 5 · your voice messages, transcribed (Web Speech API) */
 safe("stt",()=>{
   const SR=W.SpeechRecognition||W.webkitSpeechRecognition;
+  if(typeof asMicSession==="function") return; // index.html already wires hold-to-talk with a level meter and mic messages
   const old=document.getElementById("hold-talk"); if(!old||!SR) return;
   const btn=old.cloneNode(true); old.replaceWith(btn);
   btn.title="Hold to talk (voice to text)";
@@ -310,10 +311,10 @@ safe("photo",()=>{
 
 /* 9 · swipe between 3 reply options */
 function setBubbleText(b,text){
-  const keep=[...b.querySelectorAll(".heart,.bubble-play,.alt-nav,.react")];
+  const keep=[...b.querySelectorAll(".heart,.bubble-ctl,.alt-nav,.react")]; if(!keep.some(k=>k.classList.contains("bubble-ctl"))) keep.push(...b.querySelectorAll(".bubble-play"));
   b.innerHTML=renderVoiceHtml(text); keep.forEach(k=>b.appendChild(k));
   b.dataset.raw=text; b.classList.remove("vnote"); decorateVnote(b);
-  const p=b.querySelector(".bubble-play"); if(p){ const w=current; p.onclick=ev=>{ ev.stopPropagation(); speakText(text,w); }; }
+  b.dataset.say=text; const p=b.querySelector(".bubble-play"); if(p&&!p.closest(".bubble-ctl")){ const w=current; p.onclick=ev=>{ ev.stopPropagation(); speakText(text,w); }; }
   if(current&&!groupMembers){ const a=histGet(current.id); const e=a.find(x=>x.m===b.dataset.mid); if(e){ e.t=text; histSet(current.id,a); } }
   lastBot=text;
 }
