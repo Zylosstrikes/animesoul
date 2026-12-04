@@ -898,3 +898,378 @@ A.whatsNew([
   "🆕 A new original character drops every week"
 ],"b2");
 })();
+
+/* =====================================================================
+   BATCH 3 · Discover & social (items 36–50)
+   Multi-user parts run on this device with sample community data, clearly labelled.
+   ===================================================================== */
+(function(){
+"use strict";
+const A=window.AS100; if(!A) return;
+const {el,safe,hash,seeded,fmtN,chars,originals,sheet,charItem}=A;
+const S={get:(k,d)=>store.get(k,d),set:(k,v)=>store.set(k,v)};
+A.css(`
+.soc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin:.2rem 0 1rem}
+.soc-grid button{border:1px solid var(--line);background:var(--card);color:#fff;border-radius:1rem;padding:.7rem .4rem;font:inherit;font-size:.74rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.soc-grid button i{font-style:normal;font-size:1.3rem}
+.poll-opt{position:relative;border:1px solid var(--line);border-radius:.8rem;padding:.6rem .7rem;margin:.35rem 0;overflow:hidden;cursor:pointer;background:transparent;color:#fff;width:100%;text-align:left;font:inherit;font-size:.85rem}
+.poll-opt .bar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--accent) 28%,transparent);z-index:0;transition:width .5s}
+.poll-opt span{position:relative;z-index:1}.poll-opt.mine{border-color:var(--accent)}
+.prog{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin:.4rem 0}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:9px}
+.lb-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .3rem;border-bottom:1px solid var(--line);font-size:.85rem}.lb-row b.n{width:1.6rem;text-align:center;color:var(--accent)}.lb-row.me{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:.6rem}
+#swipe-ov{position:absolute;inset:0;z-index:55;background:rgba(5,5,10,.96);display:none;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem}
+#swipe-ov.on{display:flex}
+.sw-stack{position:relative;width:min(340px,86vw);aspect-ratio:3/4.3}
+.sw-card{position:absolute;inset:0;border-radius:1.4rem;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);background:#111;touch-action:none;user-select:none;transition:transform .3s ease,opacity .3s}
+.sw-card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.sw-card .info{position:absolute;left:0;right:0;bottom:0;padding:1rem;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.sw-card .info b{font-size:1.3rem}.sw-card .info p{margin:.2rem 0 0;font-size:.8rem;color:#ddd}
+.sw-card .stamp{position:absolute;top:1.2rem;padding:.3rem .7rem;border:3px solid;border-radius:.6rem;font-weight:800;font-size:1.1rem;opacity:0;transform:rotate(-12deg)}
+.sw-card .stamp.like{left:1rem;color:#4ade80}.sw-card .stamp.nope{right:1rem;color:#f87171;transform:rotate(12deg)}
+.sw-btns{display:flex;gap:1rem}.sw-btns button{width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1.4rem;cursor:pointer;color:#fff}
+.pp-card{border:1px solid var(--line);border-radius:1.2rem;padding:1rem;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--card)),var(--card));text-align:center}
+.pp-card .av{font-size:2.6rem}.pp-card h4{margin:.2rem 0;font-size:1.15rem}
+.club-post{border-bottom:1px solid var(--line);padding:.45rem 0;font-size:.84rem}.club-post b{font-size:.75rem;color:var(--accent)}
+.hl-card{border:1px solid var(--line);border-radius:1rem;padding:.7rem .8rem;margin-bottom:.45rem;background:var(--card);font-size:.84rem}
+.trait-row{display:flex;gap:.35rem;overflow-x:auto;padding:.1rem 0 .6rem;scrollbar-width:none}
+`);
+const wk=A.weekKey();
+const statW=k=>S.get("w_"+k+"_"+wk,0)||0;
+const incW=(k,n)=>S.set("w_"+k+"_"+wk,statW(k)+(n||1));
+A.statW=statW; A.incW=incW;
+document.addEventListener("submit",e=>{ if(e.target&&e.target.id==="composer"&&current&&($1v()) ) incW("msgs"); },true);
+function $1v(){ const i=document.getElementById("input"); return i&&i.value.trim(); }
+
+/* 36 · trending this week */
+function weeklyScore(c){ const r=seeded(c.id+wk)(); const mine=(S.get("hist_"+c.id,[])||[]).length; return Math.round(r*5000+(c.original?4000:0)+mine*50); }
+function trending(n){ const pool=originals().concat(chars().filter(c=>c.polished&&!c.original)); return pool.map(c=>[c,weeklyScore(c)]).sort((a,b)=>b[1]-a[1]).slice(0,n||12); }
+A.trending=trending;
+
+/* 49 · because you liked… */
+function recsFor(){
+  const seedIds=[...new Set([].concat(S.get("favorites",[])||[],S.get("liked",[])||[],(S.get("chats",[])||[]).map(x=>x.id)))].filter(id=>byId(id)).slice(0,6);
+  if(!seedIds.length) return null;
+  const base=byId(seedIds[0]); const tags=new Set(); seedIds.forEach(id=>{ const c=byId(id); (c.tags||[]).forEach(t=>tags.add(String(t).toLowerCase())); if(c.archetype) tags.add(c.archetype); if(c.pack) tags.add(c.pack); });
+  const seen=new Set(seedIds); const scored=[];
+  const pool=chars(); for(let i=0;i<pool.length;i++){ const c=pool[i]; if(seen.has(c.id)) continue; let s=0; (c.tags||[]).forEach(t=>{ if(tags.has(String(t).toLowerCase())) s+=1; }); if(tags.has(c.archetype)) s+=1.5; if(c.pack&&tags.has(c.pack)) s+=2; if(c.original) s+=1.2; if(s>1.5) scored.push([c,s+seeded(c.id)()]); }
+  scored.sort((a,b)=>b[1]-a[1]);
+  return {base,list:scored.slice(0,14).map(x=>x[0])};
+}
+A.recsFor=recsFor;
+
+const _rd3=renderDiscover;
+renderDiscover=function(){
+  _rd3.apply(this,arguments);
+  if(cat!=="For You") return;
+  safe("foryouRows",()=>{
+    const sc=document.getElementById("discover-scroll"); if(!sc) return;
+    const frag=document.createDocumentFragment();
+    const bar=el("div",{class:"as-chips",style:"margin:.2rem 0 .8rem"});
+    [["🃏 Swipe mode",openSwipe],["🎤 Packs",()=>{ cat="Packs"; renderCats(); renderDiscover(); }],["🌍 Community",()=>{ cat="Community"; renderCats(); renderDiscover(); }]].forEach(([t,f])=>{ const b=el("button",{type:"button",class:"as-chip"},t); b.onclick=f; bar.appendChild(b); });
+    frag.appendChild(bar);
+    const rec=recsFor();
+    if(rec&&rec.list.length){ frag.appendChild(el("div",{class:"row-title"},"Because you liked "+esc(rec.base.short))); const row=el("div",{class:"row"}); rec.list.forEach(c=>row.appendChild(tile(c))); frag.appendChild(row); }
+    frag.appendChild(el("div",{class:"row-title"},"🔥 Trending this week"));
+    const row2=el("div",{class:"row"}); trending(12).forEach(([c])=>row2.appendChild(A.tileWithCount?A.tileWithCount(c):tile(c))); frag.appendChild(row2);
+    const anchor=[...sc.children].find(x=>x.classList&&x.classList.contains("row-title"));
+    if(anchor) sc.insertBefore(frag,anchor); else sc.appendChild(frag);
+  });
+};
+
+/* 38 · search by personality trait */
+const TRAITS=["gentle","flirty","stoic","brave","shy","witty","cheerful","mysterious","loyal","fearless","dry-witted","driven","sunny","calm","chaotic","protective","romantic","nerdy"];
+safe("traitSearch",()=>{
+  const res=document.getElementById("search-results"); if(!res) return;
+  const row=el("div",{class:"trait-row",role:"group","aria-label":"Search by personality"});
+  let on="";
+  TRAITS.forEach(t=>{ const b=el("button",{type:"button",class:"as-chip"},t); b.onclick=()=>{ on=on===t?"":t; [...row.children].forEach(x=>x.classList.toggle("on",x.textContent===on)); if(!on){ runSearch(); return; }
+    const q=($1q()||"").toLowerCase();
+    const hits=chars().filter(c=>{ const hay=((c.tags||[]).join(" ")+" "+(c.archetype||"")+" "+(c.blurb||"")+" "+(c.prompt||"").slice(0,400)).toLowerCase(); return hay.includes(t)&&(!q||(c.name+" "+c.series).toLowerCase().includes(q)); }).sort((a,b)=>(b.original?1:0)-(a.original?1:0));
+    res.innerHTML=""; res.appendChild(el("div",{class:"row-title"},hits.length.toLocaleString()+" "+esc(t)+" characters"));
+    hits.slice(0,60).forEach(c=>{ const d=el("div",{class:"chat-item"},pic(c,"av")+'<div class="meta"><b>'+esc(c.short)+'</b><p>'+esc(c.series||"")+' · '+esc(c.archetype||"")+'</p></div>'); d.onclick=()=>{ document.getElementById("search").classList.remove("on"); openProfile(c.id); }; res.appendChild(d); });
+  }; row.appendChild(b); });
+  res.parentNode.insertBefore(row,res);
+  function $1q(){ const i=document.getElementById("search-q"); return i&&i.value.trim(); }
+});
+
+/* 39 · swipe discover mode */
+let swDeck=[], swI=0;
+function openSwipe(){
+  let ov=document.getElementById("swipe-ov");
+  if(!ov){ ov=el("div",{id:"swipe-ov",role:"dialog","aria-label":"Swipe mode"}); ov.innerHTML='<div style="display:flex;width:min(340px,86vw);justify-content:space-between;align-items:center"><b>🃏 Swipe mode</b><button type="button" class="as-pill-btn" id="sw-close">Done</button></div><div class="sw-stack" id="sw-stack"></div><div class="sw-btns"><button type="button" id="sw-no" aria-label="Skip">✕</button><button type="button" id="sw-chat" aria-label="Chat">💬</button><button type="button" id="sw-yes" aria-label="Like">♥</button></div><p class="as-note">Swipe right to like, left to skip. Likes go to your Favorites.</p>'; (document.querySelector(".app")||document.body).appendChild(ov);
+    ov.querySelector("#sw-close").onclick=()=>{ ov.classList.remove("on"); renderDiscover(); };
+    ov.querySelector("#sw-no").onclick=()=>swipe(-1); ov.querySelector("#sw-yes").onclick=()=>swipe(1);
+    ov.querySelector("#sw-chat").onclick=()=>{ const c=swDeck[swI]; if(c){ ov.classList.remove("on"); openChat(c.id); } };
+  }
+  const seen=new Set(S.get("swiped",[])||[]);
+  const pool=originals().concat(trending(40).map(x=>x[0])).concat(chars().slice(0,400)).filter((c,i,a)=>a.indexOf(c)===i&&!seen.has(c.id));
+  swDeck=pool.slice(0,60); swI=0; paintSwipe(); ov.classList.add("on");
+}
+A.openSwipe=openSwipe;
+function paintSwipe(){
+  const st=document.getElementById("sw-stack"); st.innerHTML="";
+  if(swI>=swDeck.length){ st.innerHTML='<div class="sw-card" style="display:grid;place-items:center;text-align:center;padding:1rem"><div>✨<br><b>You\'ve seen everyone for now</b><br><small class="as-note">Check back after the weekly drop.</small></div></div>'; return; }
+  for(let k=Math.min(swI+2,swDeck.length-1);k>=swI;k--){ const c=swDeck[k]; const card=el("div",{class:"sw-card",style:"transform:scale("+(1-(k-swI)*.04)+") translateY("+((k-swI)*10)+"px)"}); card.innerHTML=pic(c)+'<span class="stamp like">LIKE</span><span class="stamp nope">NOPE</span><div class="info"><b>'+esc(c.short)+'</b><p>'+esc(c.series||"")+'</p><p>'+esc((c.blurb||c.tagline||"").slice(0,110))+'</p></div>'; st.appendChild(card); if(k===swI) dragify(card); }
+}
+function dragify(card){
+  let x0=null,dx=0;
+  card.addEventListener("pointerdown",e=>{ x0=e.clientX; card.setPointerCapture(e.pointerId); card.style.transition="none"; });
+  card.addEventListener("pointermove",e=>{ if(x0==null) return; dx=e.clientX-x0; card.style.transform="translateX("+dx+"px) rotate("+dx/18+"deg)"; card.querySelector(".like").style.opacity=Math.max(0,dx/100); card.querySelector(".nope").style.opacity=Math.max(0,-dx/100); });
+  const up=()=>{ if(x0==null) return; x0=null; card.style.transition=""; if(Math.abs(dx)>90) swipe(dx>0?1:-1); else { card.style.transform=""; card.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0); } dx=0; };
+  card.addEventListener("pointerup",up); card.addEventListener("pointercancel",up);
+}
+function swipe(dir){
+  const c=swDeck[swI]; if(!c) return;
+  const card=document.querySelector("#sw-stack .sw-card:last-child");
+  if(card){ card.style.transform="translateX("+(dir*500)+"px) rotate("+(dir*30)+"deg)"; card.style.opacity="0"; }
+  const sw=S.get("swiped",[])||[]; sw.push(c.id); S.set("swiped",sw.slice(-500));
+  if(dir>0){ const f=S.get("favorites",[])||[]; if(!f.includes(c.id)){ f.push(c.id); S.set("favorites",f); } toast("♥ "+c.short+" added to Favorites"); try{ checkAch(); }catch(_){} }
+  swI++; setTimeout(paintSwipe,280);
+}
+
+/* 40 · share a chat moment as an image */
+function wrap(ctx,text,maxW){ const words=String(text).split(/\s+/); const lines=[]; let line=""; words.forEach(w=>{ const t=line?line+" "+w:w; if(ctx.measureText(t).width>maxW&&line){ lines.push(line); line=w; } else line=t; }); if(line) lines.push(line); return lines; }
+async function shareMoment(b){
+  const c=current; if(!c) return;
+  const text=(b.dataset.raw||b.textContent||"").replace(/\[[^\]]{1,30}\]\s*/g,"").replace(/\*([^*]+)\*/g,"($1)").replace(/^🎤\s*/,"").trim();
+  const prev=b.previousElementSibling&&b.previousElementSibling.classList.contains("bubble")?(b.previousElementSibling.dataset.raw||""):"";
+  const cv=document.createElement("canvas"); cv.width=1080; cv.height=1350; const x=cv.getContext("2d");
+  const grd=x.createLinearGradient(0,0,1080,1350); grd.addColorStop(0,c.accent||"#ff5c8a"); grd.addColorStop(1,"#1a1030"); x.fillStyle=grd; x.fillRect(0,0,1080,1350);
+  await new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const r=Math.max(1080/im.width,1350/im.height); x.globalAlpha=.55; x.drawImage(im,(1080-im.width*r)/2,(1350-im.height*r)/2,im.width*r,im.height*r); x.globalAlpha=1; }catch(_){} res(); }; im.onerror=res; im.src=portraitFor(c); });
+  const g2=x.createLinearGradient(0,500,0,1350); g2.addColorStop(0,"rgba(0,0,0,0)"); g2.addColorStop(1,"rgba(0,0,0,.92)"); x.fillStyle=g2; x.fillRect(0,0,1080,1350);
+  x.font="600 46px Outfit, system-ui, sans-serif"; let y=1350-120;
+  const mine=b.dataset.w==="me";
+  const lines=wrap(x,text,860).slice(0,8);
+  const bh=lines.length*62+60; y-=bh;
+  if(prev && !mine){ x.font="400 36px Outfit, system-ui, sans-serif"; const pl=wrap(x,"You: "+prev.replace(/\[[^\]]+\]\s*/g,""),820).slice(0,2); x.fillStyle="rgba(255,255,255,.75)"; pl.forEach((l,i)=>x.fillText(l,110,y-90+i*46)); x.font="600 46px Outfit, system-ui, sans-serif"; }
+  x.fillStyle=mine?"rgba(255,92,138,.9)":"rgba(20,20,34,.85)"; x.beginPath(); x.roundRect?x.roundRect(80,y,920,bh,44):x.rect(80,y,920,bh); x.fill();
+  x.fillStyle="#fff"; lines.forEach((l,i)=>x.fillText(l,120,y+78+i*62));
+  x.font="800 64px Outfit, system-ui, sans-serif"; x.fillText(c.short,80,140); x.font="400 34px Outfit, system-ui, sans-serif"; x.fillStyle="rgba(255,255,255,.8)"; x.fillText(c.series||"AnimeSoul",80,192);
+  x.font="700 34px Outfit, system-ui, sans-serif"; x.fillStyle="#fff"; x.fillText("AnimeSoul",80,1300); x.fillStyle="rgba(255,255,255,.7)"; x.font="400 30px Outfit, system-ui, sans-serif"; x.fillText(location.host,330,1300);
+  cv.toBlob(async blob=>{
+    if(!blob) return toast("Couldn't make the image");
+    const file=new File([blob],"animesoul-"+c.id+".png",{type:"image/png"});
+    try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:"AnimeSoul · "+c.short,text:"A moment with "+c.short+" on AnimeSoul"}); statInc("shares"); checkAch(); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+    dl(file.name,blob); toast("Saved the image"); statInc("shares"); try{ checkAch(); }catch(_){}
+  },"image/png");
+}
+A.shareMoment=shareMoment;
+A.msgAction("📸 Share as image",b=>!!(b.dataset.raw||b.textContent),shareMoment);
+
+/* 42 · friends (sample) and their favourites */
+const FRIENDS=[["Kemi","🦋"],["Haru","🎮"],["Zara","🌙"],["Leo","🔥"],["Ines","🎨"],["Obi","🎧"],["Yuki","❄️"],["Dami","📚"]];
+function friendFavs(f){ const r=seeded(f[0]+"favs"); const pool=originals(); const out=[]; for(let i=0;i<5&&pool.length;i++){ const c=pool[Math.floor(r()*pool.length)]; if(!out.includes(c)) out.push(c); } return out; }
+A.friendFavs=friendFavs; A.FRIENDS=FRIENDS;
+function openFriends(){
+  const fol=S.get("friendsFollow",[])||[];
+  const body=sheet("as-friends","👥 Friends","Follow friends to see their favourite characters. These are sample friends until online accounts arrive.");
+  body.querySelector&&body.appendChild(el("span",{class:"as-sample"},"sample"));
+  FRIENDS.forEach(f=>{ const on=fol.includes(f[0]); const favs=friendFavs(f);
+    const it=el("div",{class:"as-item",style:"flex-wrap:wrap;cursor:default"}); it.innerHTML='<span style="font-size:1.5rem">'+f[1]+'</span><div class="grow"><b>'+esc(f[0])+'</b><small>Favourites: '+esc(favs.map(c=>c.short).join(", "))+'</small></div>';
+    const b=el("button",{type:"button",class:"as-chip"+(on?" on":"")},on?"Following":"Follow"); b.onclick=()=>{ let l=S.get("friendsFollow",[])||[]; l=on?l.filter(x=>x!==f[0]):l.concat(f[0]); S.set("friendsFollow",l); openFriends(); }; it.appendChild(b);
+    if(on){ const row=el("div",{class:"row",style:"width:100%;margin-top:.4rem"}); favs.forEach(c=>row.appendChild(tile(c))); it.appendChild(row); }
+    body.appendChild(it); });
+  openSheet("as-friends");
+}
+A.openFriends=openFriends;
+
+/* 43 · community events with prizes */
+function events(){
+  return [
+    {id:"lantern",t:"🏮 Lantern Week",d:"Send 50 messages this week.",goal:50,cur:statW("msgs"),prize:150},
+    {id:"story",t:"📖 Story Marathon",d:"Finish 2 story-mode stories.",goal:2,cur:Object.keys(localStorage).filter(k=>k.startsWith("as_story_")).filter(k=>{ try{ return JSON.parse(localStorage.getItem(k)).ch>=3; }catch(_){ return false; } }).length,prize:120},
+    {id:"social",t:"🌸 Meet the Cast",d:"Chat with 5 different characters.",goal:5,cur:(S.get("stat_chatted",[])||[]).length,prize:80}
+  ];
+}
+A.events=events;
+function openEvents(){
+  const got=S.get("evClaimed_"+wk,[])||[];
+  const body=sheet("as-events","🎉 Community events","New events every week. Prizes are paid in gems.");
+  events().forEach(ev=>{ const done=ev.cur>=ev.goal, cl=got.includes(ev.id);
+    const d=el("div",{class:"hl-card"}); d.innerHTML='<b>'+esc(ev.t)+'</b> · 💎 '+ev.prize+'<div class="as-note" style="margin:.15rem 0">'+esc(ev.d)+'</div><div class="prog"><i style="width:'+Math.min(100,ev.cur/ev.goal*100)+'%"></i></div><small>'+Math.min(ev.cur,ev.goal)+' / '+ev.goal+'</small> ';
+    if(done&&!cl){ const b=el("button",{type:"button",class:"cta",style:"margin-left:.5rem;padding:.3rem .8rem"},"Claim"); b.onclick=()=>{ const g=S.get("evClaimed_"+wk,[])||[]; g.push(ev.id); S.set("evClaimed_"+wk,g); setGems(gems()+ev.prize); toast("🎉 +"+ev.prize+"💎"); openEvents(); }; d.appendChild(b); }
+    else if(cl) d.appendChild(el("small",null," ✓ claimed"));
+    body.appendChild(d); });
+  openSheet("as-events");
+}
+A.openEvents=openEvents;
+
+/* 44 · polls */
+const POLLS=[
+  {q:"Who should we add next?",o:["A retired sky-pirate grandma","A shy vampire florist","A robot who wants to be a chef","A twin-sword desert courier"]},
+  {q:"Which pack should get a new character first?",o:["Fantasy","School","Sci-fi","Idol"]},
+  {q:"Next story-mode setting?",o:["Haunted hot spring","Floating night market","Snowbound train","Underwater academy"]}
+];
+function openPolls(){
+  const body=sheet("as-polls","🗳️ Polls","Vote once per poll each week. Totals include sample votes.");
+  POLLS.forEach((p,pi)=>{ const key="poll_"+pi+"_"+wk, mine=S.get(key,null); const r=seeded(key); const base=p.o.map(()=>Math.round(200+r()*1800)); if(mine!=null) base[mine]++; const tot=base.reduce((a,b)=>a+b,0);
+    body.appendChild(el("div",{class:"row-title",style:"margin-top:.5rem"},esc(p.q)));
+    p.o.forEach((o,i)=>{ const pct=Math.round(base[i]/tot*100); const b=el("button",{type:"button",class:"poll-opt"+(mine===i?" mine":"")},'<div class="bar" style="width:'+(mine!=null?pct:0)+'%"></div><span>'+esc(o)+(mine!=null?" · "+pct+"%":"")+(mine===i?" ✓":"")+'</span>'); b.onclick=()=>{ if(mine!=null) return toast("You already voted this week"); S.set(key,i); toast("Vote counted"); openPolls(); }; body.appendChild(b); });
+    if(mine!=null) body.appendChild(el("p",{class:"as-note"},tot.toLocaleString()+" votes"));
+  });
+  openSheet("as-polls");
+}
+A.openPolls=openPolls;
+
+/* 45 · fan clubs */
+function inClub(id){ return (S.get("clubs",[])||[]).includes(id); }
+A.inClub=inClub;
+function openClub(c){
+  c=c||current; if(!c) return;
+  const on=inClub(c.id); const r=seeded(c.id+"club"); const members=Math.round(300+r()*12000)+(on?1:0);
+  const body=sheet("as-club","⭐ "+c.short+" fan club",fmtN(members)+" members · members earn +1 bond XP on every interaction");
+  const b=el("button",{type:"button",class:"cta"},on?"Leave club":"Join fan club"); b.onclick=()=>{ let l=S.get("clubs",[])||[]; l=on?l.filter(x=>x!==c.id):l.concat(c.id); S.set("clubs",l); toast(on?"Left the club":"Welcome to the "+c.short+" fan club!"); openClub(c); };
+  body.appendChild(b);
+  body.appendChild(el("div",{class:"row-title",style:"margin-top:.8rem"},'Club wall <span class="as-sample">sample</span>'));
+  const posts=(S.get("clubwall_"+c.id,[])||[]).concat([["Kemi","Today's mood is so cute 😭"],["Haru","Story mode chapter 3 got me"],["Zara","Pet companion supremacy"]].map(x=>({u:x[0],t:x[1]})));
+  posts.slice(0,12).forEach(p=>body.appendChild(el("div",{class:"club-post"},"<b>"+esc(p.u)+"</b><br>"+esc(p.t))));
+  if(on){ const row=el("div",{class:"as-row2",style:"margin-top:.5rem"}); const inp=el("input",{class:"as-input",placeholder:"Post to the club wall",maxlength:"160"}); const go2=el("button",{type:"button",class:"cta"},"Post"); go2.onclick=()=>{ const t=cleanText(inp.value,160); if(!t) return; const l=S.get("clubwall_"+c.id,[])||[]; l.unshift({u:A.me().name,t}); S.set("clubwall_"+c.id,l.slice(0,30)); openClub(c); }; row.appendChild(inp); row.appendChild(go2); body.appendChild(row); }
+  openSheet("as-club");
+}
+A.openClub=openClub;
+const _addAff3=addAff;
+addAff=function(id,n){ return _addAff3.call(this,id,(Number(n)||0)+(inClub(id)&&n>0?1:0)); };
+
+/* 46 · weekly highlights */
+function openHighlights(){
+  const body=sheet("as-hl","✨ Weekly highlights","Your week, plus what the community loved.");
+  const hist=(S.get("chats",[])||[]); const top=hist.map(h=>[byId(h.id),(S.get("hist_"+h.id,[])||[]).length]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1])[0];
+  body.appendChild(el("div",{class:"hl-card"},"<b>Your week</b><br>💬 "+statW("msgs")+" messages sent · 🔥 streak "+((S.get("streak",{}).d)||0)+" days"+(top?"<br>💞 Most time with <b>"+esc(top[0].short)+"</b>":"")));
+  const tr=trending(3); body.appendChild(el("div",{class:"hl-card"},"<b>🔥 Top of the week</b><br>"+tr.map(([c],i)=>(i+1)+". "+esc(c.short)).join(" · ")));
+  const wd=A.weeklyDrop&&A.weeklyDrop(); if(wd) body.appendChild(el("div",{class:"hl-card"},"<b>🆕 New arrival</b><br>"+esc(wd.short)+" — "+esc(wd.blurb||"")));
+  [["Kemi","finished all three chapters of Vesper's story"],["Leo","reached Lv.8 Soulbound with Lioren"],["Ines","uploaded fan art of Mirelle that everyone loved"]].forEach(([u,t])=>body.appendChild(el("div",{class:"hl-card"},'<b>'+esc(u)+'</b> '+esc(t)+' <span class="as-sample">sample</span>')));
+  openSheet("as-hl");
+}
+A.openHighlights=openHighlights;
+
+/* 47 · invite friends for gems */
+function myCode(){ let c=S.get("refCode",""); if(!c){ c="AS"+(Date.now().toString(36)+Math.random().toString(36).slice(2,5)).toUpperCase().slice(-6); S.set("refCode",c); } return c; }
+A.myCode=myCode;
+safe("refClaim",()=>{
+  const m=location.search.match(/[?&]ref=([A-Z0-9]{4,12})/i); if(!m) return;
+  const code=m[1].toUpperCase(); if(code===myCode()||S.get("refUsed",false)) return;
+  S.set("refUsed",code); setTimeout(()=>{ try{ setGems(gems()+50); toast("🎁 Invite bonus · +50💎"); }catch(_){} },3000);
+});
+function openInvite(){
+  const link=location.origin+location.pathname+"?ref="+myCode();
+  const body=sheet("as-invite","🎁 Invite friends","Friends who open your link get 50 gems. Rewards for you will be added once accounts go online.");
+  body.appendChild(el("div",{class:"pp-card"},'<div class="av">🎁</div><h4>'+myCode()+'</h4><div class="as-note" style="word-break:break-all">'+esc(link)+'</div>'));
+  const row=el("div",{class:"as-row2",style:"margin-top:.6rem;justify-content:center"});
+  const cp=el("button",{type:"button",class:"cta"},"Copy link"); cp.onclick=()=>copyText(link).then(ok=>toast(ok?"Link copied":"Copy failed"));
+  const sh=el("button",{type:"button",class:"as-pill-btn"},"Share"); sh.onclick=()=>{ if(navigator.share) navigator.share({title:"AnimeSoul",text:"Talk to anime characters with me on AnimeSoul. You get 50 gems!",url:link}).catch(()=>{}); else copyText(link).then(()=>toast("Link copied")); };
+  row.appendChild(cp); row.appendChild(sh); body.appendChild(row);
+  openSheet("as-invite");
+}
+A.openInvite=openInvite;
+
+/* 48 · public profile page (shareable link, read-only view) */
+function profileData(){ const me=A.me(); const ach=Object.keys(S.get("ach",{})||{}); const show=S.get("showcase",[])||ach.slice(0,3); const favs=(S.get("favorites",[])||[]).slice(0,6); return {n:me.name,a:me.av,b:me.bio,s:show.slice(0,3),f:favs,st:(S.get("streak",{}).best||0),v:A.vipTier?A.vipTier().name:""}; }
+function encodeP(o){ try{ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,""); }catch(_){ return ""; } }
+function decodeP(s){ try{ return JSON.parse(decodeURIComponent(escape(atob(s)))); }catch(_){ return null; } }
+A.encodeP=encodeP; A.decodeP=decodeP;
+function renderProfileCard(body,p,readOnly){
+  const badges=(p.s||[]).map(id=>{ const b=(typeof BADGES!=="undefined"?BADGES:[]).find(x=>x[0]===id); return b?b[1]+" "+b[2]:""; }).filter(Boolean);
+  body.appendChild(el("div",{class:"pp-card"},'<div class="av">'+esc(p.a||"✨")+'</div><h4>'+esc(p.n||"AnimeSoul fan")+'</h4><div class="as-note">'+esc(p.b||"")+'</div><div class="prof-stats" style="justify-content:center">'+(p.st?'<span>🔥 best streak '+p.st+'</span>':"")+(p.v?'<span>👑 '+esc(p.v)+'</span>':"")+'</div><div class="as-note">'+(badges.length?"Showcase: "+esc(badges.join(" · ")):"No badges showcased yet")+'</div>'));
+  const favs=(p.f||[]).map(byId).filter(Boolean);
+  if(favs.length){ body.appendChild(el("div",{class:"row-title",style:"margin-top:.7rem"},"Favourite characters")); const row=el("div",{class:"row"}); favs.forEach(c=>row.appendChild(tile(c))); body.appendChild(row); }
+}
+function openPublicProfile(){
+  const body=sheet("as-pubprof","👤 Your public profile","This is what people see when you share your profile link.");
+  const me=A.me();
+  const f=el("div",null,'<input class="as-input" id="pp-name" maxlength="24" placeholder="Display name"><input class="as-input" id="pp-av" maxlength="4" placeholder="Avatar emoji"><input class="as-input" id="pp-bio" maxlength="100" placeholder="Short bio">');
+  body.appendChild(f); f.querySelector("#pp-name").value=me.name==="You"?"":me.name; f.querySelector("#pp-av").value=me.av; f.querySelector("#pp-bio").value=S.get("pubBio","");
+  const sv=el("button",{type:"button",class:"cta"},"Save"); sv.onclick=()=>{ S.set("pubName",cleanText(f.querySelector("#pp-name").value,24)); S.set("pubAv",cleanText(f.querySelector("#pp-av").value,4)||"✨"); S.set("pubBio",cleanText(f.querySelector("#pp-bio").value,100)); toast("Profile saved"); openPublicProfile(); };
+  const sh=el("button",{type:"button",class:"as-pill-btn",style:"margin-left:.4rem"},"Share profile link"); sh.onclick=()=>{ const link=location.origin+location.pathname+"#u="+encodeP(profileData()); if(navigator.share) navigator.share({title:"My AnimeSoul profile",url:link}).catch(()=>{}); else copyText(link).then(()=>toast("Profile link copied")); };
+  body.appendChild(sv); body.appendChild(sh);
+  body.appendChild(el("div",{style:"height:.7rem"}));
+  renderProfileCard(body,profileData());
+  openSheet("as-pubprof");
+}
+A.openPublicProfile=openPublicProfile;
+function viewSharedProfile(){
+  const m=location.hash.match(/#u=([A-Za-z0-9+/]+)/); if(!m) return;
+  const p=decodeP(m[1]); if(!p) return;
+  const body=sheet("as-viewprof","👤 "+(p.n||"AnimeSoul fan"),"A profile someone shared with you.");
+  renderProfileCard(body,p,true); openSheet("as-viewprof");
+}
+setTimeout(()=>safe("viewprof",viewSharedProfile),2600);
+
+/* 50 · collections / playlists */
+function cols(){ const c=S.get("collections",[]); return Array.isArray(c)?c:[]; }
+function saveCols(c){ S.set("collections",c); }
+function addToCollection(c){
+  c=c||current; if(!c) return;
+  const body=sheet("as-addcol","➕ Add "+c.short+" to a collection","");
+  const list=el("div",{class:"as-list"});
+  cols().forEach((col,i)=>{ const has=col.ids.includes(c.id); const b=el("button",{type:"button",class:"as-item"},'<div class="grow"><b>'+esc(col.name)+'</b><small>'+col.ids.length+' characters</small></div><span>'+(has?"✓ added":"Add")+'</span>'); b.onclick=()=>{ const all2=cols(); const x=all2[i]; x.ids=has?x.ids.filter(y=>y!==c.id):x.ids.concat(c.id); saveCols(all2); addToCollection(c); }; list.appendChild(b); });
+  body.appendChild(list);
+  const row=el("div",{class:"as-row2",style:"margin-top:.5rem"}); const inp=el("input",{class:"as-input",placeholder:"New collection name",maxlength:"30"}); const mk=el("button",{type:"button",class:"cta"},"Create"); mk.onclick=()=>{ const n=cleanText(inp.value,30); if(!n) return; const all2=cols(); all2.push({name:n,ids:[c.id],at:Date.now()}); saveCols(all2); toast("Collection created"); addToCollection(c); }; row.appendChild(inp); row.appendChild(mk); body.appendChild(row);
+  openSheet("as-addcol");
+}
+A.addToCollection=addToCollection;
+function openCollections(shared){
+  const body=sheet("as-cols","📚 Collections","Group characters into playlists and share them.");
+  const all2=shared?[shared]:cols();
+  if(!all2.length) body.appendChild(el("p",{class:"as-note"},"No collections yet. Open any character's profile and tap “Add to collection”."));
+  all2.forEach((col,i)=>{ const items=col.ids.map(byId).filter(Boolean);
+    const head=el("div",{class:"pack-head"},"<b>"+esc(col.name)+"</b><small>"+items.length+" characters</small>"); body.appendChild(head);
+    const row=el("div",{class:"row"}); items.forEach(c=>row.appendChild(tile(c))); body.appendChild(row);
+    const acts=el("div",{class:"as-row2",style:"margin-bottom:.6rem"});
+    if(shared){ const sv=el("button",{type:"button",class:"as-pill-btn"},"Save to my collections"); sv.onclick=()=>{ const c2=cols(); c2.push({name:col.name,ids:col.ids,at:Date.now()}); saveCols(c2); toast("Saved"); }; acts.appendChild(sv); }
+    else { const sh=el("button",{type:"button",class:"as-pill-btn"},"Share"); sh.onclick=()=>{ const link=location.origin+location.pathname+"#col="+encodeP({n:col.name,i:col.ids}); copyText(link).then(()=>toast("Collection link copied")); }; const del=el("button",{type:"button",class:"as-pill-btn"},"Delete"); del.onclick=()=>{ if(!confirm("Delete "+col.name+"?")) return; const c2=cols(); c2.splice(i,1); saveCols(c2); openCollections(); }; acts.appendChild(sh); acts.appendChild(del); }
+    body.appendChild(acts); });
+  openSheet("as-cols");
+}
+A.openCollections=openCollections;
+setTimeout(()=>safe("viewcol",()=>{ const m=location.hash.match(/#col=([A-Za-z0-9+/]+)/); if(!m) return; const p=decodeP(m[1]); if(p&&p.i) openCollections({name:p.n||"Shared collection",ids:p.i}); }),2800);
+
+/* 37 · top creators leaderboard */
+function openCreatorBoard(){
+  const body=sheet("as-crboard","🏆 Top creators this week","Ranked by likes on their characters this week. Other creators are samples.");
+  const me=A.me(); const myLikes=(S.get("custom",[])||[]).reduce((a,c)=>a+((S.get("liked",[])||[]).includes(c.id)?1:0)+((S.get("pubStats_"+c.id,{}).likes)||0),0)*25+statW("msgs");
+  const rows=A.CREATORS.map(cr=>({cr,v:Math.round(seeded(cr.id+wk)()*9000+1000)})).concat([{cr:me,v:myLikes,me:true}]).sort((a,b)=>b.v-a.v);
+  rows.forEach((r,i)=>{ const d=el("div",{class:"lb-row"+(r.me?" me":"")},'<b class="n">'+(i+1)+'</b><span style="font-size:1.3rem">'+r.cr.av+'</span><div style="flex:1"><b>'+esc(r.cr.name)+'</b>'+(r.me?" (you)":"")+'</div><span>♥ '+fmtN(r.v)+'</span>'); d.style.cursor="pointer"; d.onclick=()=>A.openCreator(r.cr); body.appendChild(d); });
+  openSheet("as-crboard");
+}
+A.openCreatorBoard=openCreatorBoard;
+
+/* Community hub tiles */
+A.communityExtras=A.communityExtras||[];
+A.communityExtras.unshift(sc=>{
+  const g=el("div",{class:"soc-grid"});
+  [["🃏","Swipe",openSwipe],["👥","Friends",openFriends],["🎉","Events",openEvents],["🗳️","Polls",openPolls],["✨","Highlights",openHighlights],["🏆","Creators",openCreatorBoard],["📚","Collections",()=>openCollections()],["🎁","Invite",openInvite],["👤","My profile",openPublicProfile]].forEach(([i,t,f])=>{ const b=el("button",{type:"button"},"<i>"+i+"</i>"+t); b.onclick=f; g.appendChild(b); });
+  sc.insertBefore(g,sc.firstChild);
+  const fol=S.get("friendsFollow",[])||[];
+  if(fol.length){ const favs=[]; A.FRIENDS.filter(f=>fol.includes(f[0])).forEach(f=>friendFavs(f).forEach(c=>{ if(!favs.includes(c)) favs.push(c); })); const t=el("div",{class:"row-title"},"Friends' favourites"); const row=el("div",{class:"row"}); favs.forEach(c=>row.appendChild(tile(c))); sc.insertBefore(row,g.nextSibling); sc.insertBefore(t,row); }
+});
+
+/* profile buttons: fan club + collection; comments note */
+const _op3=openProfile;
+openProfile=function(id){
+  _op3.apply(this,arguments);
+  safe("prof3",()=>{
+    const acts=document.querySelector("#prof-meta .prof-acts"); const c=current; if(!acts||!c) return;
+    [["⭐ Fan club",inClub(c.id)?"You're a member":"Join for bonus bond XP",()=>openClub(c)],["➕ Collection","Add to a playlist",()=>addToCollection(c)]].forEach(([t,s,f])=>{ const b=el("button",{type:"button"},esc(t)+"<small>"+esc(s)+"</small>"); b.onclick=f; acts.appendChild(b); });
+    const cm=document.getElementById("prof-comments"); if(cm&&!cm.previousElementSibling.querySelector(".as-sample")) cm.previousElementSibling.insertAdjacentHTML("beforeend",' <span class="as-sample">includes sample comments</span>');
+  });
+};
+A.more("⭐","Fan club","Join "+"their club",()=>openClub(current));
+A.more("📸","Share moment","Last reply as an image",()=>{ const b=[...document.querySelectorAll("#msgs .bubble.them")].pop(); if(b) shareMoment(b); else toast("Nothing to share yet"); });
+
+A.whatsNew([
+  "🔥 Trending this week on For You",
+  "💡 “Because you liked…” recommendations",
+  "🔎 Search by personality trait",
+  "🃏 Swipe mode: right to like, left to skip",
+  "📸 Share any chat moment as an image",
+  "👥 Follow friends and see their favourites",
+  "🎉 Weekly community events with gem prizes",
+  "🗳️ Polls: help pick what comes next",
+  "⭐ Fan clubs with bonus bond XP and a club wall",
+  "✨ Weekly highlights",
+  "🎁 Invite friends: they get 50 gems",
+  "👤 Shareable public profile",
+  "📚 Collections you can share as a link",
+  "🏆 Top creators leaderboard"
+],"b3");
+})();
