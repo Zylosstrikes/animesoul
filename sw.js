@@ -17,6 +17,8 @@ const PRECACHE = [
   "/up800-s3.js",
   "/up800-s4.js",
   "/up800-s5.js",
+  "/up800-s6.js",
+  "/up800-s7.js",
 ];
 
 self.addEventListener("install", (event) => {
