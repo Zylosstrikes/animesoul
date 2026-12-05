@@ -96,6 +96,8 @@ function play(c,skipNar){ clearInterval(timerT); const run=getRun(c); if(!run) r
   const b=sheet("u8-st",T.e+" "+T.n,"Chapter "+(run.ch+1)+" of "+T.beats.length+" · "+DIFF[run.diff].n+(run.coop?" · Co-op: "+(run.turn%2?"Player 2":"Player 1")+"'s turn":"")+(run.ng?" · New Game+ "+run.ng:""));
   toolbar(b,c);
   const nar=el("div",{class:"st-nar"+(T.silent?" silent":"")}); nar.textContent=skipNar?"…":sc.text; b.appendChild(nar);
+  if(S.get("comicmode",false)&&!T.silent&&!skipNar){ nar.classList.add("u8-comicmode"); nar.innerHTML=sc.text.split(/(?<=[.!?”])\s+/).map(x=>"<span>"+esc(x)+"</span>").join(""); }
+  if(run.titled!==run.ch&&X.titleCard){ run.titled=run.ch; setRun(c,run); X.titleCard("Chapter "+(run.ch+1)+" · "+sc.place); }
   if(!skipNar&&!T.silent){ const cut=el("button",{type:"button",class:"as-pill-btn",style:"margin-top:.4rem"},"⏭ Cut scene"); cut.onclick=()=>{ nar.textContent=sc.text.split(". ")[0]+"."; cut.remove(); }; b.appendChild(cut); }
   if(run.ng&&!T.silent) b.appendChild(el("p",{class:"st-meta"},"🎙 Commentary: “"+esc(c.short)+": I remember this part. Last time you "+esc(run.path[run.ch]||"hesitated")+".”"));
   b.appendChild(el("p",{class:"st-meta"},"Stats · "+SKILLS.map(k=>k+" "+run.stats[k]).join(" · ")+(run.inv.length?" · 🎒 "+run.inv.length:"")));
@@ -106,13 +108,14 @@ function play(c,skipNar){ clearInterval(timerT); const run=getRun(c); if(!run) r
   b.appendChild(box);
   if(S.get("sttimed",false)&&!T.silent){ const bar=el("div",{class:"st-timer",style:"width:100%"}); b.insertBefore(bar,box); let left=30; timerT=setInterval(()=>{ left--; bar.style.width=(left/30*100)+"%"; if(left<=0){ clearInterval(timerT); toast("Time's up!"); const ch=chs[A.hash(Date.now())%chs.length]; choose(c,run,ch[0]+" (time ran out)",ch[1],false); } },1000); }
   const pause=el("button",{type:"button",class:"as-pill-btn",style:"margin-top:.6rem"},"⏸ Pause and resume later"); pause.onclick=()=>{ clearInterval(timerT); closeSheet("u8-st"); toast("Saved. Open Story Studio to continue."); }; b.appendChild(pause);
+  if(S.get("radioplay",false)&&!skipNar&&!T.silent&&!window.__u8smoke){ try{ speakText(sc.text,c,{force:true}); }catch(_){} }
   openSheet("u8-st"); }
 function choose(c,run,lab,skill,big){ clearInterval(timerT); const dc=DIFF[run.diff].dc; let ok=true, roll=0;
   if(skill!=="item"){ roll=1+A.hash(c.id+run.ch+lab+run.started)%12; ok=roll+run.stats[skill]*2>=dc; }
   run.path.push(lab); if(skill!=="item"&&ok) run.stats[skill]++;
   let note=skill==="item"?"It works perfectly.":(ok?"✅ "+skill+" check passed ("+roll+"+"+run.stats[skill]+").":"❌ "+skill+" check failed, but you fail forward: a new path opens.");
   if(!ok){ run.flags["fail"+run.ch]=true; run.flags.detours=(run.flags.detours||0)+1; }
-  if(big) run.flags["big"+run.ch]=lab;
+  if(big){ run.flags["big"+run.ch]=lab; if(S.get("stingers",true)&&X.stinger) X.stinger(); }
   if(A.hash(lab+run.ch)%3===0&&run.inv.length<5){ const itm=ITEMS[A.hash(c.id+lab)%ITEMS.length]; if(!run.inv.includes(itm)){ run.inv.push(itm); note+=" You found "+itm+"."; } }
   if(/stranger|help/i.test(lab)){ const q=run.quests.find(q=>q.id==="q1"); if(q) q.done=true; }
   if(/item|map|details/i.test(lab)){ const q=run.quests.find(q=>q.id==="q2"); if(q) q.done=true; }
@@ -123,14 +126,14 @@ function choose(c,run,lab,skill,big){ clearInterval(timerT); const dc=DIFF[run.d
   run.ch++; setRun(c,run); try{ addAff(c.id,ok?3:1); }catch(_){}
   if(run.ch<TPL[run.tpl].beats.length&&S.get("stletters",true)&&run.ch%2===0) showLetter(c,run); else play(c); }
 function letter(c,run,lab,ok){ return "Dear you,\n"+(ok?"You were amazing today when you chose to "+lab.toLowerCase()+".":"Today didn't go as planned when you tried to "+lab.toLowerCase()+", but I'm glad we did it together.")+"\nTomorrow, "+TPL[run.tpl].places[run.ch%5]+".\n— "+c.short; }
-function showLetter(c,run){ const b=sheet("u8-st","💌 A letter from "+c.short,"Between chapters."); b.appendChild(el("div",{class:"as8-journal"},esc(run.letters[run.letters.length-1]).replace(/\n/g,"<br>"))); b.appendChild(el("p",{class:"st-meta"},"📣 Rumor board: "+esc(run.rumor)));
+function showLetter(c,run){ const b=sheet("u8-st","💌 A letter from "+c.short,"Between chapters."); b.appendChild(el("div",{class:"as8-journal"},esc(run.letters[run.letters.length-1]).replace(/\n/g,"<br>")+(X.waxSeal?X.waxSeal(c):""))); b.appendChild(el("p",{class:"st-meta"},"📣 Rumor board: "+esc(run.rumor)));
   const n=el("button",{type:"button",class:"cta",style:"margin-top:.6rem"},"Next chapter ▸"); n.onclick=()=>play(c); b.appendChild(n); const rc=el("button",{type:"button",class:"as-pill-btn",style:"margin:.6rem 0 0 .4rem"},"📖 Recap comic"); rc.onclick=()=>openComic(c); b.appendChild(rc); openSheet("u8-st"); }
 function endingOf(run){ const T=TPL[run.tpl]; const top=SKILLS.slice().sort((a,b)=>run.stats[b]-run.stats[a])[0]; const i=(run.flags.detours||0)>=3?1:top==="care"||top==="charm"?2:top==="courage"?0:3; return T.endings[i]; }
 function ending(c,run){ const T=TPL[run.tpl]; const end=endingOf(run);
   if(!run.done){ run.done=true; setRun(c,run); const p=passport(); if(!p.some(x=>x.c===c.id&&x.t===run.tpl&&x.e===end)) p.push({c:c.id,t:run.tpl,e:end,at:Date.now()}); S.set("passport",p);
     const bk=books(); bk.push({c:c.id,name:c.short,tpl:T.n,end,path:run.path,letters:run.letters,at:Date.now()}); S.set("scriptbook",bk.slice(-50));
     const fl=S.get("flashbacks",[]); const fk=c.id+":"+run.tpl; if(!fl.includes(fk)) fl.push(fk); S.set("flashbacks",fl); playTheme(c.id+end); }
-  const b=sheet("u8-st","🎬 "+T.n+": "+end,"The end. Your choices made this ending.");
+  const b=sheet("u8-st","🎬 "+T.n+": "+end,"The end. Your choices made this ending."); if(X.letterbox){ X.letterbox(true); setTimeout(()=>X.letterbox(false),4000); }
   /* 117 epilogue slides */ const slides=[T.e+" "+end,c.short+" "+["keeps "+(run.inv[0]||"a small souvenir")+" on their shelf.","still talks about "+(run.path[0]||"the start").toLowerCase()+".","writes it all down in their journal.","smiles whenever "+T.places[0]+" comes up."][A.hash(end)%4],"Detours taken: "+(run.flags.detours||0)+" · Places visited: "+run.visited.length,"Strongest trait: "+SKILLS.slice().sort((a,b)=>run.stats[b]-run.stats[a])[0]];
   let si=0; const sl=el("div",{class:"st-nar",style:"min-height:90px;text-align:center;font-size:1rem"},esc(slides[0])); b.appendChild(sl); const nx=el("button",{type:"button",class:"as-pill-btn",style:"margin:.4rem 0"},"Next slide ▸"); nx.onclick=()=>{ si=(si+1)%slides.length; sl.textContent=slides[si]; }; b.appendChild(nx);
   /* 135 relationship flags revealed */ b.appendChild(el("p",{class:"st-meta"},"🔓 Relationship flags: "+(Object.keys(run.flags).filter(k=>k.startsWith("big")).map(k=>"“"+run.flags[k]+"” mattered").join(", ")||"you played it steady")+". "+c.short+" trust +"+(run.stats.care+run.stats.charm)+"."));
