@@ -68,4 +68,6 @@ safe("u8 me entry",()=>{
   const b=el("button",{type:"button",class:"cta",id:"u8-me-hub",style:"margin:.6rem 0;width:100%"},"✨ New tools (800 updates)");
   b.onclick=()=>openHub(); me.insertBefore(b,me.firstChild);
 });
+/* TV: when a sheet opens with focus outside it, move focus to its first real control (not Close) */
+safe("tv sheet focus",()=>{ const root=document.documentElement; const mo=new MutationObserver(ms=>{ if(!root.classList.contains("as-tv-lock")) return; ms.forEach(m=>{ const t=m.target; if(!(t.classList&&t.classList.contains("sheet")&&t.classList.contains("on"))) return; setTimeout(()=>{ if(!t.classList.contains("on")) return; const a=document.activeElement; if(a&&t.contains(a)&&a!==document.body) return; const f=[...t.querySelectorAll("button:not([disabled])")].find(x=>!/^close$/i.test((x.textContent||"").trim())&&x.offsetParent!==null); if(f) f.focus(); },320); }); }); mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]}); });
 })();
