@@ -2454,6 +2454,7 @@ function asEmotion(tag,mood){ const t=String(tag||"").toLowerCase()||AS_MOOD_EMO
 function asSpeakable(text){
   let s=String(text==null?"":text);
   s=s.replace(/<[^>]+>/g," ").replace(/^\s*(?:🎤|💬|📞)\s*/u,"");
+  s=s.replace(/💭\s*\([^)]*\)/gu," "); // inner thoughts are shown, not said aloud
   s=s.replace(/\*[^*]*\*/g," , ").replace(/\[[^\]]*\]/g," ");
   s=s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,"");
   s=s.replace(/[“”«»„"]/g,"").replace(/[‘’]/g,"'");
@@ -5608,7 +5609,7 @@ V2_NEW.push(
 </script>
 <script src="up100.js?v=b7" defer></script>
 <script src="up800-core.js?v=s2" defer></script>
-<script src="up800-s1.js?v=s2" defer></script>
+<script src="up800-s1.js?v=s2b" defer></script>
 <script src="up800-s2.js?v=s2" defer></script>
 <script src="up800-s3.js?v=s2" defer></script>
 <script src="up800-s4.js?v=s2" defer></script>
