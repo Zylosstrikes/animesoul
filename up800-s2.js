@@ -32,7 +32,7 @@ const T={
   peeves:["people who chew loudly","being called cute when angry","late replies with no reason","wet socks","people who skip the end of songs","spoilers"],
   secrets:["they still sleep with a night light","they once failed a test on purpose","they write letters they never send","they're afraid their best friend will move away","they secretly sing in the shower every morning","they kept a lost dog for a week before returning it"],
   poetryStyle:["haiku","rap verse","short rhyme","free verse"],
-  roots:[["Yoruba-inspired","Ẹ káàárọ̀","àdìrẹ cloth","àmàlà"],["Igbo-inspired","Ụtụtụ ọma","isiagu shirt","ofe onugbu"],["Hausa-inspired","Ina kwana","babban riga","tuwo"],["coastal-town","Good tide to you","linen shirts","grilled fish"],["mountain-village","Warm hearth","wool cloaks","barley bread"],["harbor-city","Fair winds","oilskin coat","fish buns"]],
+  roots:[["coastal-town","Good tide to you","linen shirts","grilled fish"],["mountain-village","Warm hearth","wool cloaks","barley bread"],["harbor-city","Fair winds","oilskin coat","fish buns"]],
   rituals:["prays at dawn","meditates before bed","trains every evening at 6","journals at sunrise","stretches at noon","lights a candle every Friday"],
   carry:["a worn leather wallet","keys with too many charms","a canvas bag full of receipts","a tiny notebook","headphones that are always tangled","a pocket knife for fruit"],
   collect:["stamps","sea shells","old songs on cassette","pressed flowers","train tickets","bottle caps","postcards","marbles"],
@@ -53,6 +53,9 @@ function traits(c){ const r=A.seeded(c.id+"traits"); const f=a=>a[Math.floor(r()
     sibling:FAM_FIRST[Math.floor(r()*FAM_FIRST.length)], mom:FAM_FIRST[Math.floor(r()*FAM_FIRST.length)], dad:FAM_FIRST[Math.floor(r()*FAM_FIRST.length)], gran:FAM_FIRST[Math.floor(r()*FAM_FIRST.length)] };
 }
 X.traits=traits;
+/* morning greeting in the device language (global app: no regional targeting) */
+const MORNING={en:"Good morning",es:"Buenos días",pt:"Bom dia",fr:"Bonjour",de:"Guten Morgen",it:"Buongiorno",nl:"Goedemorgen",sv:"God morgon",da:"Godmorgen",nb:"God morgen",no:"God morgen",fi:"Hyvää huomenta",pl:"Dzień dobry",cs:"Dobré ráno",sk:"Dobré ráno",ro:"Bună dimineața",hu:"Jó reggelt",el:"Καλημέρα",tr:"Günaydın",ru:"Доброе утро",uk:"Доброго ранку",ar:"صباح الخير",he:"בוקר טוב",fa:"صبح بخیر",hi:"सुप्रभात",bn:"সুপ্রভাত",ur:"صبح بخیر",id:"Selamat pagi",ms:"Selamat pagi",tl:"Magandang umaga",fil:"Magandang umaga",vi:"Chào buổi sáng",th:"สวัสดีตอนเช้า",ja:"おはよう",ko:"좋은 아침",zh:"早上好"};
+function morningHello(){ const l=String((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase(); return MORNING[l.split("-")[0]]||MORNING.en; }
 const sib=c=>{ const all=A.originals(); const t=traits(c); const s=all.find(o=>o.id!==c.id&&(A.hash(o.id)%17)===(A.hash(c.id)%17)&&o.series===c.series); return s||null; };
 
 A.css(`
@@ -176,7 +179,7 @@ reply=function(text){ let s=_reply.apply(this,arguments);
     /* 76 horoscope · 89 festival */
     if(festival()&&r<.15) add("It's festival week! Everything feels brighter."); 
     /* 83 cultural greeting at first message of the day */
-    const gk="greet_"+c.id+dayStr(); if(h<12&&!S.get(gk,false)){ S.set(gk,true); body=t.root[1]+"! "+body; }
+    const gk="greet_"+c.id+dayStr(); if(h<12&&!S.get(gk,false)){ S.set(gk,true); body=morningHello()+"! "+body; }
     /* 99 past · 79 secrets · 90 private face (bond-gated) */
     if(L>=4&&/\b(ex|relationship|love|heartbreak)\b/i.test(u)&&r<.5) add("I had "+t.past+" once. I don't talk about it much, but… I understand.");
     if(L>=5&&/\b(secret|tell me something)\b/i.test(u)) add("Okay, a secret: "+t.secret+". Don't tell anyone.");

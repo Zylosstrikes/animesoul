@@ -1,4 +1,4 @@
-const CACHE = "animesoul-v20261205u8c";
+const CACHE = "animesoul-v20261205as123";
 const PRECACHE = [
   "/",
   "/index.html",
