@@ -31,6 +31,8 @@ async function playBlob(blob,o){ o=o||{}; const a=ac(); if(!a) return; stopPlaye
   if(pan){ const t0=a.currentTime, dur=buf.duration/(o.rate||1); const step=()=>{ if(!cur||cur.src!==src) return; const p=Math.sin((a.currentTime-t0)/dur*Math.PI*2)*.8; if(pan.pan) pan.pan.value=p; else if(pan.setPosition) pan.setPosition(p*2,0,-1); requestAnimationFrame(step); }; requestAnimationFrame(step); }
   cur={src,g,buf,start:a.currentTime,offset:o.offset||0}; src.start(0,o.offset||0); return new Promise(r=>{ src.onended=()=>{ if(cur&&cur.src===src) cur=null; r(); }; }); }
 X.playBlob=playBlob;
+/* the chat's Stop button also stops filtered / scrubbed clips */
+safe("stop clips",()=>{ const _sas=stopAllSpeech; stopAllSpeech=function(){ stopPlayer(); return _sas.apply(this,arguments); }; });
 async function playLine(text,c,o){ try{ toast("🔊 Loading voice…"); const b=await clip(text,c); await playBlob(b,Object.assign({cid:(c||current||{}).id},o||{})); }catch(e){ if(String(e.message).includes("smoke")) return; say(text,c); } }
 
 /* ---------- message actions ---------- */
@@ -120,7 +122,7 @@ const _call=call; call=function(kind){ if(kind==="Video"||!current||ASC.on) retu
 const _end=endCall; endCall=function(){ const was=ASC.on, who=ASC.who, dur=ASC.t0?Date.now()-ASC.t0:0; const r=_end.apply(this,arguments); stopAmb(); if(S.get("amb","")) startAmb(S.get("amb",""));
   if(was&&dur>3000&&who){ const lines=callLog.slice(); const sum=lines.length?"We talked for "+callFmt(dur)+". "+(lines.length>1?"You covered "+lines.length+" topics; the last thing I said was “"+X.plain(lines[lines.length-1]).slice(0,80)+"”.":"Short and sweet."):"A quick call, "+callFmt(dur)+".";
     const d=X.card("<h4>📞 Call recap</h4>"+esc(sum)+(lines.length?'<br><button type="button" class="as-pill-btn" style="margin-top:.4rem">📋 Copy transcript</button>':"")); const b=d.querySelector("button"); if(b) b.onclick=()=>copyText(lines.map(l=>who.short+": "+X.plain(l)).join("\n")).then(ok=>toast(ok?"Transcript copied":"Copy failed"));
-    if(S.get("callRecapVoice",true)) setTimeout(()=>say("[gentle] "+sum,who),600); }
+    if(S.get("callRecapVoice",true)&&!voicesMuted()) setTimeout(()=>say("[gentle] "+sum,who),600); }
   return r; };
 it(158,"Call waiting: hold one, answer another",()=>{ const on=!S.get("callWait",true); S.set("callWait",on); toast(on?"During long calls another character may call in":"Call waiting off"); });
 it(177,"Spoken summary after you hang up",()=>{ const on=!S.get("callRecapVoice",true); S.set("callRecapVoice",on); toast(on?"They'll recap the call aloud":"Recap shown, not spoken"); });
@@ -168,7 +170,7 @@ it(191,"Radio-play mode for stories",()=>{ const on=!S.get("radioplay",false); S
 
 /* ---------- 172 record your line, hear them answer / 173 mic cleanup / 180 push-to-talk ---------- */
 let micUsed=0; document.addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("#hold-talk,[data-act=voice]")) micUsed=Date.now(); },true);
-const _mav=maybeAutoVoice; maybeAutoVoice=function(text){ if(S.get("voiceBack",true)&&Date.now()-micUsed<30000&&!(store.get("autoVoice",false))){ try{ return speakText(text,current,{force:false}); }catch(_){} } return _mav.apply(this,arguments); };
+const _mav=maybeAutoVoice; maybeAutoVoice=function(text){ if(S.get("voiceBack",true)&&Date.now()-micUsed<30000&&!(store.get("autoVoice",false))){ return _mav.call(this,text,{evenIfOff:true}); /* same guards as auto voice: not during calls, muted respected, queued after the current line */ } return _mav.apply(this,arguments); };
 it(172,"Speak your line, hear them answer aloud",()=>{ const on=!S.get("voiceBack",true); S.set("voiceBack",on); toast(on?"When you use the mic, they answer out loud":"Off"); });
 safe("mic clean",()=>{ const md=navigator.mediaDevices; if(!md||!md.getUserMedia||md.__u8) return; const g=md.getUserMedia.bind(md); md.getUserMedia=function(c){ try{ if(S.get("micClean",true)&&c&&c.audio){ const a=c.audio===true?{}:Object.assign({},c.audio); a.noiseSuppression=true; a.echoCancellation=true; a.autoGainControl=true; c=Object.assign({},c,{audio:a}); } }catch(_){} return g(c); }; md.__u8=true; });
 it(173,"Mic cleanup for clearer voice notes",()=>{ const on=!S.get("micClean",true); S.set("micClean",on); toast(on?"Noise suppression and echo cancel on":"Mic cleanup off"); });
