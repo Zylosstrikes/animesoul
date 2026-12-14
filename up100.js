@@ -2162,7 +2162,7 @@ function importData(){ const fi=el("input",{type:"file",accept:"application/json
 A.exportData=exportData; A.importData=importData;
 function openAccount(){
   const u=(typeof authUser==="function"&&authUser())||null;
-  const body=sheet("as-account","☁️ Account, sync & backup",u?"Signed in as "+(u.email||u.name||"you")+".":"Sign in with Google from the Me tab to link your account.");
+  const body=sheet("as-account","☁️ Account, sync & backup",u?"Signed in as "+(u.email||u.name||"you")+".":"Sign in from the Me tab to link your account.");
   body.appendChild(el("div",{class:"hl-card"},"<b>Backup & restore</b><div class='as-note' style='margin:.2rem 0 .5rem'>Saves every chat, memory, card and setting to a file. Restore it on any phone or computer to carry on where you left off.</div>"+(S.get("lastBackup","")?"<small>Last backup: "+esc(S.get("lastBackup",""))+"</small>":"")));
   const row=el("div",{class:"as-row2"}); const e=el("button",{type:"button",class:"cta"},"⬇️ Back up now"); e.onclick=()=>exportData(); const i=el("button",{type:"button",class:"as-pill-btn"},"⬆️ Restore"); i.onclick=importData; row.appendChild(e); row.appendChild(i); body.appendChild(row);
   body.appendChild(el("div",{class:"hl-card",style:"margin-top:.7rem"},"<b>Automatic cloud sync</b><div class='as-note' style='margin:.2rem 0 0'>Coming soon: automatic sync between your devices once AnimeSoul accounts go online.</div>"));
@@ -2279,7 +2279,7 @@ A.checkAppUpdate=checkAppUpdate;
 setTimeout(()=>checkAppUpdate(false),5000); setInterval(()=>checkAppUpdate(false),6*3600e3);
 
 A.whatsNew([
-  "📞 Real-time voice calls with each character's own Gemini voice",
+  "📞 Real-time voice calls with each character's own studio voice",
   "🎵 Theme music for each character, generated live",
   "🔊 Little sound effects when a character's mood changes",
   "🤳 AI selfies from original characters",

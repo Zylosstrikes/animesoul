@@ -162,7 +162,7 @@ it(182,"Studio EQ presets per character",()=>openEQ(current.id),{chat:true});
 it(193,"Voice equalizer: bass and treble",()=>openEQ(null));
 const _reply=reply; reply=function(){ let s=_reply.apply(this,arguments); try{ if(S.get("noFillers",false)) s=s.replace(/(^|\]\s*|\.\s+)(mm+[-…. ,]*|um+[,. …]*|hmm+[,. …]*|uh+[,. …]*)/gi,"$1").replace(/^\s+/,""); }catch(_){} return s; };
 it(183,"Turn off “um” and “hmm” fillers",()=>{ const on=!S.get("noFillers",false); S.set("noFillers",on); toast(on?"Fillers removed from replies":"Fillers back on"); });
-it(185,"Audio quality: low data or high fidelity",()=>X.choose("Audio quality","",[["High fidelity (Gemini voices)","","high"],["Low data (device voice only)","","low"]],v=>{ S.set("quality",v); toast(v==="low"?"Low-data audio":"High-fidelity audio"); }));
+it(185,"Audio quality: low data or high fidelity",()=>X.choose("Audio quality","",[["High fidelity (studio voices)","","high"],["Low data (device voice only)","","low"]],v=>{ S.set("quality",v); toast(v==="low"?"Low-data audio":"High-fidelity audio"); }));
 it(186,"They read your starred messages aloud",async ()=>{ const s=S.get("starred",[]).slice(-5); if(!s.length) return toast("Star some messages first"); for(const x of s){ await say(x.t,current); } },{chat:true});
 safe("interrupt",()=>{ const i=document.getElementById("input"); if(i) i.addEventListener("input",()=>{ if(speaking()&&S.get("interruptCue",true)&&i.value.length===1){ try{ stopAllSpeech(); }catch(_){} toast("🤫 "+(current?current.short:"They")+" stops to listen"); } }); });
 it(190,"Interruption cue when you talk over them",()=>{ const on=!S.get("interruptCue",true); S.set("interruptCue",on); toast(on?"Start typing and they'll pause to listen":"Off"); });
