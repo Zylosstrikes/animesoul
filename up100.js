@@ -180,7 +180,7 @@ W.AS100.factOf=factOf;
 
 /* 18 · per-character reply language */
 const _replyLang=replyLang;
-replyLang=function(t){ if(current&&!groupMembers){ const l=S.get("clang_"+current.id,""); if(l&&l!=="auto") return l; } return _replyLang.apply(this,arguments); };
+replyLang=function(t){ if(current&&!groupMembers){ const l=S.get("clang_"+current.id,""); if(l&&l!=="auto"&&(typeof asLangOk!=="function"||asLangOk(l))) return l; } return _replyLang.apply(this,arguments); };
 
 /* reply shaping: memory callbacks */
 let _lastUser="";

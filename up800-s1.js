@@ -11,7 +11,7 @@ const setPerChat=(k,v)=>{ const id=cid(); if(id) S.set(k+"_"+id,v); };
 const isBye=t=>/\b(bye|good ?night|gn|later|gtg|got to go|see you|cya|sleep now)\b/i.test(t);
 const STOP=new Set("the a an and or but if so to of in on at for with is are was were be been it its i me my you your we our they them he she his her this that these those just really very not no yes do did does have has had what when where why how who can could would should will im i'm you're dont don't okay ok oh lol".split(" "));
 const words=t=>String(t||"").toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
-const TOPICS={food:/\b(food|eat|ate|hungry|jollof|rice|cook|dinner|lunch|breakfast|snack|tea|coffee|ramen|suya)\b/i,music:/\b(song|music|sing|album|beat|rap|playlist|afrobeats|guitar)\b/i,school:/\b(school|class|exam|study|homework|teacher|test|lecture|uni|university)\b/i,love:/\b(love|crush|date|kiss|heart|miss you|boyfriend|girlfriend|relationship)\b/i,work:/\b(work|job|boss|office|shift|salary|meeting|career|business)\b/i,family:/\b(mum|mom|dad|sister|brother|family|parents|aunt|uncle|cousin)\b/i,games:/\b(game|play|gaming|level|match|ludo|chess|football)\b/i,travel:/\b(travel|trip|flight|beach|city|visit|journey|train)\b/i,feelings:/\b(sad|happy|angry|tired|stressed|lonely|anxious|scared|excited|bored)\b/i,dreams:/\b(dream|goal|future|wish|plan|someday)\b/i};
+const TOPICS={food:/\b(food|eat|ate|hungry|rice|cook|dinner|lunch|breakfast|snack|tea|coffee|ramen)\b/i,music:/\b(song|music|sing|album|beat|rap|playlist|afrobeats|guitar)\b/i,school:/\b(school|class|exam|study|homework|teacher|test|lecture|uni|university)\b/i,love:/\b(love|crush|date|kiss|heart|miss you|boyfriend|girlfriend|relationship)\b/i,work:/\b(work|job|boss|office|shift|salary|meeting|career|business)\b/i,family:/\b(mum|mom|dad|sister|brother|family|parents|aunt|uncle|cousin)\b/i,games:/\b(game|play|gaming|level|match|ludo|chess|football)\b/i,travel:/\b(travel|trip|flight|beach|city|visit|journey|train)\b/i,feelings:/\b(sad|happy|angry|tired|stressed|lonely|anxious|scared|excited|bored)\b/i,dreams:/\b(dream|goal|future|wish|plan|someday)\b/i};
 const topicsOf=t=>Object.keys(TOPICS).filter(k=>TOPICS[k].test(t));
 A.css(`
 .as8-pinbar{position:sticky;top:0;z-index:3;display:flex;gap:.4rem;align-items:center;background:rgba(18,18,30,.92);border:1px solid var(--line);border-radius:.8rem;padding:.4rem .6rem;font-size:.76rem;margin:0 0 .4rem;cursor:pointer;align-self:stretch}
@@ -158,7 +158,8 @@ it(22,"Disappearing messages (24h)",()=>{ const id=cid(); const on=!S.get("vanis
 it(23,"Spoiler tags",()=>{ const i=document.getElementById("input"); i.value=i.value+"||secret||"; i.focus(); toast("Wrap words in ||double bars|| to hide them until tapped"); },{chat:true});
 
 /* ---------- reply shaping (24, 28, 31, 32, 34, 35, 36, 41, 42, 43, 48) ---------- */
-const SLANG=["fr","ngl","wahala","abeg","omo","lol","bruh","no cap","lowkey","highkey","sha","o","jare","ehen","bestie","vibes","sus","deadass","oya","chai"];
+const NG_SLANG=new Set(["wahala","abeg","omo","sha","jare","ehen","o","oya","chai"]);
+const SLANG=["fr","ngl","lol","bruh","no cap","lowkey","highkey","bestie","vibes","sus","deadass"];
 let lastSent="", whisperNext=false, interrupted=false;
 document.addEventListener("submit",e=>{ if(e.target&&e.target.id==="composer"){ lastSent=(document.getElementById("input").value||"").trim(); const ty=document.getElementById("typing"); if(ty&&ty.classList.contains("on")&&!S.get("queue",false)) interrupted=true; } },true);
 const _reply=reply;
@@ -174,7 +175,7 @@ reply=function(text){ let s=_reply.apply(this,arguments);
     const hon=S.get("honest_"+id,50);
     if(hon>=75&&Math.random()<.5) body="Honestly? "+body.replace(/^(maybe|perhaps)\s+/i,""); else if(hon<=25&&Math.random()<.5) body=body.replace(/[.!]$/,"")+", if that's okay to say.";
     /* 24 · follows your slang */
-    const used=SLANG.filter(w=>new RegExp("\\b"+w+"\\b","i").test(t)); if(used.length){ const sl=S.get("slang",[]); used.forEach(w=>{ if(!sl.includes(w)) sl.push(w); }); S.set("slang",sl.slice(-12)); }
+    const used=SLANG.filter(w=>new RegExp("\\b"+w+"\\b","i").test(t)); if(used.length){ const sl=S.get("slang",[]).filter(w=>!NG_SLANG.has(String(w).toLowerCase())); used.forEach(w=>{ if(!sl.includes(w)) sl.push(w); }); S.set("slang",sl.slice(-12)); }
     const sl=S.get("slang",[]); if(sl.length&&Math.random()<.22){ const w=sl[A.hash(body)%sl.length]; body=body.replace(/[.!]?$/,", "+w+"."); }
     /* 41 · nickname */
     const nick=S.get("nick_"+id,""); if(nick&&Math.random()<.35&&!body.includes(nick)) body=body.replace(/^/,nick+", ");
@@ -191,7 +192,7 @@ reply=function(text){ let s=_reply.apply(this,arguments);
     s=tag+body;
   }catch(e){ console.error("[u8 reply]",e); }
   return s; };
-it(24,"Follows your slang",()=>{ const sl=S.get("slang",[]); toast(sl.length?"Picked up: "+sl.join(", "):"Use your own slang (omo, abeg, ngl…) and they'll start using it"); });
+it(24,"Follows your slang",()=>{ const sl=S.get("slang",[]).filter(w=>!NG_SLANG.has(String(w).toLowerCase())); toast(sl.length?"Picked up: "+sl.join(", "):"Use your own slang (ngl, bruh, vibes…) and they'll start using it"); });
 it(28,"Clarifying questions on/off",()=>{ const on=!S.get("clarify",true); S.set("clarify",on); toast(on?"They'll ask when you're vague":"No clarifying questions"); });
 it(31,"Honesty slider",()=>{ const id=cid(); const b=sheet("u8-hon","Honesty","From gentle to blunt, for "+current.short+"."); const r=el("input",{type:"range",min:"0",max:"100",step:"5",style:"width:100%"}); r.value=S.get("honest_"+id,50); const lab=el("p",{class:"as-note"}); const sync=()=>{ lab.textContent=r.value<34?"Gentle":r.value>66?"Blunt":"Balanced"; S.set("honest_"+id,Number(r.value)); }; r.oninput=sync; sync(); b.appendChild(r); b.appendChild(lab); openSheet("u8-hon"); },{chat:true});
 it(32,"Topics they'll decline",()=>{ const id=cid(); X.askText("No-go topics","Comma-separated. "+current.short+" will politely change the subject.","e.g. politics, my ex",S.get("nogo_"+id,[]).join(", "),v=>{ S.set("nogo_"+id,v.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean).slice(0,12)); toast("Saved"); }); },{chat:true});

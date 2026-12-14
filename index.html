@@ -1614,10 +1614,6 @@ const AS_PRODUCTS=[
 const AS_LANGS=[
   ["auto","Match my messages"],
   ["en","English"],
-  ["pcm","Nigerian Pidgin"],
-  ["yo","Yoruba"],
-  ["ig","Igbo"],
-  ["ha","Hausa"],
   ["fr","French"],
   ["es","Spanish"],
   ["pt","Portuguese"],
@@ -1642,6 +1638,7 @@ const AS_LANGS=[
   ["ro","Romanian"]
 ];
 const AS_LANG_NAMES=Object.fromEntries(AS_LANGS);
+const asLangOk=code=>!code||code==="auto"||AS_LANGS.some(x=>x[0]===code);
 const AS_CUR_MAP={NG:"NGN",US:"USD",GB:"GBP",GH:"GHS",KE:"KES",IN:"INR",ZA:"ZAR",CA:"CAD",AU:"AUD",NZ:"NZD",JP:"JPY",CN:"CNY",BR:"BRL",MX:"MXN",EG:"EGP",MA:"MAD",UG:"UGX",TZ:"TZS",RW:"RWF",CM:"XAF",SN:"XOF",CI:"XOF",BJ:"XOF",TG:"XOF",ET:"ETB",ZM:"ZMW",AE:"AED",SA:"SAR",CH:"CHF",SE:"SEK",NO:"NOK",DK:"DKK",PL:"PLN",TR:"TRY",PK:"PKR",BD:"BDT",PH:"PHP",ID:"IDR",MY:"MYR",SG:"SGD",KR:"KRW",RU:"RUB",UA:"UAH",AR:"ARS",CL:"CLP",CO:"COP",PE:"PEN",IL:"ILS",QA:"QAR",HK:"HKD",TH:"THB",VN:"VND",CZ:"CZK",HU:"HUF",RO:"RON",LR:"LRD",SL:"SLE",GM:"GMD",MW:"MWK",BW:"BWP",NA:"NAD",ZW:"USD",EC:"USD",SV:"USD",PR:"USD"};
 const AS_EURO=["AT","BE","CY","DE","EE","ES","FI","FR","GR","HR","IE","IT","LT","LU","LV","MT","NL","PT","SI","SK"];
 const AS_TZ_CC={"Africa/Lagos":"NG","Africa/Accra":"GH","Africa/Nairobi":"KE","Africa/Johannesburg":"ZA","Africa/Cairo":"EG","Africa/Casablanca":"MA","Europe/London":"GB","Europe/Paris":"FR","Europe/Berlin":"DE","America/New_York":"US","America/Chicago":"US","America/Los_Angeles":"US","America/Toronto":"CA","Asia/Tokyo":"JP","Asia/Shanghai":"CN","Asia/Kolkata":"IN","Australia/Sydney":"AU"};
@@ -1707,10 +1704,6 @@ function detectLang(text){
   const words=low.split(/\s+/).filter(Boolean);
   if(!words.length) return store.get("lastChatLang","en")||"en";
   const bags={
-    pcm:["dey","abeg","una","wetin","wahala","oya","naija","how far","no vex","shanap","waka","pikin","yarn"],
-    yo:["bawo","pele","ejo","jowo","seun","nle","abeo","kahlo","elo","nko","mo fe"],
-    ig:["kedu","biko","ndeewo","nnọọ","nnoo","daalu","kedụ","otu","gini","ka o"],
-    ha:["sannu","yaya","nagode","ina kwana","kai","ke nan","ba ni"],
     sw:["habari","asante","sanasana","karibu","tafadhali","nzuri","jambo"],
     fr:["bonjour","merci","oui","non","je","tu","vous","avec","pour","pas","une","est"],
     es:["hola","gracias","que","una","los","por","estoy","como","bueno","si","año"],
@@ -1743,7 +1736,7 @@ function detectLang(text){
   return best;
 }
 function replyLang(userText){
-  const ov=store.get("chatLang","auto")||"auto";
+  let ov=store.get("chatLang","auto")||"auto"; if(!asLangOk(ov)) ov="auto";
   if(ov && ov!=="auto") return ov;
   return detectLang(userText)||"en";
 }
@@ -2393,7 +2386,7 @@ function ttsBrowserBase(c, vfTag){
   return {rate:Math.max(.5,Math.min(2,rate)), pitch:Math.max(0,Math.min(2,pitch)), vol, gender:g};
 }
 /* ==== AS_VOICE_V2: a distinct browser voice per character, chunked speech, play/pause/stop, device language ==== */
-const AS_SPEECH_LANGS=[["auto","Device language"],["en-US","English (US)"],["en-GB","English (UK)"],["en-NG","English (Nigeria)"],["en-IN","English (India)"],["en-AU","English (Australia)"],["es-ES","Español (España)"],["es-MX","Español (México)"],["fr-FR","Français"],["de-DE","Deutsch"],["it-IT","Italiano"],["pt-BR","Português (Brasil)"],["pt-PT","Português (Portugal)"],["nl-NL","Nederlands"],["pl-PL","Polski"],["tr-TR","Türkçe"],["ru-RU","Русский"],["uk-UA","Українська"],["ar-SA","العربية"],["he-IL","עברית"],["hi-IN","हिन्दी"],["bn-IN","বাংলা"],["id-ID","Bahasa Indonesia"],["ms-MY","Bahasa Melayu"],["fil-PH","Filipino"],["vi-VN","Tiếng Việt"],["th-TH","ไทย"],["ja-JP","日本語"],["ko-KR","한국어"],["zh-CN","中文 (简体)"],["zh-TW","中文 (繁體)"],["sw-KE","Kiswahili"],["yo-NG","Yorùbá"],["ha-NG","Hausa"],["ig-NG","Igbo"],["zu-ZA","isiZulu"],["am-ET","አማርኛ"]];
+const AS_SPEECH_LANGS=[["auto","Device language"],["en-US","English (US)"],["en-GB","English (UK)"],["en-IN","English (India)"],["en-AU","English (Australia)"],["es-ES","Español (España)"],["es-MX","Español (México)"],["fr-FR","Français"],["de-DE","Deutsch"],["it-IT","Italiano"],["pt-BR","Português (Brasil)"],["pt-PT","Português (Portugal)"],["nl-NL","Nederlands"],["pl-PL","Polski"],["tr-TR","Türkçe"],["ru-RU","Русский"],["uk-UA","Українська"],["ar-SA","العربية"],["he-IL","עברית"],["hi-IN","हिन्दी"],["bn-IN","বাংলা"],["id-ID","Bahasa Indonesia"],["ms-MY","Bahasa Melayu"],["fil-PH","Filipino"],["vi-VN","Tiếng Việt"],["th-TH","ไทย"],["ja-JP","日本語"],["ko-KR","한국어"],["zh-CN","中文 (简体)"],["zh-TW","中文 (繁體)"],["sw-KE","Kiswahili"],["yo-NG","Yorùbá"],["ha-NG","Hausa"],["ig-NG","Igbo"],["zu-ZA","isiZulu"],["am-ET","አማርኛ"]];
 function asDeviceLang(){ return (navigator.languages&&navigator.languages[0])||navigator.language||"en-US" }
 function asSpeechLang(){ const o=store.get("speechLang","auto"); return (o&&o!=="auto")?o:asDeviceLang() }
 function asTtsSupported(){ return typeof window!=="undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance!=="undefined" }
@@ -5607,17 +5600,17 @@ V2_NEW.push(
 })();
 
 </script>
-<script src="up100.js?v=b7" defer></script>
+<script src="up100.js?v=b7g" defer></script>
 <script src="up800-core.js?v=s4" defer></script>
-<script src="up800-s1.js?v=s2b" defer></script>
-<script src="up800-s2.js?v=s2c" defer></script>
+<script src="up800-s1.js?v=s2bg" defer></script>
+<script src="up800-s2.js?v=s2cg" defer></script>
 <script src="up800-s3.js?v=s2" defer></script>
-<script src="up800-s4.js?v=s2b" defer></script>
+<script src="up800-s4.js?v=s2bg" defer></script>
 <script src="up800-s5.js?v=s2" defer></script>
-<script src="up800-s6.js?v=s3" defer></script>
-<script src="up800-s7.js?v=s3" defer></script>
-<script src="up800-s8.js?v=s4" defer></script>
-<script src="up800-s9.js?v=s4" defer></script>
-<script src="up800-s10.js?v=s4" defer></script>
+<script src="up800-s6.js?v=s3g" defer></script>
+<script src="up800-s7.js?v=s3g" defer></script>
+<script src="up800-s8.js?v=s4g" defer></script>
+<script src="up800-s9.js?v=s4g" defer></script>
+<script src="up800-s10.js?v=s4g" defer></script>
 </body>
 </html>

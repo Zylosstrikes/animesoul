@@ -17,7 +17,7 @@ const monthN=()=>new Date().getMonth();
 /* ---------- trait tables (all original) ---------- */
 const T={
   fear:["thunderstorms","deep water","being forgotten","crowded trains","moths","silence after an argument","heights","losing their notebook"],
-  food:["pepper soup","honey toast","jollof with fried plantain","miso ramen","warm puff-puff","grandma's stew","strawberry mochi","spicy suya"],
+  food:["tomato soup","honey toast","rice with fried plantain","miso ramen","warm doughnuts","grandma's stew","strawberry mochi","spicy grilled skewers"],
   charm:["a cracked jade button","a paper crane","a brass key","a river stone","a faded ribbon","a single guitar pick","a lucky coin from a festival","a bead bracelet"],
   chrono:["early bird","night owl"],
   access:["wears round glasses","uses a carved walking cane","wears a hearing aid","needs reading glasses","wears an eye patch after an old accident",null,null,null],
@@ -37,7 +37,7 @@ const T={
   carry:["a worn leather wallet","keys with too many charms","a canvas bag full of receipts","a tiny notebook","headphones that are always tangled","a pocket knife for fruit"],
   collect:["stamps","sea shells","old songs on cassette","pressed flowers","train tickets","bottle caps","postcards","marbles"],
   goals:["open a little café","see the ocean from a lighthouse","publish a book","win the city tournament","learn to sail","build a house with their own hands","teach kids music","find their missing brother"],
-  dessert:["coconut candy","chin chin","strawberry shortcake","mango sorbet","warm bread pudding","honey cakes","chocolate mochi","banana fritters"],
+  dessert:["coconut candy","butter cookies","strawberry shortcake","mango sorbet","warm bread pudding","honey cakes","chocolate mochi","banana fritters"],
   plant:["a stubborn little cactus","a basil pot","a tiny lemon tree","a fern that hates sun","a sunflower","a bonsai pine"],
   past:["an old friend they grew apart from","someone they loved who moved abroad","a first crush who never knew","a partner they parted with kindly"],
   align:["caretaker","tease","strategist","dreamer"],
@@ -112,7 +112,7 @@ openProfile=function(id){ _op.apply(this,arguments); safe("u8 prof",()=>{ const 
 it(52,"Portrait frames that grow with your bond",()=>{ openProfile(current.id); toast("The portrait frame upgrades at bond Lv.3, 5 and 8"); },{chat:true});
 
 /* ---------- 56 playlist / 69 handwriting / 76 horoscope / 80 world bible ---------- */
-const SONG_A=["Paper","Midnight","Golden","Quiet","Neon","Lagos","Velvet","Harbor","Lantern","Rainy"], SONG_B=["Lanterns","Heartbeat","Avenue","Letters","Skyline","Ferris Wheel","Tides","Bicycle","Rooftop","Daydream"];
+const SONG_A=["Paper","Midnight","Golden","Quiet","Neon","Silver","Velvet","Harbor","Lantern","Rainy"], SONG_B=["Lanterns","Heartbeat","Avenue","Letters","Skyline","Ferris Wheel","Tides","Bicycle","Rooftop","Daydream"];
 function openPlaylist(c){ c=c||current; const r=A.seeded(c.id+"pl"); const b=sheet("u8-pl","🎧 "+c.short+"'s playlist","Original songs they'd put on repeat. Tap ▶ to hear a short theme."); const w=el("div",{class:"as-list"});
   for(let i=0;i<6;i++){ const name=SONG_A[Math.floor(r()*10)]+" "+SONG_B[Math.floor(r()*10)]; const x=el("button",{type:"button",class:"as-item"},'<div class="grow"><b>▶ '+esc(name)+'</b><small>'+["lo-fi","afro-pop","city pop","acoustic","synthwave","highlife"][Math.floor(r()*6)]+'</small></div>'); const seed=name; x.onclick=()=>playTheme(seed); w.appendChild(x); } b.appendChild(w); openSheet("u8-pl"); }
 function playTheme(seed){ const r=A.seeded(seed); const notes=[262,294,330,349,392,440,494,523]; for(let i=0;i<8;i++){ const f=notes[Math.floor(r()*8)]; setTimeout(()=>tone(f,f*1.01,.28,.05),i*260); } }

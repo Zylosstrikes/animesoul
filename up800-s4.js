@@ -74,10 +74,17 @@ it(195,"Lip-sync mouth while they speak",()=>{ const on=!S.get("lips",false); S.
 function paintLips(){ const bg=document.getElementById("chat-bg"); if(!bg) return; document.documentElement.classList.toggle("as8-lips",!!S.get("lips",false)); if(!bg.querySelector(".as8-mouth-ov")) bg.appendChild(el("i",{class:"as8-mouth-ov"})); }
 setInterval(()=>{ if(!S.get("lips",false)) return; const m=document.querySelector("#chat-bg .as8-mouth-ov"); if(!m) return paintLips(); if(speaking()){ const v=Object.values(VIS)[Math.floor(Math.random()*9)]; m.style.width=v[0]+4+"px"; m.style.height=v[1]+"px"; } else m.style.height="3px"; },110);
 
-/* ---------- 152 / 176 · Nigerian languages + lessons ---------- */
-it(152,"Replies in Yoruba, Igbo, Hausa or Pidgin",()=>{ const id=current.id; X.choose("Reply language for "+current.short,"They'll answer (and speak) in this language.",[["Yoruba","","yo"],["Igbo","","ig"],["Hausa","","ha"],["Nigerian Pidgin","","pcm"],["Match my messages","","auto"]],v=>{ store.set("clang_"+id,v); toast("Language set"); }); },{chat:true});
-const LESSONS=[["Yoruba","yo",[["Ẹ kú àárọ̀","Good morning"],["Ẹ ṣé","Thank you"],["Báwo ni?","How are you?"],["Ó dàbọ̀","Goodbye"]]],["Igbo","ig",[["Ụtụtụ ọma","Good morning"],["Daalụ","Thank you"],["Kedụ?","How are you?"],["Ka ọ dị","Goodbye"]]],["Hausa","ha",[["Ina kwana","Good morning"],["Na gode","Thank you"],["Yaya kake?","How are you?"],["Sai an jima","See you later"]]],["Pidgin","pcm",[["How far?","How are you?"],["I dey","I'm fine"],["Wetin dey happen?","What's going on?"],["No wahala","No problem"]]]];
-it(176,"Language-lesson clips",()=>{ const b=sheet("u8-lesson","🗣 Language lessons with "+current.short,"Tap a phrase to hear it."); LESSONS.forEach(([n,code,ph])=>{ b.appendChild(el("p",{class:"as-note"},"<b>"+n+"</b>")); const w=el("div",{class:"as-chips"}); ph.forEach(([p,m])=>{ const x=el("button",{type:"button",class:"as-chip"},esc(p)+" · <small>"+esc(m)+"</small>"); x.onclick=()=>playLine(p,current); w.appendChild(x); }); b.appendChild(w); }); openSheet("u8-lesson"); },{chat:true});
+/* ---------- 152 / 176 · reply language + lessons (follow the device language) ---------- */
+const devLang=()=>{ const l=String((navigator.languages&&navigator.languages[0])||navigator.language||"en").toLowerCase().split("-")[0]; return l==="pcm"?"en":l; };
+const devLangName=()=>{ const l=devLang(); try{ return new Intl.DisplayNames(["en"],{type:"language"}).of(l)||l }catch(_){ return l } };
+it(152,"Reply language (follows your device)",()=>{ const id=current.id; const dl=devLang(); const langs=(typeof AS_LANGS!=="undefined"?AS_LANGS:[["auto","Match my messages"],["en","English"]]);
+  const opts=[["Match my messages","","auto"],["Device language ("+devLangName()+")","",langs.some(x=>x[0]===dl)?dl:"en"]].concat(langs.filter(x=>x[0]!=="auto"&&x[0]!==dl).map(x=>[x[1],"",x[0]]));
+  X.choose("Reply language for "+current.short,"They'll answer (and speak) in this language.",opts,v=>{ store.set("clang_"+id,v); toast("Language set"); }); },{chat:true});
+const LESSON_EN=["Good morning","Thank you","How are you?","Goodbye"];
+async function lessonPhrases(){ const l=devLang(); if(l==="en"||typeof translateLine!=="function") return LESSON_EN.map(p=>[p,""]);
+  const out=[]; for(const p of LESSON_EN){ let t=p; try{ t=(await translateLine(p,l))||p }catch(_){} out.push([t,t===p?"":p]); } return out; }
+it(176,"Language-lesson clips",async ()=>{ const c=current; const b=sheet("u8-lesson","🗣 Language lessons with "+c.short,"Phrases in your device language ("+devLangName()+"). Tap a phrase to hear it."); const w=el("div",{class:"as-chips"}); b.appendChild(w); openSheet("u8-lesson");
+  const ph=await lessonPhrases(); ph.forEach(([p,m])=>{ const x=el("button",{type:"button",class:"as-chip"},esc(p)+(m?" · <small>"+esc(m)+"</small>":"")); x.onclick=()=>playLine(p,c); w.appendChild(x); }); },{chat:true});
 
 /* ---------- ambience engine: 153, 169, 197, 156, 189, 198 ---------- */
 const AMB={rain:"🌧 Rain",market:"🛒 Market",ocean:"🌊 Ocean",cafe:"☕ Café",night:"🌙 Night window",crowd:"👥 Crowd murmur"};
@@ -189,5 +196,5 @@ it(200,"Hold to record, preview, then send a voice note",()=>{ const b=sheet("u8
 /* resume saved ambience when a chat opens */
 const _oc=openChat; openChat=function(){ const r=_oc.apply(this,arguments); safe("amb",()=>{ const k=S.get("amb",""); if(k&&(!amb||amb.kind!==k)) startAmb(k); paintLips(); }); return r; };
 A.more("🔊","Sound & voice","Ambience, filters, EQ",()=>X.openHub(K));
-A.whatsNew(["🔊 Voice & audio: video-voice messages, voice filters, save or share voice clips, ambience, call recaps, voicemail, Yoruba/Igbo/Hausa/Pidgin lessons, EQ, alarms and more"],"u8s4");
+A.whatsNew(["🔊 Voice & audio: video-voice messages, voice filters, save or share voice clips, ambience, call recaps, voicemail, language lessons in your device language, EQ, alarms and more"],"u8s4");
 })();
