@@ -5308,7 +5308,9 @@ Promise.all([
   }
   function focusables(){
     prepare();
-    const rootEl=app()||document.body;
+    // the full-screen call lives directly under <body>, outside the app root: search the whole document while it is open
+    const callOpen=!topSheet() && isOn("call") && document.getElementById("call");
+    const rootEl=callOpen?document.body:(app()||document.body);
     return [...rootEl.querySelectorAll(FOCUS_SEL)].filter(el=>vis(el)&&inScope(el));
   }
   function overlap(a1,a2,b1,b2){ return Math.max(0, Math.min(a2,b2)-Math.max(a1,b1)); }
