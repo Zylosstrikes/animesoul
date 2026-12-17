@@ -98,7 +98,9 @@ body{font-family:Outfit,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neu
 .intimacy small{display:flex;justify-content:space-between;font-size:.62rem;color:#eee}
 .intimacy .track{height:5px;border-radius:999px;background:#fff2;overflow:hidden;margin-top:.15rem}
 .intimacy .fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:10%}
-.msgs{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:3.2rem .9rem .5rem;display:flex;flex-direction:column;gap:.55rem;justify-content:flex-end;-webkit-overflow-scrolling:touch}
+.msgs{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:3.2rem .9rem .5rem;display:flex;flex-direction:column;gap:.55rem;justify-content:flex-start;-webkit-overflow-scrolling:touch}
+/* 1.2.7: keep messages anchored to the bottom without hiding older ones above the scroll area */
+.msgs>:first-child{margin-top:auto}
 .bubble{max-width:85%;padding:.6rem .8rem;border-radius:1.05rem;font-size:calc(.9rem*var(--fs,1));line-height:1.4;backdrop-filter:blur(12px);white-space:pre-wrap}
 .them{align-self:flex-start;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.12);border-bottom-left-radius:.25rem}
 .me{align-self:flex-end;background:linear-gradient(135deg,var(--accent),#ff8fb3);border-bottom-right-radius:.25rem}
@@ -922,7 +924,7 @@ button.chat-item{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
       <div class="intimacy"><small><span>Intimacy</span><span id="lvl">Lv.1</span></small><div class="track"><div class="fill" id="fill"></div></div></div>
       <div class="look-tag" id="look-tag"></div>
       <div class="speaking-ind" id="speaking-ind" role="status" aria-live="polite"><i></i><i></i><i></i><span></span><button type="button" id="speaking-stop" aria-label="Stop speaking">Stop</button></div>
-      <div class="msgs" id="msgs"></div>
+      <div class="msgs" id="msgs" role="log" aria-live="polite" aria-relevant="additions" aria-label="Messages"></div>
       <div class="typing" id="typing" aria-hidden="true"><i></i><i></i><i></i></div>
       <button type="button" id="continue-btn">Continue ▸</button>
       <div class="mic-ov" id="mic-ov" role="status" aria-live="polite" aria-hidden="true"><div class="mic-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mic-txt" id="mic-txt">Listening…</div><button type="button" id="mic-cancel" aria-label="Cancel voice input">Cancel</button></div>
@@ -1039,6 +1041,18 @@ button.chat-item{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
 
   <div class="toast" id="toast"></div>
 </div>
+<script>
+/* 1.2.7 · reliable JSON loading: same-origin JSON GETs retry with backoff on network/5xx errors, and identical requests in flight share one download */
+(function(){ if(!window.fetch) return; var _f=window.fetch.bind(window), inflight=new Map();
+  function wait(ms){ return new Promise(function(r){ setTimeout(r,ms) }) }
+  function attempt(input,init,n){ return _f(input,init).then(function(res){ if((res.status>=500||res.status===408||res.status===429)&&n<2) return wait(n?1200:400).then(function(){ return attempt(input,init,n+1) }); return res; },function(err){ if(n<2&&navigator.onLine!==false) return wait(n?1200:400).then(function(){ return attempt(input,init,n+1) }); throw err; }); }
+  window.fetch=function(input,init){ try{ var url=typeof input==="string"?input:(input&&input.url); var m=String((init&&init.method)||(input&&typeof input==="object"&&input.method)||"GET").toUpperCase();
+    if(url&&m==="GET"&&!(init&&(init.signal||init.body))){ var u=new URL(url,location.href); if(u.origin===location.origin&&/\.json$/i.test(u.pathname)){ var key=u.href; var p=inflight.get(key);
+      if(!p){ p=attempt(input,init,0); inflight.set(key,p); var done=function(){ inflight.delete(key) }; p.then(done,done); }
+      return p.then(function(r){ return r.clone() }); } } }catch(_){}
+    return _f(input,init); };
+})();
+</script>
 <script>
 const CATS=["For You","Ranking","Stories","Places","Studio","Anime","Fantasy","Game","Modern","Romance","School","Café"];
 
@@ -1593,9 +1607,13 @@ const SPECIAL={};
 const GIFTS=[{e:"🌹",n:"Rose",p:12},{e:"🍜",n:"Ramen",p:10},{e:"⭐",n:"Star",p:15},{e:"🗡️",n:"Blade",p:18},{e:"👑",n:"Crown",p:25},{e:"💌",n:"Letter",p:11}];
 const SCENES=[{t:"Rainy awning",p:"We're stuck under an awning. Rain won't stop."},{t:"Rooftop night",p:"City lights below. Just us."},{t:"Café corner",p:"I ordered for you. Steam between us."},{t:"Sparring",p:"Mid-spar. Don't hold back."}];
 const _memStore={};
+/* 1.2.7 · storage full: trim the oldest messages of other chats (keep the latest 60 each) so new saves still land */
+let _asTrimNoted=false;
+function _asFreeSpace(skip){ let freed=false; try{ Object.keys(localStorage).forEach(k=>{ if(k===skip||!/^as_hist_/.test(k)) return; try{ const a=JSON.parse(localStorage.getItem(k)); if(Array.isArray(a)&&a.length>60){ localStorage.setItem(k,JSON.stringify(a.slice(-60))); freed=true; } }catch(_){} }); }catch(_){}
+  if(freed&&!_asTrimNoted){ _asTrimNoted=true; setTimeout(()=>{ try{ toast("Storage was full, so older messages in other chats were trimmed") }catch(_){} },0); } return freed; }
 const store={
   get:(k,d)=>{ try{ const raw=localStorage.getItem("as_"+k); if(raw!=null) return JSON.parse(raw)??d; }catch(_){ if(("as_"+k) in _memStore){ try{ return JSON.parse(_memStore["as_"+k])??d }catch(__){} } return d } return (("as_"+k) in _memStore)?(JSON.parse(_memStore["as_"+k])??d):d },
-  set:(k,v)=>{ const j=JSON.stringify(v); try{ localStorage.setItem("as_"+k,j); delete _memStore["as_"+k]; }catch(_){ _memStore["as_"+k]=j; } }
+  set:(k,v)=>{ const j=JSON.stringify(v); try{ localStorage.setItem("as_"+k,j); delete _memStore["as_"+k]; }catch(_){ if(_asFreeSpace("as_"+k)){ try{ localStorage.setItem("as_"+k,j); delete _memStore["as_"+k]; return; }catch(__){} } _memStore["as_"+k]=j; } }
 };
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;") }
 function cleanText(s,max){ return String(s==null?"":s).replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,max||200) }
@@ -3294,7 +3312,7 @@ function openChat(id, opener){
   $("#chat-name").textContent=current.short;
   try{ paintStickers(); }catch(_){}
   paintLookTag();
-  $("#msgs").innerHTML="";
+  $("#msgs").innerHTML=""; delete $("#msgs").dataset.asUp; try{ if(typeof asNewBelow==="function") asNewBelow(0); }catch(_){}
   // Deliver any unread away-ping first
   const ping=(store.get("pings",{})||{})[id];
   let open=opener || voice(current).hi;
@@ -3324,6 +3342,8 @@ function openChat(id, opener){
   const _cb=document.getElementById("continue-btn"); if(_cb) _cb.classList.add("on");
 }
 $("#back").onclick=()=>{clearNudge(); $("#chat").classList.remove("on"); go("chats")};
+/* 1.2.7 · keep your place: new messages only pull the chat down if you're already near the bottom (your own messages always do) */
+function asScrollEnd(force){ const m=$("#msgs"); if(!m) return; if(force||m.dataset.asUp!=="1"){ m.scrollTop=99999; return; } try{ if(typeof asNewBelow==="function") asNewBelow(); }catch(_){} }
 function addMsg(text,who,html,opts){
   const plain=!!(opts&&opts.plain);
   const d=document.createElement("div"); d.className="bubble "+who;
@@ -3343,7 +3363,7 @@ function addMsg(text,who,html,opts){
     const speakWho=current; d.dataset.say=String(text||"").replace(/<[^>]+>/g,"");
     d.appendChild(asBubbleControls(d, d.dataset.say, speakWho));
   }
-  $("#msgs").appendChild(d); $("#msgs").scrollTop=99999;
+  $("#msgs").appendChild(d); asScrollEnd(who==="me");
   try{ v2AfterMsg(d,who,!!html,opts); }catch(e){ console.error(e); }
 }
 function addMediaBubble(kind, title, captions){
@@ -3354,7 +3374,7 @@ function addMediaBubble(kind, title, captions){
   d.className="bubble them media-bubble";
   d.innerHTML='<div class="media-kind">'+k+'</div><b>'+t.replace(/</g,"")+'</b><div style="font-size:.72rem;color:var(--muted);margin-top:.25rem">Tap to play</div>';
   d.onclick=()=>playMediaBubble(k, t, caps);
-  $("#msgs").appendChild(d); $("#msgs").scrollTop=99999;
+  $("#msgs").appendChild(d); asScrollEnd(false);
   return d;
 }
 function reply(text){
@@ -5614,5 +5634,6 @@ V2_NEW.push(
 <script src="up800-s8.js?v=s4g" defer></script>
 <script src="up800-s9.js?v=s4g" defer></script>
 <script src="up800-s10.js?v=s4g" defer></script>
+<script src="up127.js?v=127" defer></script>
 </body>
 </html>

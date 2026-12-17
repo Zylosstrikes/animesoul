@@ -46,6 +46,18 @@ services:
       - path: /*.js
         name: Cache-Control
         value: public, max-age=86400
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /manifest.json
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /*.png
+        name: Cache-Control
+        value: public, max-age=2592000
+      - path: /favicon.ico
+        name: Cache-Control
+        value: public, max-age=2592000
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
