@@ -19,6 +19,18 @@ services:
         source: /og-image.png
         destination: /og-image.png
       - type: rewrite
+        source: /keypad
+        destination: https://animesoul-tts.onrender.com/keypad
+      - type: rewrite
+        source: /keypad/*
+        destination: https://animesoul-tts.onrender.com/keypad/*
+      - type: rewrite
+        source: /lite
+        destination: https://animesoul-tts.onrender.com/lite
+      - type: rewrite
+        source: /lite/*
+        destination: https://animesoul-tts.onrender.com/lite/*
+      - type: rewrite
         source: /*
         destination: /index.html
     headers:

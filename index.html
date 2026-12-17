@@ -767,6 +767,7 @@ button.chat-item{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
 </style>
 </head>
 <body>
+<noscript><div style="background:#181826;color:#fff;padding:8px 12px;border-bottom:2px solid #ff5c8a;font:14px/1.4 sans-serif">Using a basic or keypad phone? <a href="/keypad" style="color:#ffd166;font-weight:bold">Open Keypad version</a></div></noscript>
 <div class="app">
   <div id="offline-bar" role="status"></div>
   <section class="view on" data-tab="discover">
@@ -867,6 +868,7 @@ button.chat-item{width:100%;text-align:left;font:inherit;color:inherit;cursor:po
         <div class="me-row"><span>Haptics</span><input type="checkbox" id="opt-hap" /></div>
         <div id="install-row"></div>
         <button class="icon-btn pill" id="whats-new" type="button">✨ What's new</button>
+        <div class="me-row" style="margin-top:.5rem;border:0;padding-bottom:0"><span style="font-size:.82rem;color:var(--muted)">Basic or keypad phone?</span><a href="/keypad" style="color:var(--accent);font-size:.82rem;font-weight:600;text-decoration:none">Keypad version →</a></div>
       </div>
       <div class="v2card"><div class="v2h">Streak rewards <small id="streak-now"></small></div><div class="streak-row" id="streak-row"></div></div>
       <div class="v2card"><div class="v2h">Badges <small id="badge-count"></small></div><div class="badge-grid" id="badge-grid"></div></div>
@@ -5635,5 +5637,6 @@ V2_NEW.push(
 <script src="up800-s9.js?v=s4g" defer></script>
 <script src="up800-s10.js?v=s4g" defer></script>
 <script src="up127.js?v=127" defer></script>
+<script>(function(){try{var ua=navigator.userAgent||"";var basic=/Opera Mini|KaiOS|J2ME|MIDP|WAP|Nokia|UCBrowser.*Mini|\bitel\b/i.test(ua)||(window.screen&&window.screen.width>0&&window.screen.width<=240);if(basic&&!sessionStorage.getItem("as_kp_hide")){var bar=document.createElement("div");bar.style.cssText="position:fixed;top:0;left:0;right:0;z-index:9999;background:#181826;color:#fff;border-bottom:2px solid #ff5c8a;padding:6px 10px;font:13px/1.3 sans-serif;display:flex;align-items:center;justify-content:space-between;gap:8px";bar.innerHTML='<span>Basic phone? <a href="/keypad" style="color:#ffd166;font-weight:bold">Keypad version</a></span><button type="button" aria-label="Dismiss" style="background:none;border:0;color:#bbb;font-size:15px;cursor:pointer">✕</button>';bar.querySelector("button").onclick=function(){sessionStorage.setItem("as_kp_hide","1");bar.remove()};document.body.appendChild(bar)}}catch(_){}})();</script>
 </body>
 </html>

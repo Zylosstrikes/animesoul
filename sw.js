@@ -1,4 +1,4 @@
-const CACHE = "animesoul-v20261217as127";
+const CACHE = "animesoul-v20261217as128";
 const IMG_CACHE = "animesoul-img-v1";
 const IMG_MAX = 220;
 const PRECACHE = [
@@ -62,7 +62,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname === "/version.json" || url.pathname === "/sw.js") return; // always straight from the network
+  if (url.pathname === "/version.json" || url.pathname === "/sw.js" || url.pathname === "/keypad" || url.pathname.startsWith("/keypad/") || url.pathname === "/lite" || url.pathname.startsWith("/lite/")) return; // always straight from the network
 
   // Pages: network first, but fall back to the saved copy after 4s on a slow connection; only good pages are saved.
   if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {

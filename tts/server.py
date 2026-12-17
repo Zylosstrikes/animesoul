@@ -13,6 +13,11 @@ import urllib.request
 from collections import defaultdict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+try:
+    from keypad import get_keypad_app
+except ImportError:
+    from tts.keypad import get_keypad_app
+
 GEMINI_HOST = "generativelanguage.googleapis.com"
 GEMINI_PATH = "/v1beta/models/"
 TTS_MODELS = (
@@ -250,15 +255,67 @@ class Handler(BaseHTTPRequestHandler):
         origin = _cors_origin(self.headers.get("Origin") or "")
         self._end(204, b"", "text/plain", origin)
 
+    def _is_keypad(self, path: str) -> bool:
+        return (
+            path == "/keypad"
+            or path.startswith("/keypad/")
+            or path == "/lite"
+            or path.startswith("/lite/")
+        )
+
+    def _send_keypad(self, code: int, body: bytes, content_type: str, extra: list[tuple[str, str]], head_only: bool = False) -> None:
+        self.send_response(code)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        for k, v in extra:
+            self.send_header(k, v)
+        self.end_headers()
+        if not head_only and body:
+            self.wfile.write(body)
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        path = self.path.split("?", 1)[0]
+        if self._is_keypad(path):
+            code, body, ctype, extra = get_keypad_app().handle_get(self.path, self.headers.get("Cookie") or "")
+            self._send_keypad(code, body, ctype, extra, head_only=True)
+            return
+        if path in ("/health", "/", "/api/health"):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            return
+        self.send_response(404)
+        self.end_headers()
+
     def do_GET(self) -> None:  # noqa: N802
         origin = _cors_origin(self.headers.get("Origin") or "")
         path = self.path.split("?", 1)[0]
+        if self._is_keypad(path):
+            code, body, ctype, extra = get_keypad_app().handle_get(self.path, self.headers.get("Cookie") or "")
+            self._send_keypad(code, body, ctype, extra)
+            return
         if path in ("/health", "/", "/api/health"):
             self._json(200, {"ok": True, "configured": bool(_key()), "service": "animesoul-tts"}, origin)
             return
         self._json(404, {"error": "not found"}, origin)
 
     def do_POST(self) -> None:  # noqa: N802
+        path = self.path.split("?", 1)[0]
+        if self._is_keypad(path):
+            try:
+                length = int(self.headers.get("Content-Length") or "0")
+            except ValueError:
+                length = 0
+            if length < 0 or length > 8_000:
+                self._send_keypad(400, b"Bad request", "text/plain; charset=utf-8", [])
+                return
+            raw = self.rfile.read(length) if length > 0 else b""
+            code, body, ctype, extra = get_keypad_app().handle_post(
+                self.path, raw, self.headers.get("Cookie") or ""
+            )
+            self._send_keypad(code, body, ctype, extra)
+            return
         origin = _cors_origin(self.headers.get("Origin") or "")
         # Allow same-origin / no Origin (server-to-server, curl) but require
         # a permitted Origin when one is sent (browsers always send it on CORS).
