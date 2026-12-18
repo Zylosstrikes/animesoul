@@ -1,4 +1,4 @@
-const CACHE = "animesoul-v20261217as128";
+const CACHE = "animesoul-v20261218as129";
 const IMG_CACHE = "animesoul-img-v1";
 const IMG_MAX = 220;
 const PRECACHE = [

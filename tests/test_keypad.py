@@ -194,3 +194,60 @@ class KeypadTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KeypadScanFixes(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        KeypadTests.setUpClass.__func__(cls)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        KeypadTests.tearDownClass.__func__(cls)
+
+    def test_hidden_franchise_characters_not_reachable_by_id(self) -> None:
+        import keypad
+        app = keypad.get_keypad_app()
+        app.catalog.ensure_loaded()
+        hidden = [c["id"] for c in app.catalog.all_chars if keypad._is_third_party(c)]
+        self.assertTrue(hidden)
+        for cid in hidden[:5]:
+            for base in ("/keypad", "/lite"):
+                status, hdrs, _ = self.client.request("GET", f"{base}/chat?id={cid}")
+                self.assertEqual(status, 302, f"{cid} on {base}")
+            form = urlencode({"id": cid, "msg": "hello"}).encode()
+            status, _, _ = self.client.request("POST", "/keypad/chat", body=form,
+                                               headers={"Content-Type": "application/x-www-form-urlencoded"})
+            self.assertEqual(status, 303)
+        status, _, _ = self.client.request("GET", "/keypad/chat?id=vesper")
+        self.assertEqual(status, 200)
+
+    def test_cross_site_post_blocked_same_site_allowed(self) -> None:
+        form = urlencode({"id": "vesper", "msg": "cross site"}).encode()
+        ct = {"Content-Type": "application/x-www-form-urlencoded"}
+        status, hdrs, _ = self.client.request("POST", "/keypad/chat", body=form, headers={**ct, "Origin": "https://evil.example"})
+        self.assertEqual(status, 403)
+        for origin in ("https://animesoul.onrender.com", "null"):
+            status, hdrs, _ = self.client.request("POST", "/keypad/chat", body=form, headers={**ct, "Origin": origin})
+            self.assertEqual(status, 303, origin)
+        status, _, _ = self.client.request("POST", "/keypad/clear", body=urlencode({"id": "vesper"}).encode(),
+                                           headers={**ct, "Origin": "https://evil.example"})
+        self.assertEqual(status, 403)
+
+    def test_unissued_session_id_is_not_adopted(self) -> None:
+        for kw in ({"url": "/keypad?s=aaaaaaaaaaaaaaaa"},):
+            status, hdrs, _ = self.client.request("GET", kw["url"])
+            self.assertEqual(status, 200)
+            self.assertNotIn("aaaaaaaaaaaaaaaa", hdrs.get("set-cookie", ""))
+        status, hdrs, _ = self.client.request("GET", "/keypad", headers={"Cookie": "as_kp=bbbbbbbbbbbbbbbb"})
+        self.assertNotIn("bbbbbbbbbbbbbbbb", hdrs.get("set-cookie", ""))
+        # A real cookieless session keeps working across links.
+        status, hdrs, body = self.client.request("GET", "/keypad")
+        sid = hdrs["set-cookie"].split("as_kp=")[1].split(";")[0]
+        status, hdrs, body = self.client.request("GET", f"/keypad?s={sid}&p=2")
+        self.assertEqual(status, 200)
+        self.assertIn(f"as_kp={sid}", hdrs.get("set-cookie", ""))
+
+
+if __name__ == "__main__":
+    unittest.main()

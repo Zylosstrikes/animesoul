@@ -182,8 +182,12 @@ class Catalog:
         return out
 
     def get(self, cid: str) -> dict[str, Any] | None:
+        """Public characters only: franchise characters hidden from the app's lists stay hidden here too."""
         self.ensure_loaded()
-        return self.by_id.get(cid)
+        c = self.by_id.get(cid)
+        if c is None or _is_third_party(c):
+            return None
+        return c
 
 
 class SessionStore:
@@ -208,7 +212,8 @@ class SessionStore:
                 sess = self._sessions[sid]
                 sess["ts"] = now
                 return sid, sess
-            new_sid = sid if (sid and SID_RE.match(sid)) else secrets.token_hex(8)
+            # Never adopt a client-supplied id that the server did not issue (session fixation).
+            new_sid = secrets.token_hex(8)
             sess = {"ts": now, "active": "", "chats": {}}
             self._sessions[new_sid] = sess
             return new_sid, sess
@@ -469,7 +474,7 @@ class KeypadApp:
         return 302, b"", "text/html; charset=utf-8", headers
 
     def handle_post(
-        self, raw_path: str, body_bytes: bytes, cookie_header: str = ""
+        self, raw_path: str, body_bytes: bytes, cookie_header: str = "", origin: str = ""
     ) -> tuple[int, bytes, str, list[tuple[str, str]]]:
         path = raw_path.split("?", 1)[0]
         base = "/lite" if path.startswith("/lite") else "/keypad"
@@ -479,6 +484,15 @@ class KeypadApp:
         sid, has_cookie = self._resolve_session(cookie_header, form)
         sid_param = "" if has_cookie else sid
         headers = [self._cookie_header(sid), ("Cache-Control", "no-store")]
+
+        # Block cross-site form posts (they would write into this visitor's chat).
+        # Browsers send Origin on POST; "null" appears when a no-referrer policy hides it,
+        # which is also what our own pages send, so only a foreign http(s) origin is refused.
+        o = (origin or "").strip().rstrip("/")
+        if o and o.lower() != "null":
+            host = o.split("://", 1)[-1].lower()
+            if host not in KEYPAD_POST_HOSTS and not host.startswith(("localhost", "127.0.0.1")):
+                return 403, b"Cross-site request blocked", "text/plain; charset=utf-8", [("Cache-Control", "no-store")]
 
         cid = (form.get("id") or [""])[0].strip()
         char = self.catalog.get(cid) if cid else None
@@ -683,6 +697,8 @@ class KeypadApp:
         body = _page(f"{short} - AnimeSoul Keypad", "".join(parts), base, active_id=cid, sid_param=sid_param)
         return 200, body, "text/html; charset=utf-8", headers
 
+
+KEYPAD_POST_HOSTS = frozenset({"animesoul.onrender.com", "animesoul-tts.onrender.com"})
 
 _DEFAULT_APP: KeypadApp | None = None
 

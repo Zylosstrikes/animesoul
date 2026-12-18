@@ -312,7 +312,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             raw = self.rfile.read(length) if length > 0 else b""
             code, body, ctype, extra = get_keypad_app().handle_post(
-                self.path, raw, self.headers.get("Cookie") or ""
+                self.path, raw, self.headers.get("Cookie") or "", self.headers.get("Origin") or ""
             )
             self._send_keypad(code, body, ctype, extra)
             return
