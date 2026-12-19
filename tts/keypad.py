@@ -20,6 +20,7 @@ from urllib.parse import parse_qs, quote, urlencode
 
 STORE_KEYPAD_URL = "https://pixalpulsestudio.onrender.com/keypad"
 FULL_APP_URL = "/"
+ALL_KEYPAD_URL = "https://lumenaiassistant.com/keypad/apps"
 PER_PAGE = 8
 MAX_MSG_LEN = 400
 MAX_HISTORY = 30
@@ -46,8 +47,15 @@ CSS = (
     "body{margin:0;padding:4px;background:#0a0a10;color:#fff;"
     "font:14px/1.35 sans-serif;word-wrap:break-word}"
     "a{color:#ffd166;text-decoration:none}"
-    "a:focus,input:focus,select:focus,button:focus{outline:2px solid #ffd166;outline-offset:1px}"
+    "a:focus,input:focus,select:focus,button:focus{outline:3px solid #fff;outline-offset:1px}"
+    "html,body{max-width:100%;overflow-x:hidden}img,pre,table{max-width:100%}"
+    "input[type=text],select{max-width:100%;box-sizing:border-box}"
+    ".e{color:#ffb4ae;font-weight:bold}"
+    "@media (max-width:260px){body{font-size:13px;padding:3px}.bx{padding:4px;margin:4px 0}"
+    "input[type=submit],button{padding:5px 8px;font-size:13px}.hd b{font-size:14px}}"
+    ".lbl{display:block;font-size:12px;color:#b8b8cc;margin-top:2px}"
     ".hd{background:#181826;border-bottom:2px solid #ff5c8a;padding:5px;margin:-4px -4px 6px}"
+    ".hd{margin-left:0;margin-right:0}"  # 20261219a: header negative margins caused 1px sideways scroll at 240px
     ".hd b{color:#ff5c8a;font-size:15px}"
     ".nav{font-size:12px;margin-top:3px}"
     ".nav a{margin-right:6px}"
@@ -396,6 +404,7 @@ def _page(title: str, body: str, base: str, active_id: str = "", sid_param: str 
         '<html lang="en"><head>'
         '<meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="HandheldFriendly" content="true"><meta name="MobileOptimized" content="240">'
         f"<title>{_e(title)}</title>"
         f"<style>{CSS}</style>"
         "</head><body>"
@@ -411,7 +420,11 @@ def _page(title: str, body: str, base: str, active_id: str = "", sid_param: str 
         '<div class="ft">'
         f'<a href="{_e(base)}{sp_q}">Directory</a> | '
         f'<a href="{STORE_KEYPAD_URL}">Pixal Pulse Keypad Store</a> | '
-        f'<a href="{FULL_APP_URL}">Full AnimeSoul</a>'
+        f'<a href="{FULL_APP_URL}">Full AnimeSoul</a><br>'
+        f'<a href="{ALL_KEYPAD_URL}" accesskey="9">[9] All keypad apps</a> | '
+        '<a href="https://lumenaiassistant.com/keypad">Nova Linx</a> | '
+        '<a href="https://lumenaiassistant.com/novacode/keypad">Nova Code</a> | '
+        '<a href="https://lumenaiassistant.com/keypad/keys">API keys</a>'
         "</div>"
         "</body></html>"
     )
@@ -512,6 +525,12 @@ class KeypadApp:
                 hist = self.sessions.get_history(sid, cid)
                 reply = generate_reply(char, msg, turn_count=len(hist) // 2)
                 self.sessions.append_turn(sid, cid, msg, reply)
+            else:
+                # Empty send: stay on the chat and say why nothing was sent.
+                p2 = {"id": [cid]}
+                if sid_param:
+                    p2["s"] = [sid_param]
+                return self._render_chat(base, p2, sid, sid_param, headers, notice="Type a message first, then press Send.")
             loc = f"{base}/chat?id={quote(cid)}" + (f"&s={sid_param}" if sid_param else "")
             headers.append(("Location", loc))
             return 303, b"", "text/html; charset=utf-8", headers
@@ -558,9 +577,12 @@ class KeypadApp:
         parts: list[str] = [
             f'<form class="bx" method="GET" action="{_e(base)}">'
             f"{sid_hidden}"
-            f'<input type="text" name="q" value="{_e(q)}" placeholder="Search characters...">'
-            f'<select name="cat">{"".join(cat_opts)}</select>'
-            f'<select name="series">{"".join(ser_opts)}</select>'
+            f'<label class="lbl" for="kpq">Search characters</label>'
+            f'<input id="kpq" type="text" name="q" value="{_e(q)}" placeholder="Search characters...">'
+            f'<label class="lbl" for="kpcat">Category</label>'
+            f'<select id="kpcat" name="cat">{"".join(cat_opts)}</select>'
+            f'<label class="lbl" for="kpser">Series</label>'
+            f'<select id="kpser" name="series">{"".join(ser_opts)}</select>'
             '<input type="submit" value="Search">'
             + (f' <a href="{_e(base)}{"?s=" + _e(sid_param) if sid_param else ""}">Reset</a>' if (q or cat or series) else "")
             + "</form>"
@@ -583,7 +605,9 @@ class KeypadApp:
 
         if not slice_chars:
             parts.append(
-                '<div class="bx">No characters matched. '
+                '<div class="bx">No characters matched'
+                + (f' "{_e(q)}"' if q else "")
+                + '. '
                 f'<a href="{_e(base)}{"?s=" + _e(sid_param) if sid_param else ""}">Show all</a></div>'
             )
         else:
@@ -636,6 +660,7 @@ class KeypadApp:
         sid: str,
         sid_param: str,
         headers: list[tuple[str, str]],
+        notice: str = "",
     ) -> tuple[int, bytes, str, list[tuple[str, str]]]:
         cid = (params.get("id") or [""])[0].strip() or self.sessions.active_char(sid)
         char = self.catalog.get(cid) if cid else None
@@ -680,10 +705,13 @@ class KeypadApp:
             f'<form class="bx" method="POST" action="{_e(base)}/chat">'
             f'<input type="hidden" name="id" value="{_e(cid)}">'
             f"{sid_hidden}"
-            '<input type="text" name="msg" maxlength="400" placeholder="Type a message..." autofocus>'
+            '<label class="lbl" for="kpmsg">Your message</label>'
+            '<input id="kpmsg" type="text" name="msg" maxlength="400" placeholder="Type a message..." autofocus>'
             '<input type="submit" value="[5]Send" accesskey="5">'
             "</form>"
         )
+        if notice:
+            parts.insert(len(parts) - 1, f'<div class="bx e">{_e(notice)}</div>')
 
         # Clear chat form
         parts.append(
