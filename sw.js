@@ -1,4 +1,4 @@
-const CACHE = "animesoul-v20261220pages1";
+const CACHE = "animesoul-v20261220talkie1";
 const IMG_CACHE = "animesoul-img-v1";
 const IMG_MAX = 220;
 const BASE = new URL("./", self.location.href).pathname; // works at the site root and under a sub-folder (GitHub Pages)
