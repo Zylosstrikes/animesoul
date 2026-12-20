@@ -1,37 +1,38 @@
-const CACHE = "animesoul-v20261219as1210";
+const CACHE = "animesoul-v20261220pages1";
 const IMG_CACHE = "animesoul-img-v1";
 const IMG_MAX = 220;
+const BASE = new URL("./", self.location.href).pathname; // works at the site root and under a sub-folder (GitHub Pages)
 const PRECACHE = [
-  "/",
-  "/index.html",
-  "/manifest.json",
-  "/favicon.ico",
-  "/favicon-16.png",
-  "/favicon-32.png",
-  "/apple-touch-icon.png",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/icon-512-maskable.png",
-  "/up100.js",
-  "/up800-core.js",
-  "/up800-s1.js",
-  "/up800-s2.js",
-  "/up800-s3.js",
-  "/up800-s4.js",
-  "/up800-s5.js",
-  "/up800-s6.js",
-  "/up800-s7.js",
-  "/up800-s8.js",
-  "/up800-s9.js",
-  "/up800-s10.js",
-  "/up127.js",
+  "./",
+  "index.html",
+  "manifest.json",
+  "favicon.ico",
+  "favicon-16.png",
+  "favicon-32.png",
+  "apple-touch-icon.png",
+  "icon-192.png",
+  "icon-512.png",
+  "icon-512-maskable.png",
+  "up100.js",
+  "up800-core.js",
+  "up800-s1.js",
+  "up800-s2.js",
+  "up800-s3.js",
+  "up800-s4.js",
+  "up800-s5.js",
+  "up800-s6.js",
+  "up800-s7.js",
+  "up800-s8.js",
+  "up800-s9.js",
+  "up800-s10.js",
+  "up127.js",
 ];
 
 // One missing file no longer breaks the whole offline install: each file is cached on its own.
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => Promise.all(PRECACHE.map((u) => cache.add(new Request(u, { cache: "reload" })).catch(() => {}))))
+      .then((cache) => Promise.all(PRECACHE.map((u) => cache.add(new Request(BASE + (u === "./" ? "" : u), { cache: "reload" })).catch(() => {}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -54,7 +55,7 @@ async function trimImages() {
 }
 
 function isImage(url, req) {
-  return url.pathname.startsWith("/img/") || req.destination === "image" || /\.(png|jpe?g|webp|gif|avif|svg|ico)$/i.test(url.pathname);
+  return url.pathname.startsWith(BASE + "img/") || req.destination === "image" || /\.(png|jpe?g|webp|gif|avif|svg|ico)$/i.test(url.pathname);
 }
 
 self.addEventListener("fetch", (event) => {
@@ -62,22 +63,22 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (url.pathname === "/version.json" || url.pathname === "/sw.js" || url.pathname === "/keypad" || url.pathname.startsWith("/keypad/") || url.pathname === "/lite" || url.pathname.startsWith("/lite/")) return; // always straight from the network
+  if (url.pathname === BASE + "version.json" || url.pathname === BASE + "sw.js" || url.pathname === BASE + "keypad" || url.pathname.startsWith(BASE + "keypad/") || url.pathname === BASE + "lite" || url.pathname.startsWith(BASE + "lite/")) return; // always straight from the network
 
   // Pages: network first, but fall back to the saved copy after 4s on a slow connection; only good pages are saved.
   if (req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html")) {
     event.respondWith((async () => {
       const net = fetch(req).then((res) => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("/index.html", copy)); }
+        if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(BASE + "index.html", copy)); }
         return res;
       });
-      const slow = new Promise((r) => setTimeout(r, 4000)).then(() => caches.match("/index.html"));
+      const slow = new Promise((r) => setTimeout(r, 4000)).then(() => caches.match(BASE + "index.html"));
       try {
         const first = await Promise.race([net.catch(() => null), slow]);
         if (first) return first;
         return await net;
       } catch (_) {
-        return (await caches.match("/index.html")) || Response.error();
+        return (await caches.match(BASE + "index.html")) || Response.error();
       }
     })());
     return;

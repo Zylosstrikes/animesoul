@@ -64,7 +64,7 @@ async function cardBlob(c){ const cv=document.createElement("canvas"); cv.width=
   const tmp=document.createElement("div"); tmp.innerHTML=pic(c); const src=(tmp.querySelector("img")||{}).src; if(src){ await new Promise(r=>{ const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>{ const s=Math.max(1080/i.width,1000/i.height); x.drawImage(i,(1080-i.width*s)/2,0,i.width*s,i.height*s); r(); }; i.onerror=r; i.src=src; }); }
   const g2=x.createLinearGradient(0,800,0,1350); g2.addColorStop(0,"#0000"); g2.addColorStop(.4,"#000c"); x.fillStyle=g2; x.fillRect(0,800,1080,550); x.fillStyle="#fff"; x.font="800 84px system-ui"; x.fillText(c.short,60,1150); x.font="400 36px system-ui"; x.fillStyle="#ddd"; x.fillText(String(prolog(c)).slice(0,52),60,1210); x.fillText("Chat on AnimeSoul · animesoul.onrender.com",60,1290);
   return new Promise(r=>{ try{ cv.toBlob(b=>r(b),"image/png"); }catch(_){ r(null); } }); }
-async function share(c,target){ c=c||current; const url="https://animesoul.onrender.com"; const text="I'm chatting with "+c.short+" on AnimeSoul 💬 "+url;
+async function share(c,target){ c=c||current; const url="https://zylosstrikes.github.io/animesoul"; const text="I'm chatting with "+c.short+" on AnimeSoul 💬 "+url;
   const b=await cardBlob(c); const f=b?new File([b],"animesoul-"+c.short+".png",{type:"image/png"}):null;
   if(target==="native"&&f&&navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],text}); return; }catch(e){ if(e.name==="AbortError") return; } }
   if(target==="wa") return W.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
@@ -72,7 +72,7 @@ async function share(c,target){ c=c||current; const url="https://animesoul.onren
   if(f){ dl(f.name,f); toast("Card saved. Post it to your Stories"); } }
 it(251,"Share a character card to WhatsApp",()=>X.choose("Share "+current.short,"",[["📲 Share card (WhatsApp, Status…)","Uses your phone's share menu","native"],["💬 WhatsApp link","","wa"],["⬇ Save card image","","dl"]],t=>share(current,t)),{chat:true});
 it(299,"Share to X or Instagram Stories",()=>X.choose("Share "+current.short,"",[["𝕏 Post on X","","x"],["📸 Instagram Stories (share card)","Opens the share menu, or saves the card","native"]],t=>share(current,t)),{chat:true});
-A.msgAction("📲 Share moment",b=>!!(b.dataset.raw||b.textContent),b=>{ const t=X.plain(b.dataset.raw||b.textContent).slice(0,180); const msg=(b.dataset.w==="me"?"Me":current.short)+": “"+t+"” — on AnimeSoul https://animesoul.onrender.com"; if(navigator.share) navigator.share({text:msg}).catch(()=>{}); else W.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener"); });
+A.msgAction("📲 Share moment",b=>!!(b.dataset.raw||b.textContent),b=>{ const t=X.plain(b.dataset.raw||b.textContent).slice(0,180); const msg=(b.dataset.w==="me"?"Me":current.short)+": “"+t+"” — on AnimeSoul https://zylosstrikes.github.io/animesoul"; if(navigator.share) navigator.share({text:msg}).catch(()=>{}); else W.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank","noopener"); });
 
 /* ---------- clubs, rooms, rules (252, 282, 284, 290, 300) ---------- */
 const RULES=["Be kind. No insults.","No real-world private info.","Spoilers go behind ||bars||.","Original characters only: no franchise uploads.","Quiet hours: no pings 10pm–7am (quiet club)."];

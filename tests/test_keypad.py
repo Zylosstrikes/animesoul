@@ -189,7 +189,7 @@ class KeypadTests(unittest.TestCase):
         self.assertIn(b'"ok": true', raw)
 
         idx = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('href="/keypad"', idx)
+        self.assertIn('href="https://lumenaiassistant.com/animesoul/keypad"', idx)
 
 
 if __name__ == "__main__":
