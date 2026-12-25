@@ -1,4 +1,4 @@
-const CACHE = "animesoul-v20261225pay1";
+const CACHE = "animesoul-v20261225streak1";
 const IMG_CACHE = "animesoul-img-v1";
 const IMG_MAX = 220;
 const BASE = new URL("./", self.location.href).pathname; // works at the site root and under a sub-folder (GitHub Pages)
@@ -26,6 +26,7 @@ const PRECACHE = [
   "up800-s9.js",
   "up800-s10.js",
   "up127.js",
+  "watch-streak.js?v=20261225streak1",
 ];
 
 // One missing file no longer breaks the whole offline install: each file is cached on its own.
