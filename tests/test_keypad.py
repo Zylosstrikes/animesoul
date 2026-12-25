@@ -65,7 +65,7 @@ class KeypadTests(unittest.TestCase):
             self.assertNotIn("<script", html.lower(), f"{route} must not require JS")
             self.assertIn('accesskey="1"', html)
             self.assertIn('accesskey="8"', html)
-            self.assertIn("https://pixalpulsestudio.onrender.com/keypad", html)
+            self.assertIn("https://zylosstrikes.github.io/pixalpulsestudio/keypad/", html)
             self.assertIn('href="/"', html)
             self.assertIn("as_kp=", hdrs.get("set-cookie", ""))
             # No AI provider branding

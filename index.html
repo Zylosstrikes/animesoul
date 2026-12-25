@@ -1704,7 +1704,8 @@ let groupMembers=null, groupTurn=0, groupMeta=null;
 
 /* ---- Talkie-parity: gems, moments, TTS, ranking, favs, onboard ---- */
 /* as-pay-lang */
-const AS_PAY_BASE="https://novalinx-ai.onrender.com";
+// Payments service (formerly novalinx-ai.onrender.com) is offline; empty = never contact it.
+const AS_PAY_BASE="";
 const AS_PRODUCTS=[
   {id:"as_premium",name:"AnimeSoul Premium",amountNgn:7000,gems:0,premiumDays:365,blurb:"1 year of Premium"},
   {id:"as_gems_100",name:"100 gems",amountNgn:500,gems:100,premiumDays:0,blurb:"100 gems"},
@@ -1920,6 +1921,7 @@ async function probePay(){
   return null;
 }
 function asWarmPay(){
+  if(!AS_PAY_BASE) return;
   try{ fetch(AS_PAY_BASE+"/",{mode:"no-cors",cache:"no-store"}).catch(()=>{}); }catch(_){}
 }
 function asSetComingSoon(show){
@@ -1982,7 +1984,7 @@ async function openPaySheet(which){
 async function startAsCheckout(productId, emailId){
   const prod=AS_PRODUCTS.find(p=>p.id===productId);
   if(!prod) return;
-  if(!_asPayReady){ toast("Payments coming soon"); return; }
+  if(!_asPayReady||!AS_PAY_BASE){ toast("Payments coming soon"); return; }
   const el=document.getElementById(emailId);
   const email=String((el&&el.value)||asPayEmail()||"").trim().toLowerCase();
   if(!asValidEmail(email)){ toast("Enter a valid email for the receipt"); if(el) el.focus(); return; }
@@ -2018,6 +2020,7 @@ async function claimAsPayment(ref, opts){
   ref=String(ref||"").trim();
   if(!/^AS-[A-Z0-9]{6}$/.test(ref)) return false;
   const claimed=store.get("payClaimed",[])||[];
+  if(!AS_PAY_BASE) return false;
   try{
     const r=await fetch(AS_PAY_BASE+"/api/animesoul/claim?reference="+encodeURIComponent(ref));
     let d={}; try{ d=await r.json(); }catch(_){ d={}; }
@@ -2049,7 +2052,7 @@ async function claimAsPayment(ref, opts){
 
 async function syncPremiumFromEmail(){
   const email=asPayEmail();
-  if(!asValidEmail(email)||!_asPayReady) return;
+  if(!asValidEmail(email)||!_asPayReady||!AS_PAY_BASE) return;
   try{
     const r=await fetch(AS_PAY_BASE+"/api/animesoul/status?email="+encodeURIComponent(email));
     if(!r.ok) return;
@@ -2274,7 +2277,8 @@ function vfParseTag(text){ const m=String(text||"").match(/\[([^\]]{1,24})\]/); 
 function vfSpeakable(text){ return String(text||"").replace(/\*[^*]*\*/g," ").replace(/\[[^\]]*\]/g," ").replace(/<[^>]+>/g,"").replace(/["“”]/g,"").replace(/\s+/g," ").trim() }
 /* ==== end VOICE_FIRST_V1 ==== */
 /* ==== GEMINI_TTS_V1: gender-mapped Gemini voices, IndexedDB cache, browser fallback ==== */
-const AS_TTS_PROXY="https://animesoul-tts.onrender.com";
+// Voice proxy moved off the suspended animesoul-tts.onrender.com to Nova Linx (same paths: /health, /api/tts).
+const AS_TTS_PROXY="https://lumenaiassistant.com/animesoul-tts";
 const AS_TTS_FEMALE=["Kore","Leda","Aoede","Zephyr","Callirrhoe","Despina"];
 const AS_TTS_MALE=["Puck","Charon","Fenrir","Orus","Algenib"];
 const AS_TTS_NEUTRAL=["Schedar","Iapetus","Umbriel","Sulafat","Vindemiatrix","Enceladus"];
@@ -5726,7 +5730,7 @@ V2_NEW.push(
 <script src="up800-s3.js?v=s2" defer></script>
 <script src="up800-s4.js?v=s2bgg" defer></script>
 <script src="up800-s5.js?v=s2" defer></script>
-<script src="up800-s6.js?v=s3g" defer></script>
+<script src="up800-s6.js?v=s3h" defer></script>
 <script src="up800-s7.js?v=s3g" defer></script>
 <script src="up800-s8.js?v=s4g" defer></script>
 <script src="up800-s9.js?v=s4g" defer></script>

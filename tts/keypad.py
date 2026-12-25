@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, urlencode
 
-STORE_KEYPAD_URL = "https://pixalpulsestudio.onrender.com/keypad"
+STORE_KEYPAD_URL = "https://zylosstrikes.github.io/pixalpulsestudio/keypad/"
 FULL_APP_URL = "/"
 ALL_KEYPAD_URL = "https://lumenaiassistant.com/keypad/apps"
 PER_PAGE = 8
