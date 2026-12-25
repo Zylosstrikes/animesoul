@@ -1704,8 +1704,8 @@ let groupMembers=null, groupTurn=0, groupMeta=null;
 
 /* ---- Talkie-parity: gems, moments, TTS, ranking, favs, onboard ---- */
 /* as-pay-lang */
-// Payments service (formerly novalinx-ai.onrender.com) is offline; empty = never contact it.
-const AS_PAY_BASE="";
+// Payments service (formerly novalinx-ai.onrender.com) now runs on Nova Linx at /payments-api.
+const AS_PAY_BASE="https://lumenaiassistant.com/payments-api";
 const AS_PRODUCTS=[
   {id:"as_premium",name:"AnimeSoul Premium",amountNgn:7000,gems:0,premiumDays:365,blurb:"1 year of Premium"},
   {id:"as_gems_100",name:"100 gems",amountNgn:500,gems:100,premiumDays:0,blurb:"100 gems"},
@@ -1917,6 +1917,18 @@ function paintPremium(){
 
 async function probePay(){
   _asPayProbed=true;
+  if(!AS_PAY_BASE){ _asPayReady=false; return null; }
+  try{
+    const c=new AbortController();
+    const t=setTimeout(()=>c.abort(), 8000);
+    const r=await fetch(AS_PAY_BASE+"/api/animesoul/catalog",{signal:c.signal});
+    clearTimeout(t);
+    if(r.ok){
+      const d=await r.json();
+      _asPayReady=!!(d&&d.ready);
+      return d;
+    }
+  }catch(_){}
   _asPayReady=false;
   return null;
 }
