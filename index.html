@@ -115,7 +115,7 @@ body{font-family:Outfit,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neu
 .quick button{border:1px solid var(--line);background:rgba(0,0,0,.35);border-radius:999px;padding:.38rem .62rem;font-size:.72rem;color:#fff;cursor:pointer;flex:0 0 auto;line-height:1.2}
 #auth-slot .icon-btn{white-space:nowrap}#gsi-btn iframe{border-radius:999px!important}
 .photo-bubble .photo-cap{font-size:.88rem;line-height:1.35;margin-bottom:.15rem}
-.toast{position:absolute;left:50%;bottom:4.8rem;transform:translateX(-50%);background:#1c1c28;border:1px solid var(--line);padding:.5rem .85rem;border-radius:999px;font-size:.8rem;opacity:0;transition:opacity .2s;z-index:50;pointer-events:none}
+.toast{position:absolute;left:50%;bottom:4.8rem;transform:translateX(-50%);background:#1c1c28;border:1px solid var(--line);padding:.5rem .85rem;border-radius:999px;font-size:.8rem;opacity:0;transition:opacity .2s;z-index:50;pointer-events:none;width:max-content;max-width:min(92vw,28rem);box-sizing:border-box;text-align:center;line-height:1.35;white-space:normal}
 .toast.on{opacity:1}
 .empty{color:var(--muted);text-align:center;padding:2rem .5rem}
 .sheet{display:none;position:absolute;inset:0;z-index:45;background:rgba(0,0,0,.5);align-items:flex-end}
@@ -350,7 +350,7 @@ button,.tile,.story,.chat-item,.moment-row,.soul-card{transition:transform .18s 
 .nav-ind::before{content:"";position:absolute;inset:0;border-radius:1.2rem;background:linear-gradient(180deg,var(--acc-soft),transparent);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent)}
 .nav-ind::after{content:"";position:absolute;left:50%;top:0;width:22px;height:3px;margin-left:-11px;border-radius:0 0 4px 4px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .nav .badge{left:calc(50% + .6rem);top:.25rem;z-index:2;border:2px solid var(--bg);box-sizing:content-box}
-.toast{bottom:6rem;background:var(--glass);backdrop-filter:blur(16px);border-radius:999px;padding:.55rem 1rem;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.toast{bottom:6rem;background:var(--glass);backdrop-filter:blur(16px);border-radius:1.1rem;padding:.55rem 1rem;box-shadow:0 8px 28px rgba(0,0,0,.45);max-width:min(92vw,28rem)}
 #undo-bar{bottom:6rem;background:var(--glass);backdrop-filter:blur(16px)}
 /* view transitions */
 .view.on{animation:viewIn .32s var(--ease)}
@@ -5748,7 +5748,7 @@ V2_NEW.push(
 <script src="up800-s9.js?v=s4g" defer></script>
 <script src="up800-s10.js?v=s4g" defer></script>
 <script src="up127.js?v=127" defer></script>
-<script src="watch-streak.js?v=20261225streak1" defer></script>
+<script src="watch-streak.js?v=20261226scan1" defer></script>
 <script src="guess-anime.js?v=20261226guess1" defer></script>
 <script src="tier-list.js?v=20261226tier1" defer></script>
 <script>(function(){try{var ua=navigator.userAgent||"";var basic=/Opera Mini|KaiOS|J2ME|MIDP|WAP|Nokia|UCBrowser.*Mini|\bitel\b/i.test(ua)||(window.screen&&window.screen.width>0&&window.screen.width<=240);if(basic&&!sessionStorage.getItem("as_kp_hide")){var bar=document.createElement("div");bar.style.cssText="position:relative;z-index:9999;background:#181826;color:#fff;border-bottom:2px solid #ff5c8a;padding:6px 10px;font:13px/1.3 sans-serif;display:flex;align-items:center;justify-content:space-between;gap:8px";bar.innerHTML='<span>Basic phone? <a href="https://lumenaiassistant.com/animesoul/keypad" style="color:#ffd166;font-weight:bold">Keypad version</a></span><button type="button" aria-label="Dismiss" style="background:none;border:0;color:#bbb;font-size:15px;cursor:pointer">✕</button>';bar.querySelector("button").onclick=function(){sessionStorage.setItem("as_kp_hide","1");bar.remove()};var app=document.querySelector(".app");if(app)app.insertBefore(bar,app.firstChild);else document.body.insertBefore(bar,document.body.firstChild)}}catch(_){}})();</script>

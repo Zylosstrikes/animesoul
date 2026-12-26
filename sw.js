@@ -1,4 +1,4 @@
-const CACHE = "animesoul-v20261226tier1";
+const CACHE = "animesoul-v20261226scan1";
 const IMG_CACHE = "animesoul-img-v1";
 const IMG_MAX = 220;
 const BASE = new URL("./", self.location.href).pathname; // works at the site root and under a sub-folder (GitHub Pages)
@@ -26,7 +26,7 @@ const PRECACHE = [
   "up800-s9.js",
   "up800-s10.js",
   "up127.js",
-  "watch-streak.js?v=20261225streak1",
+  "watch-streak.js?v=20261226scan1",
   "guess-anime.js?v=20261226guess1",
   "tier-list.js?v=20261226tier1",
 ];
