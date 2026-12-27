@@ -47,9 +47,102 @@
     var w = wl(), e = w[id] || { s: "watching", ep: 0 };
     e.ep = Math.max(0, (e.ep || 0) + delta);
     if (delta > 0 && e.s === "plan") e.s = "watching";
+    var tot = totalOf(e);
+    if (delta > 0 && tot && e.ep >= tot && e.s !== "done") { e.s = "done"; setTimeout(function(){ var c = charOf(id); say("🎉 " + (c ? c.short + ": " : "") + "all " + tot + " episodes watched · marked Completed"); }, 1900); }
     e.t = Date.now(); w[id] = e; saveWl(w);
     if (delta > 0) { logEpisodes(delta); buzz_(15); }
     refreshAll();
+  }
+
+  /* ---------- episode progress: optional total episodes per title ---------- */
+  function totalOf(e){ var t = e && parseInt(e.tot, 10); return (t && t > 0) ? Math.min(t, 9999) : 0; }
+  function epLabel(e){ var t = totalOf(e); return "Ep " + ((e && e.ep) || 0) + (t ? " / " + t : ""); }
+  function setTotal(id, n){
+    var w = wl(), e = w[id];
+    if (!e) { e = { s: "plan", ep: 0 }; w[id] = e; }
+    n = parseInt(n, 10);
+    if (!n || n < 1) { delete e.tot; }
+    else {
+      e.tot = Math.min(n, 9999);
+      if ((e.ep || 0) >= e.tot && e.s !== "done") { e.s = "done"; say("All " + e.tot + " episodes watched · marked Completed"); }
+    }
+    e.t = Date.now(); saveWl(w); refreshAll();
+  }
+  function progressBar(e){
+    var t = totalOf(e); if (!t) return "";
+    var pct = Math.max(0, Math.min(100, Math.round(((e.ep || 0) / t) * 100)));
+    return '<div class="asw-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + t + '" aria-valuenow="' + (e.ep || 0) + '" aria-label="Episode progress ' + pct + '%"><i style="width:' + pct + '%"></i></div>';
+  }
+  function beginTotalEdit(btn, id){
+    var e = entry(id) || {};
+    var inp = document.createElement("input");
+    inp.type = "number"; inp.min = "0"; inp.max = "9999"; inp.step = "1";
+    inp.setAttribute("inputmode", "numeric");
+    inp.className = "asw-totin";
+    inp.value = totalOf(e) ? String(totalOf(e)) : "";
+    inp.placeholder = "Total";
+    var c = charOf(id);
+    inp.setAttribute("aria-label", "Total episodes" + (c ? " of " + c.short : "") + " (0 to clear)");
+    btn.parentNode.replaceChild(inp, btn);
+    try { inp.focus(); inp.select(); } catch(_) {}
+    var done = false;
+    function commit(){
+      if (done) return; done = true;
+      var v = String(inp.value || "").trim();
+      if (v === "") { refreshAll(); return; }
+      var before = totalOf(entry(id));
+      setTotal(id, v);
+      var ne = entry(id), after = totalOf(ne);
+      if (after && after !== before && !(ne.s === "done" && (ne.ep || 0) >= after)) say("Total episodes set to " + after);
+      else if (!after && before) say("Total episodes cleared");
+    }
+    inp.onkeydown = function(ev){
+      if (ev.key === "Enter") { ev.preventDefault(); commit(); }
+      else if (ev.key === "Escape") { done = true; refreshAll(); }
+    };
+    inp.onblur = commit;
+  }
+  function totalBtn(id){
+    var e = entry(id), t = totalOf(e);
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "asw-btn asw-totbtn" + (t ? " on" : "");
+    b.textContent = t ? "/ " + t : "Set total";
+    b.title = t ? "Change total episodes" : "Set total episodes";
+    var c = charOf(id);
+    b.setAttribute("aria-label", (t ? "Change" : "Set") + " total episodes" + (c ? " for " + c.short : ""));
+    b.onclick = function(ev){ ev.stopPropagation(); ev.preventDefault(); beginTotalEdit(b, id); };
+    return b;
+  }
+  function watchStats(){
+    var w = wl();
+    var ids = Object.keys(w).filter(function(id){ return !!charOf(id); });
+    var r = { titles: ids.length, eps: 0, done: 0, watching: 0, plan: 0, tracked: 0, left: 0 };
+    ids.forEach(function(id){
+      var e = w[id], t = totalOf(e);
+      r.eps += e.ep || 0;
+      if (e.s === "done") r.done++; else if (e.s === "watching") r.watching++; else r.plan++;
+      if (t) { r.tracked++; if (e.s !== "done") r.left += Math.max(0, t - (e.ep || 0)); }
+    });
+    r.pct = r.titles ? Math.round(r.done / r.titles * 100) : 0;
+    return r;
+  }
+  function statsCard(){
+    var r = watchStats();
+    var card = document.createElement("div");
+    card.className = "asw-card asw-wstats"; card.id = "asw-wstats";
+    var hint = r.titles
+      ? (r.tracked ? r.left + " episode" + (r.left === 1 ? "" : "s") + " left across " + r.tracked + " title" + (r.tracked === 1 ? "" : "s") + " with a total set. " : "Tap <b>Set total</b> on a title to track Ep X / Y progress. ")
+        + r.watching + " watching · " + r.plan + " planned."
+      : "Add titles from Discover, then log episodes with <b>+1 Ep</b> and set each title's total to see your progress.";
+    card.innerHTML = '<div class="asw-head"><h3>📊 Watch stats</h3><small>saved on this device</small></div>'
+      + '<div class="asw-stats">'
+      + '<div class="asw-stat"><b data-asw-stat="eps">' + r.eps + '</b><span>episodes watched</span></div>'
+      + '<div class="asw-stat"><b data-asw-stat="done">' + r.done + '</b><span>completed</span></div>'
+      + '<div class="asw-stat"><b data-asw-stat="pct">' + r.pct + '%</b><span>of ' + r.titles + ' title' + (r.titles === 1 ? "" : "s") + ' finished</span></div>'
+      + '</div>'
+      + (r.titles ? '<div class="asw-bar big" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + r.pct + '" aria-label="Share of watchlist completed"><i style="width:' + r.pct + '%"></i></div>' : '')
+      + '<p class="asw-hint">' + hint + '</p>';
+    return card;
   }
 
   /* ---------- daily watch streak ---------- */
@@ -154,6 +247,13 @@
     ".asw-empty{border:1px dashed var(--line);border-radius:1rem;padding:.9rem;color:var(--muted);font-size:.8rem;text-align:center}",
     "@media (max-width:600px){.asw-wl-item{flex-wrap:wrap}.asw-wl-item .asw-meta{flex:1 1 0}.asw-wl-item .asw-ctl{flex:1 0 100%;justify-content:flex-start;margin-top:.2rem}.asw-wl-item .asw-ctl select{max-width:9rem}}",
     "@media (max-width:360px){.asw-pick{flex-basis:136px}.asw-stat b{font-size:1.1rem}}",
+    ".asw-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;margin-top:.35rem}",
+    ".asw-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff9f43,var(--accent))}",
+    ".asw-bar.big{height:7px;margin-top:.6rem}",
+    ".asw-totbtn{font-variant-numeric:tabular-nums}",
+    ".asw-totin{width:4.4rem;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);background:rgba(0,0,0,.25);color:var(--text);border-radius:999px;padding:.3rem .5rem;font-size:.74rem;font-weight:700;text-align:center}",
+    ".asw-wl-item .asw-epn{font-variant-numeric:tabular-nums;white-space:nowrap}",
+    "@media (max-width:360px){.asw-wl-item .asw-ctl{gap:.2rem}.asw-wl-item .asw-ctl .asw-btn{padding:.3rem .42rem}}",
     "@media (min-width:900px){.asw-pick{flex-basis:170px}.row:not(.browse-grid) > .asw-tilewrap{flex-basis:132px}}"
   ].join("\n");
   document.head.appendChild(css);
@@ -349,8 +449,10 @@
       else prof.appendChild(box);
     }
     var id = current.id, e = entry(id);
-    box.innerHTML = '<span class="asw-eptxt">Episode progress: <b>Ep ' + (e ? (e.ep || 0) : 0) + '</b>' + (e ? ' · ' + E(LABEL[e.s]) : '') + '</span>';
+    box.innerHTML = '<span class="asw-eptxt">Episode progress: <b>' + E(epLabel(e)) + '</b>' + (e ? ' · ' + E(LABEL[e.s]) : '') + '</span>' + (e ? progressBar(e) : '');
+    if (e && totalOf(e)) { var pb = box.querySelector(".asw-bar"); if (pb) { pb.style.flex = "1 0 100%"; pb.style.marginTop = "0"; } }
     box.appendChild(statusBtn(id));
+    if (e) box.appendChild(totalBtn(id));
     var minus = document.createElement("button");
     minus.type = "button"; minus.className = "asw-btn"; minus.textContent = "−1"; minus.title = "Undo one episode";
     minus.disabled = !(e && e.ep > 0);
@@ -380,6 +482,7 @@
     host.innerHTML = "";
     var sc = streakCard(false); sc.id = "asw-me-streak";
     host.appendChild(sc);
+    host.appendChild(statsCard());
     var t = document.createElement("div"); t.className = "row-title"; t.style.marginTop = ".2rem"; t.textContent = "My Watchlist";
     host.appendChild(t);
     var w = wl();
@@ -404,7 +507,7 @@
     show.forEach(function(id){
       var c = charOf(id), e = w[id];
       var it = document.createElement("div"); it.className = "asw-wl-item"; it.dataset.aswItem = id;
-      it.innerHTML = '<div class="asw-thumb">' + picOf(c) + '</div><div class="asw-meta"><b>' + E(c.short) + '</b><span>' + E(c.series || "AnimeSoul") + ' · ' + E(LABEL[e.s]) + '</span></div>';
+      it.innerHTML = '<div class="asw-thumb">' + picOf(c) + '</div><div class="asw-meta"><b>' + E(c.short) + '</b><span>' + E(c.series || "AnimeSoul") + ' · ' + E(LABEL[e.s]) + (totalOf(e) ? ' · ' + Math.min(100, Math.round(((e.ep || 0) / totalOf(e)) * 100)) + '%' : '') + '</span>' + progressBar(e) + '</div>';
       it.querySelector(".asw-thumb").onclick = function(){ try { openProfile(id); } catch(_) {} };
       it.querySelector(".asw-meta b").onclick = function(){ try { openProfile(id); } catch(_) {} };
       var ctl = document.createElement("div"); ctl.className = "asw-ctl";
@@ -416,8 +519,8 @@
       var minus = document.createElement("button"); minus.type = "button"; minus.className = "asw-btn"; minus.textContent = "−"; minus.disabled = !(e.ep > 0);
       minus.setAttribute("aria-label", "Undo one episode of " + c.short);
       minus.onclick = function(){ addEpisode(id, -1); };
-      var epn = document.createElement("span"); epn.className = "asw-epn"; epn.textContent = "Ep " + (e.ep || 0);
-      ctl.appendChild(minus); ctl.appendChild(epn); ctl.appendChild(epBtn(id));
+      var epn = document.createElement("span"); epn.className = "asw-epn"; epn.textContent = epLabel(e);
+      ctl.appendChild(minus); ctl.appendChild(epn); ctl.appendChild(epBtn(id)); ctl.appendChild(totalBtn(id));
       var watch = document.createElement("button"); watch.type = "button"; watch.className = "asw-btn pri"; watch.style.flex = "0 0 auto"; watch.textContent = "▶ Watch";
       watch.onclick = function(){ markActive(); if (e.s === "plan") setStatus(id, "watching"); try { openChat(id); } catch(_) {} };
       ctl.appendChild(watch);
@@ -489,5 +592,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 
-  window.AnimeSoulWatch = { wl: wl, streak: streak, addEpisode: addEpisode, cycleStatus: cycleStatus, topPicks: topPicks };
+  window.AnimeSoulWatch = { wl: wl, streak: streak, addEpisode: addEpisode, setTotal: setTotal, watchStats: watchStats, cycleStatus: cycleStatus, topPicks: topPicks };
 })();
