@@ -8,7 +8,7 @@
   if (window.__asGuess) return; window.__asGuess = true;
 
   var KEY = "guessanime_v1";
-  var SITE = "zylosstrikes.github.io/animesoul/";
+  var SITE = "animesoul.onrender.com/";
   var ROUNDS = 5, LIMIT = 60, CLUE2_AT = 6;
   var EPOCH = Date.UTC(2026, 0, 1);
 

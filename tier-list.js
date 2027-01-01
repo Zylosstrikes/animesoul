@@ -9,7 +9,7 @@
   if (window.__asTier) return; window.__asTier = true;
 
   var KEY = "as_tierlist_v1";
-  var SITE = "zylosstrikes.github.io/animesoul";
+  var SITE = "animesoul.onrender.com";
   var TIERS = ["S", "A", "B", "C", "D"];
   var POOL = "pool";
   var TIER_COLORS = { S: "#ff5c6c", A: "#ff9f43", B: "#ffd166", C: "#3ecf8e", D: "#5aa9ff" };
